@@ -1,0 +1,141 @@
+# ============================================================
+# Credenciales y configuración local (el repositorio es público)
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+keystore.properties
+local.properties
+sa.json
+client_secret*.json
+gha-creds-*.json
+
+# ============================================================
+# Datos exportados y bases de datos locales
+# ============================================================
+*.csv
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+
+# ============================================================
+# Node y Angular
+# ============================================================
+node_modules/
+.angular/
+dist/
+coverage/
+test-results/
+playwright-report/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# ============================================================
+# Java (Maven, Gradle y Kotlin)
+# ============================================================
+target/
+build/
+.gradle/
+.kotlin/
+*.class
+hs_err_pid*
+
+# ============================================================
+# Sitio generado
+# ============================================================
+_site/
+_preview/
+
+# ============================================================
+# Obsidian
+# ============================================================
+.obsidian/workspace.json
+.obsidian/workspaces.json
+.obsidian/workspace-mobile.json
+.trash/
+
+# ============================================================
+# Editores
+# ============================================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+nbproject/
+nbbuild/
+nbdist/
+.nb-gradle/
+nb-configuration.xml
+nbactions.xml
+*.sw?
+
+# ============================================================
+# Herramientas de IA (las instrucciones compartidas sí se versionan)
+# ============================================================
+.claude/settings.local.json
+.claude/worktrees/
+.worktrees/
+.playwright-mcp/
+.superpowers/
+
+# ============================================================
+# Compilados y paquetes
+# ============================================================
+*.dll
+*.exe
+*.o
+*.so
+*.7z
+*.dmg
+*.gz
+*.iso
+*.rar
+*.tar
+*.zip
+*.jar
+*.war
+*.ear
+*.nar
+!**/gradle/wrapper/gradle-wrapper.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# ============================================================
+# Sistema operativo, registros y temporales
+# ============================================================
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+*.log
+*.tmp
+.local/
