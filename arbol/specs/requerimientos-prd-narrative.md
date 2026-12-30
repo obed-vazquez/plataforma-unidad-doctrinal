@@ -222,7 +222,7 @@ Al cargar la página aparece una frase célebre sobre la búsqueda de la verdad,
 
 El navegador recuerda todo: respuestas, certeza, ramas abiertas, resaltados, tarjetas movidas, la vista y los cambios que no se han enviado. «Borrar todo» regresa el árbol a su estado inicial, y antes avisa cuánto se va a perder.
 
-La vista se puede compartir con un enlace que abre lo mismo en otro navegador, salvo la certeza de las respuestas, que es personal. También se puede descargar lo que se ve como imagen, en SVG o PNG y con los colores de la pantalla, y exportar la estructura del árbol. La vista que guardaban los enlaces antiguos se puede perder si es necesario.
+La vista se puede compartir con un enlace que abre lo mismo en otro navegador, salvo la certeza de las respuestas, que es personal. También se puede descargar lo que se ve como imagen, en SVG o PNG y con los colores de la pantalla, y exportar la estructura del árbol. Los enlaces antiguos se traducen a los nuevos y abren lo mismo que guardaban, aunque la posición exacta en la pantalla puede cambiar.
 
 ## Si algo no está aquí
 

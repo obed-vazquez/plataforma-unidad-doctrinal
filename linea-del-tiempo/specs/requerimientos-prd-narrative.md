@@ -2,11 +2,11 @@
 
 ## Por qué lo necesito
 
-La historia de la Biblia, de sus traducciones, de la doctrina y de las iglesias es mucha información, y nadie la va a recorrer por obligación. Quiero que se pueda explorar en una línea del tiempo que invite a acercarse, y en la que siempre haya algo más que descubrir.
+La historia es mucha información, y nadie la va a recorrer por obligación. Aquí cabe la de la Biblia y sus traducciones, la de la doctrina, la de las iglesias, los acontecimientos importantes del mundo que las rodeaba y cualquier otro tema que ayude a entenderlas. No es una lista cerrada. Quiero que se pueda explorar en una línea del tiempo que invite a acercarse, y en la que siempre haya algo más que descubrir.
 
 También la uso para presentar, imprimir y compartir, así que debe servir para eso y no solo para leer en silencio.
 
-Esto ya existe en [timeline.whiteweb.mx](https://timeline.whiteweb.mx) y me gusta cómo quedó. En la plataforma quiero lo mismo, con sus mismas funciones. Lo nuevo es que los visitantes puedan proponer eventos y correcciones, y que yo pueda administrarlos desde la página.
+Esto ya existe en [timeline.whiteweb.mx](https://timeline.whiteweb.mx) y me gusta cómo quedó. En la plataforma quiero conservar sus funciones y sumarle lo que este documento pide. Entre lo que cambia está el diseño, que se unifica con el del resto de la plataforma, y que los visitantes puedan proponer eventos y correcciones, y yo administrarlos desde la página.
 
 ## Que se vea muy bien
 
@@ -27,7 +27,7 @@ La línea representa el tiempo a escala real. De lejos se ven solo las eras y lo
 
 Un evento de un solo año es un punto, y uno que dura varios es una barra. Si dos barras se enciman en el tiempo, van en carriles distintos. Cuando una fecha es aproximada lleva `~`, y la barra se desvanece de ese lado. Un evento puede seguir vigente hasta hoy.
 
-Un evento puede contener a otros. Por ejemplo, lo que pasó durante el reinado de Constantino aparece dentro de Constantino al acercarse.
+Un evento puede mostrar en su detalle una línea del tiempo más pequeña, con los eventos de una misma historia. Por ejemplo, lo que pasó durante el reinado de Constantino aparece dentro de Constantino al acercarse. Es una funcionalidad con sus propios requerimientos: [líneas internas](lineas-internas/requerimientos-prd-narrative.md).
 
 Los textos largos se leen moviendo el diagrama, sin cuadros con su propia barra de desplazamiento.
 
@@ -61,9 +61,9 @@ Yo decido qué lleva cada guía: una lista en el orden que yo quiera o todos los
 
 ## Los eventos
 
-Cada evento tiene su año o rango, título, un resumen corto y un texto completo que puede llevar negritas, listas, enlaces e imágenes. Puede tener categorías, una imagen y enlaces a otros eventos. Los datos dudosos se marcan dentro del texto, y las citas bíblicas dicen su versión, de preferencia la 1602 Purificada.
+Cada evento tiene su año o rango, título, un resumen corto y un texto completo que puede llevar negritas, listas, enlaces e imágenes. Puede tener categorías, una imagen y enlaces a otros eventos. Los datos dudosos se marcan dentro del texto, y las citas bíblicas dicen su versión, de preferencia la 1602 Purificada, así: `Hch 15.1 (1602P)`.
 
-Con solo esos datos, un evento nuevo ya se debe ver terminado, tenga o no imagen. Algunos tienen además una presentación propia, y todas deben conservarse: videos, linajes, comparaciones de lecturas entre manuscritos, crónicas, mapas de relaciones entre eventos, listas enfrentadas y grupos que se abren al acercarse. El texto de esas gráficas es texto y no parte de la imagen, para poder traducirlo, y las imágenes que lo requieran muestran su crédito.
+Con solo esos datos, un evento nuevo ya se debe ver terminado, tenga o no imagen. Algunos tienen además una presentación propia, y todas deben conservarse: videos, puntos conectados que muestran de dónde viene cada cosa (como la familia Reina-Valera), comparaciones de lecturas entre manuscritos, crónicas, mapas de relaciones entre eventos, listas enfrentadas y grupos que se abren al acercarse. El texto de esas gráficas es texto y no parte de la imagen, para poder traducirlo, y las imágenes que lo requieran muestran su crédito.
 
 Los videos se cargan solo cuando alguien los pide, y se puede seguir moviendo el diagrama mientras suenan. Si la persona se aleja, el video sigue en una esquina. Solo suena uno a la vez.
 
@@ -94,6 +94,10 @@ El enlace de la página guarda lo que se está viendo: el evento, los filtros, l
 Cualquier visitante puede proponer un evento nuevo o corregir uno que ya existe, sin cuenta y sin escribir código, y ver cómo queda en su propia vista antes de enviarlo. Usa siempre el formato estándar: no puede agregar gráficas ni videos. Si corrige un evento que los tiene, se conservan. Tampoco puede proponer que se borre un evento.
 
 Yo veo cada propuesta sobre la misma línea, con lo que hay hoy y lo que cambiaría. También puedo agregar, corregir y borrar eventos directamente, además de editar las eras, las categorías y las guías. Al borrar se me pide confirmación y puedo recuperar lo borrado.
+
+## Cambios agregados
+
+- [Líneas internas](lineas-internas/requerimientos-prd-narrative.md): una misma historia que se puede ver y recorrer desde varios eventos.
 
 ## Si algo no está aquí
 
