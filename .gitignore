@@ -16,6 +16,11 @@ client_secret*.json
 gha-creds-*.json
 
 # ============================================================
+# Textos con derechos reservados (el repositorio es público)
+# ============================================================
+public/versiones/rv1602p/
+
+# ============================================================
 # Datos exportados y bases de datos locales
 # ============================================================
 *.csv

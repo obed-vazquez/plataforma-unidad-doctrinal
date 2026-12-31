@@ -141,13 +141,13 @@ Es lo que debe existir después del cambio. Si el contenido cambia antes, se vue
 - **RF-B3.** A todo documento publicado debe poder llegarse navegando, aunque su índice de Google Docs no lo mencione.
 - **RF-B4.** Desde cualquier documento debe poder **subirse** al que lo contiene: el índice de su carpeta y, si no hay, el de la carpeta superior, hasta el principal.
 - **RF-B5.** El botón para subir debe decir a dónde lleva.
-- **RF-B6.** En el índice principal, ese botón debe llevar al inicio de la plataforma.
+- **RF-B6.** En el índice principal no hay a dónde subir, así que ese botón no debe aparecer. A la página de inicio se llega siempre con el logo del menú.
 
 **Enlaces**
 
 - **RF-B7.** Un enlace a un Google Doc que también está publicado debe abrir su página en la plataforma, con otro enlace discreto al lado para ver el original.
 - **RF-B8.** Un enlace a un Google Doc que no está publicado debe llevar al original.
-- **RF-B9.** Los enlaces a otra parte del mismo documento deben funcionar.
+- **RF-B9.** Los enlaces a otra parte del mismo documento deben funcionar. Si en el original ya no llevan a ningún lado, se muestran como texto y el documento aparece entre los que necesitan atención (RF-A15).
 - **RF-B10.** Cada documento debe tener un enlace a su propio original.
 
 **Aspecto**
@@ -173,6 +173,8 @@ Es lo que debe existir después del cambio. Si el contenido cambia antes, se vue
 
 - **RF-B19.** Debe poder buscarse un documento por su título y por las preguntas que responde, en cualquiera de los dos idiomas y sin distinguir acentos ni mayúsculas.
 - **RF-B20.** El resultado debe decir en qué sección está y, si coincidió por una pregunta, cuál.
+- **RF-B25.** La misma búsqueda debe encontrar las palabras dentro del documento que se está leyendo. Primero muestra dónde aparecen, con el texto que las rodea y cuántas veces, y después los otros documentos. Al elegir un lugar, la página va a él y lo deja resaltado.
+- **RF-B26.** Ctrl+F (⌘F en Mac) debe abrir la búsqueda, en lugar de la del navegador.
 
 **Direcciones**
 
@@ -190,11 +192,12 @@ Es lo que debe existir después del cambio. Si el contenido cambia antes, se vue
 
 ## B.3 Criterios de aceptación
 
-- **(RF-B1 a RF-B6)** Desde el índice principal se llega a los 118 documentos, y desde el más profundo se sube paso a paso hasta el inicio de la plataforma.
+- **(RF-B1 a RF-B6)** Desde el índice principal se llega a los 118 documentos, y desde el más profundo se sube paso a paso hasta el índice principal.
 - **(RF-B7 a RF-B10)** En un índice, el texto abre la página y el enlace de al lado, el original. Uno no publicado abre el original.
 - **(RF-B11 a RF-B15, RNF-B1)** Una muestra de documentos con tablas, colores y resaltados se compara con el sitio actual, en los dos temas, en un monitor grande y en un teléfono.
 - **(RF-B16 a RF-B18)** Un documento escrito en inglés se lee en español, y al revés. Al cambiar un párrafo, los demás conservan su traducción.
 - **(RF-B19, RF-B20)** Buscar «¿el bautismo salva?» encuentra el documento que lo responde y muestra la pregunta.
+- **(RF-B25, RF-B26)** Dentro de un documento, Ctrl+F abre la búsqueda. Al escribir «salvacion» aparecen los lugares donde dice «salvación», y al elegir uno la página llega a él.
 - **(RF-B21 a RF-B24)** Al renombrar un documento, su dirección anterior funciona. Se prueban todas las direcciones del sitio actual y ninguna falla.
 
 ---

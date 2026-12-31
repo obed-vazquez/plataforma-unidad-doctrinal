@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist/tsc/plataforma",
+    "types": []
+  },
+  "include": ["src/**/*.ts", "compartido/*.d.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

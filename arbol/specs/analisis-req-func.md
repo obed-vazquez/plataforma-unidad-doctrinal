@@ -542,6 +542,10 @@ Los casos siguientes cubren RF-D10 a RF-D35. Cada uno empieza sin datos guardado
 - **RF-F36.** Deben enviarse como máximo 3 resultados distintos por nombre, sin distinguir mayúsculas ni espacios de más. Quienes no dan nombre comparten un cupo en su navegador. Pasado el límite, el reporte se muestra igual.
 - **RF-F37.** Al final del reporte debe haber una opción discreta para pedir que se borre el resultado, identificándolo con su identificador.
 
+**El camino en el árbol completo**
+
+- **RF-F38.** Junto a las preguntas y en el reporte debe verse el árbol completo en forma de círculo. Con cada respuesta se enciende el tramo que la persona recorrió, se atenúan las ramas que descartó y se dice cuántos finales siguen abiertos.
+
 ## F.2 Reglas y casos límite
 
 - Si el enlace no se puede copiar, se muestra para copiarlo a mano.
@@ -563,12 +567,15 @@ Los casos siguientes cubren RF-D10 a RF-D35. Cada uno empieza sin datos guardado
 - **(RF-F26 a RF-F29)** Una tradición con 17 de 17 coincidencias aparece en «encajan» y no en «afines», aunque haya habido dudas. Una con una sola diferencia aparece solo en «a una respuesta de distancia». Ningún conteo muestra decimales.
 - **(RF-F30 a RF-F32)** Los renglones tienen la misma altura con nombres largos y cortos. El enlace copiado reproduce el recorrido.
 - **(RF-F33 a RF-F37)** Terminar envía un resultado y volver a verlo no envía otro. El cuarto distinto con el mismo nombre no se envía. Un reporte de algo explorado no se envía. Se puede pedir que se borre.
+- **(RF-F38)** Al contestar, el círculo enciende el tramo nuevo y baja el número de finales abiertos. Al regresar, vuelve a como estaba.
 
 ---
 
 # Parte G. Edición y propuestas
 
-Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no deben alterar las demás.
+Edición es el modo de edición del árbol. Su barra de cambios, su borrador, sus marcas, el panel para enviar y su relación con el modo de revisión son los de toda la plataforma, y están en la parte L del [análisis compartido](../../specs/analisis-req-func.md). Aquí está lo que es propio del árbol.
+
+Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no deben alterar las demás. Las marcas de lo que cambió sí se ven en todas.
 
 ## G.1 Requisitos
 
@@ -576,7 +583,7 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 
 - **RF-G1.** Cualquier visitante debe poder modificar el árbol sin cuenta, ver sus cambios de inmediato en su propia vista y conservarlos en su navegador.
 - **RF-G2.** Debe poder **enviar** sus cambios como propuesta desde la misma página, sin descargar nada. El envío, los límites, la revisión y la publicación siguen [el análisis compartido](../../specs/analisis-req-func.md).
-- **RF-G3.** El Product Owner debe poder usar la misma vista para cambiar el contenido oficial, y para revisar una propuesta sobre el árbol, con lo que hay y lo que cambiaría.
+- **RF-G3.** El Product Owner debe poder usar la misma vista para cambiar el contenido oficial y para corregir una propuesta. Las propuestas las revisa sobre el árbol, con lo que hay y lo que cambiaría (RF-G38).
 - **RF-G4.** Un cambio enviado, corregido o aprobado debe conservar la ortografía y los nombres que escribió su autor, y no perder ni alterar ninguna otra parte del árbol.
 
 **Tarjetas**
@@ -586,6 +593,7 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 - **RF-G7.** El nombre de la postura debe verse siempre, más grande que los títulos de los campos, y editarse al hacerle clic.
 - **RF-G8.** Cada tarjeta debe mostrar solo los campos con contenido y un **+** para agregar los que faltan.
 - **RF-G9.** Debe poder vincularse una postura o una pregunta con uno o varios documentos de Unidad Doctrinal, buscándolos por su título, y quitarse ese vínculo. El documento vinculado aparece en el detalle y en el análisis profundo.
+- **RF-G33.** *(Propuesta)* De la misma manera debe poder vincularse con uno o varios eventos de la línea del tiempo, que aparecen como dice RF-H14.
 - **RF-G10.** El título de cada campo debe ir completo sobre su borde, en letra pequeña. Las tradiciones se muestran como «Religiones», en etiquetas individuales.
 - **RF-G11.** Las tarjetas y sus campos deben crecer para mostrar todo el texto, sin cortarlo ni usar barras de desplazamiento. La persona también puede cambiar el tamaño de la tarjeta.
 - **RF-G12.** Al alejarse hasta que el texto no se lea, cada tarjeta debe mostrar solo su nombre o su pregunta coloquial en grande, y ese texto se reduce en proporción si se aleja más.
@@ -619,7 +627,29 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 - **RF-G31.** `Ctrl`+`Z` debe deshacer, y `Ctrl`+`Y` o `Ctrl`+`Shift`+`Z`, rehacer, al menos 100 pasos mientras la página esté abierta. Incluye textos, vínculos, uniones, borrados, tamaños y posiciones, no mover la vista. Dentro de un campo deshace el texto, y al salir todo lo escrito cuenta como un paso.
 - **RF-G32.** Creencias y «Explorar» deben funcionar también en Edición, con la ruta hasta la postura abierta.
 
+**Los cambios, sus marcas y la revisión**
+
+- **RF-G34.** En la barra, en el resumen y al revisar, los cambios del árbol deben contarse y leerse así:
+
+| Cuenta como un cambio | Qué puede decir |
+|---|---|
+| Una postura | Nombre, religiones, documentos y eventos. Si es nueva, también la pregunta de la que sale, su respuesta y su aclaración |
+| Una pregunta | Texto formal, texto coloquial, documentos y eventos. Si es nueva, también la postura de la que sale |
+| Una respuesta | Su texto, su aclaración y la postura a la que lleva |
+| Una unión | La postura y la pregunta que se unen o se separan |
+
+- **RF-G35.** Al borrar una rama, el resumen debe decir cada postura y cada pregunta que se va, no solo la que se borró.
+- **RF-G36.** Mover una tarjeta, cambiar su tamaño o abrir y cerrar ramas no cambia el contenido: no se cuenta, no se marca y no se envía.
+- **RF-G37.** La marca debe ir en la tarjeta de la postura o de la pregunta que cambió. Si lo que cambió es una respuesta o una unión, se marca la tarjeta de su pregunta, y la línea toma el color de lo que pasó.
+- **RF-G38.** Una propuesta debe revisarse en Exploración libre, con las tarjetas como las ve cualquier visitante. Al ir a un cambio se abre la ruta completa hasta su tarjeta, aunque su rama estuviera cerrada.
+- **RF-G39.** «Corregir» debe abrir Edición con la propuesta puesta (RF-L51 del análisis compartido). Elegir Edición en la lista de vistas durante una revisión la cierra sin decidir nada.
+- **RF-G40.** `Ctrl`+`Z` no debe deshacer un envío, un guardado como oficial ni una decisión. Después de cualquiera de ellos, y al descartar el borrador, los pasos para deshacer empiezan de nuevo.
+- **RF-G41.** Las demás vistas, el Cuestionario, su reporte, Creencias y Comparar deben usar el árbol tal como lo ve esa persona, con su borrador. Lo que no es oficial lleva también ahí su sello, junto al texto, con la misma leyenda que en la gráfica. Lo que se copia o se descarga de Comparar, donde no cabe un sello, lo dice con palabras.
+
 ## G.2 Reglas y casos límite
+
+- Al quitar del borrador una postura o una pregunta nueva, se quita también lo que se colgó de ella. Al quitar un borrado, regresa la rama completa.
+- *(Propuesta)* El archivo con la estructura (RF-A29) lleva solo el contenido oficial, porque su formato no tiene cómo señalar lo que no lo es.
 
 - Una postura está vacía si no tiene nombre, religiones, vínculos, preguntas ni nada debajo. Una pregunta está vacía si no tiene texto, vínculos ni respuestas.
 - Una pregunta deja de ser compartida al quedarle una sola postura.
@@ -631,12 +661,16 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 - **(RF-G1, RF-G2)** Un visitante cambia un nombre, recarga y lo sigue viendo. Lo envía sin descargar nada.
 - **(RF-G3, RF-G4)** El Product Owner ve la propuesta sobre el árbol y, al aprobarla, el árbol oficial solo cambia en eso.
 - **(RF-G5 a RF-G8, RF-G10 a RF-G14)** Una postura con una pregunta ocupa dos tarjetas. Un texto cuya última línea tiene una sola palabra se ve completo. Al alejarse queda solo el título.
-- **(RF-G9)** Al escribir parte de un título aparece el documento, se vincula y se ve en el detalle y en el análisis. Al quitarlo desaparece de ambos.
+- **(RF-G9, RF-G33)** Al escribir parte de un título aparece el documento, se vincula y se ve en el detalle y en el análisis. Al quitarlo desaparece de ambos. Lo mismo con un evento.
 - **(RF-G15 a RF-G17)** Al crear una postura se puede escribir su respuesta de inmediato, y un texto largo se ve completo mientras se escribe y al terminar.
 - **(RF-G18 a RF-G23)** Unir pregunta con pregunta no se permite. Al desconectar un nodo con hijos aparecen las tres opciones, y «Asignar padre» funciona o se cancela sin perder nada. La raíz no ofrece borrarse.
 - **(RF-G24 a RF-G29)** La unión se logra por todas las formas. Los intentos inválidos no cambian nada. Quitar una de tres uniones deja las otras dos.
 - **(RF-G30, RF-G31)** Cada operación anterior se deshace y se rehace.
 - **(RF-G32)** Explorar una postura profunda en Edición deja abierta la ruta completa.
+- **(RF-G34 a RF-G37)** Se agrega una postura con su respuesta, se corrige otra respuesta, se une una pregunta a otra postura y se borra una rama de tres tarjetas. El resumen dice cada cambio con su nombre, y cada tarjeta y cada línea llevan su color. Mover una tarjeta no suma ningún cambio.
+- **(RF-G38, RF-G39)** El Product Owner abre una propuesta sobre una rama cerrada, y la rama se abre hasta la tarjeta marcada. Desde ahí la corrige en Edición y regresa a revisarla.
+- **(RF-G40)** Después de enviar, `Ctrl`+`Z` no trae de vuelta el borrador ni cambia la propuesta.
+- **(RF-G41)** Con una pregunta corregida sin enviar, el Cuestionario muestra el texto nuevo con su sello. En Creencias y en Comparar también lo lleva, y el archivo que se descarga dice que es un cambio sin enviar.
 
 ---
 
@@ -800,7 +834,7 @@ Los documentos de análisis se escriben en Google Docs con una plantilla. De ell
 
 **Barra superior**
 
-- **RF-J1.** La barra debe tener, en este orden de importancia: menú de la plataforma, regreso a la vista anterior, vista, ajustar, reorganizar, resaltados, creencias, exportar, idioma, tema, música y borrar todo.
+- **RF-J1.** La barra debe ser la común de la plataforma (RF-B10 a RF-B13 del [análisis compartido](../../specs/analisis-req-func.md)). Al centro lleva la vista, y como controles propios: ajustar, reorganizar, creencias, exportar y borrar todo. El regreso a la vista anterior va debajo del menú. Los resaltados y la rama que se está explorando aparecen debajo de la barra solo cuando los hay.
 - **RF-J2.** Debe mostrar cuántos nodos hay a la vista.
 - **RF-J3.** Las acciones principales deben tener atajos, indicados en su ayuda: `F` ajustar, `R` reorganizar, `A` cambiar de vista (también `Ctrl`+flechas), `H` encuadrar lo resaltado, `C` creencias y `T` tema. No actúan mientras se escribe ni con el menú de la plataforma abierto.
 - **RF-J4.** El idioma y el tema deben seguir [el análisis compartido](../../specs/analisis-req-func.md). Todo el contenido del árbol debe estar en los dos idiomas.

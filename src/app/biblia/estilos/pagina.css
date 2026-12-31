@@ -1,0 +1,122 @@
+/* Cómo se acomoda la Biblia: lo que está a la mano, el texto y lo que lo acompaña. */
+
+app-biblia {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100vh; height: 100dvh; min-height: 420px;
+
+  app-trazo { display: inline-flex; flex: none; }
+  app-trazo svg {
+    width: 19px; height: 19px;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .tenue { font-size: 15px; color: var(--texto-3); }
+  .ud-boton { color: var(--texto-2); font: 600 14px/1 Figtree, "Segoe UI", system-ui, sans-serif; }
+
+  /* ---------------------------------------------------------- barra --- */
+
+  .elegir { padding: 0 6px 0 11px; font-size: 15px; color: var(--ud-texto); }
+  .elegir app-trazo svg { width: 16px; height: 16px; opacity: .7; }
+  .elegir b { overflow: hidden; max-width: 220px; font-weight: 700; text-overflow: ellipsis; line-height: 1.3; }
+  .elegir span { font-weight: 600; color: var(--ud-texto-2); }
+
+  /* --------------------------------------------------------- partes --- */
+
+  main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; min-height: 0; }
+
+  .riel {
+    display: flex; flex-direction: column; gap: 28px;
+    width: 240px; min-height: 0; padding: 84px 12px 20px 14px;
+    border-right: 1px solid var(--linea);
+    overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+    zoom: var(--pagina);
+  }
+
+  .lectura { position: relative; display: grid; grid-column: 2; min-width: 0; min-height: 0; }
+
+  .regreso {
+    position: absolute; z-index: 4; top: 72px; left: 50%; translate: -50%;
+    background: var(--superficie); box-shadow: 0 0 0 1px var(--oro), var(--ud-sombra);
+  }
+  .regreso:hover { background: var(--superficie-2); }
+
+  aside {
+    grid-column: 3;
+    width: 360px; min-height: 0; padding: 0 20px 28px;
+    border-left: 1px solid var(--linea);
+    background: var(--fondo-2);
+    overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+    zoom: var(--pagina);
+  }
+
+  .al-pie { display: none; }
+
+  /* -------------------------------------------------------- avisos --- */
+
+  .avisos { position: fixed; z-index: 90; bottom: 24px; left: 50%; translate: -50%; width: max-content; max-width: calc(100% - 32px); }
+  .aviso {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--texto); color: var(--fondo);
+    box-shadow: var(--ud-sombra-panel);
+    font-size: 16px; font-weight: 600; line-height: 1.35;
+  }
+  .aviso .enlace-chico { color: inherit; }
+  main:has(.acciones) ~ .avisos { bottom: 190px; }
+
+  /* -------------------------------------------------------- tamaños --- */
+
+  /* Con el riel a la vista, los recientes y los marcadores no se repiten en la barra. */
+  @media (min-width: 1400px) { .ud-propios .sin-riel { display: none; } }
+  @media (max-width: 1399px) { .riel { display: none; } }
+  @media (max-width: 1240px) { .ud-propios .nombre { display: none; } }
+
+  /* Más angosto, el panel se abre encima del texto. */
+  @media (max-width: 1099px) {
+    .ud-propios .con-panel { display: none; }
+    aside {
+      position: fixed; z-index: 45; top: 0; right: 0; bottom: 0;
+      width: 380px; max-width: calc(100% - 40px);
+      box-shadow: var(--ud-sombra-panel);
+    }
+    main:not(.encima) aside { display: none; }
+  }
+
+  @media (max-width: 700px) {
+    .ud-barra .ud-propios { display: none; }
+    .ud-barra > .ud-centro { grid-column: 1 / 4; justify-self: stretch; }
+    .ud-centro .elegir { flex: 1 1 auto; min-width: 0; }
+    .ud-centro .elegir[data-menu="version"] { flex-grow: 0; }
+    .elegir b { max-width: none; }
+
+    .al-pie {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--linea);
+      background: var(--fondo-2);
+    }
+    .al-pie button {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      min-height: 52px;
+      border-radius: 10px;
+      font-size: 12px; font-weight: 600; line-height: 1.1; text-align: center;
+      color: var(--texto-2);
+    }
+    .al-pie button:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--oro); }
+    .al-pie app-trazo svg { width: 22px; height: 22px; }
+
+    aside {
+      top: auto; left: 0;
+      width: auto; max-width: none; max-height: calc(64dvh / var(--pagina)); padding-bottom: max(24px, env(safe-area-inset-bottom));
+      border: 0; border-radius: 18px 18px 0 0;
+      box-shadow: 0 0 0 1px var(--linea-2), var(--ud-sombra-panel);
+    }
+    /* Con el panel abierto se sigue viendo el texto; las acciones esperan debajo. */
+    main.encima .acciones { display: none; }
+    .regreso { top: 122px; right: 12px; left: auto; translate: none; }
+    .avisos { bottom: 84px; }
+    main:has(.acciones) ~ .avisos { bottom: 210px; }
+  }
+}

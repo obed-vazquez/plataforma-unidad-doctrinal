@@ -1,0 +1,35 @@
+<app-barra actual="revision" />
+
+@if (revisando()) {
+  <main>
+    <header>
+      <div>
+        <h1>{{ t().titulo }}</h1>
+        <p class="estado"><b>{{ t().alDia }}</b> <span>{{ t().respaldo(respaldo()) }}</span></p>
+      </div>
+      <button type="button" class="boton borde chico" (click)="ponRevision(false)">{{ t().salir }}</button>
+    </header>
+
+    <nav [attr.aria-label]="t().secciones">
+      @for (seccion of secciones(); track seccion.ruta) {
+        <a [routerLink]="seccion.ruta" routerLinkActive="aqui" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
+          {{ seccion.nombre }}
+          @if (seccion.cuantas) { <b>{{ seccion.cuantas }}</b> }
+        </a>
+      }
+    </nav>
+
+    <router-outlet />
+  </main>
+} @else {
+  <main class="entrada">
+    <h1>{{ t().titulo }}</h1>
+    <p>{{ t().paraQue }}</p>
+    <form (submit)="$event.preventDefault(); ponRevision(true)">
+      <label><span>{{ t().correo }}</span><input type="email" autocomplete="username" required></label>
+      <label><span>{{ t().contrasena }}</span><input type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="boton principal">{{ t().entrar }}</button>
+      <button type="button" class="boton borde" (click)="ponRevision(true)">{{ t().conGoogle }}</button>
+    </form>
+  </main>
+}

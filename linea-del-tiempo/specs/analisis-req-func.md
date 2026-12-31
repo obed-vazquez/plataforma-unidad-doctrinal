@@ -84,13 +84,13 @@ Lista de lo que hace hoy el sitio, para confirmar qué se queda. **Se queda** si
 | Imprimir con códigos QR | Se queda. Hoy no está disponible en teléfono | RF-F14 a RF-F19 |
 | Enlace que guarda la vista | Se queda | RF-F20 a RF-F22 |
 | QR impresos y direcciones de la primera versión | Se queda | RF-F23 a RF-F25 |
-| Modo de revisión con textos pendientes y datos dudosos | Se queda, solo para el Product Owner | RF-H13 a RF-H15 |
+| Modo de revisión con textos pendientes y datos dudosos | Se queda, solo para el Product Owner, como lista de pendientes. «Modo de revisión» es ahora el de las propuestas | RF-H13 a RF-H15 |
 | Español e inglés | Se queda, pero la elección vale para toda la plataforma | RF-G1 a RF-G4 |
 | Diseño: colores, letra, menú y controles | **Cambia**: se unifica con el resto de la plataforma | Parte A, y parte A del [análisis compartido](../../specs/analisis-req-func.md) |
 | Tema claro y oscuro | **Cambia**: abre siempre en oscuro. Hoy sigue el tema del dispositivo | RF-G5 |
 | Música de fondo | Se queda la misma, con el control común | RF-G6 a RF-G9 |
 | Eventos escritos en archivos del repositorio | **Cambia**: pasan a la base de datos | RF-E32 a RF-E35 |
-| Proponer y administrar eventos desde la página | **Nuevo** | Parte H |
+| Proponer y administrar eventos desde la página, en un modo de edición | **Nuevo** | Parte H |
 
 ### 4.2 Contenido
 
@@ -444,7 +444,7 @@ El comportamiento de referencia es [Prezi](https://support.prezi.com/hc/en-us/ar
 
 - **RF-F20.** El enlace debe guardar los filtros, el resaltado, el evento o punto que se ve, la guía, el idioma y la música, y restaurarlos al abrirlo.
 - **RF-F21.** Debe haber un botón para copiarlo, con confirmación, también en teléfono.
-- **RF-F22.** Un enlace a un evento que ya no existe debe abrir la línea del tiempo sin error.
+- **RF-F22.** Un enlace a un evento que ya no existe debe abrir la línea del tiempo sin error y decir que ese evento ya no está.
 - **RF-F23.** Los códigos QR ya impresos deben seguir abriendo su evento en la dirección nueva, con su idioma, sus filtros y su resaltado si los llevan.
 - **RF-F24.** También deben funcionar los de la primera versión del sitio, que usan los 26 identificadores antiguos.
 - **RF-F25.** Los códigos QR nuevos deben usar la dirección nueva.
@@ -461,7 +461,7 @@ El comportamiento de referencia es [Prezi](https://support.prezi.com/hc/en-us/ar
 - **(RF-F6 a RF-F11)** Con dos categorías, «alguna» y «todas» dan resultados distintos y nada cambia de lugar.
 - **(RF-F12, RF-F13)** Se resalta una categoría en un teléfono y las demás se atenúan.
 - **(RF-F14 a RF-F19)** La impresión contiene exactamente los eventos visibles, y sus QR abren cada evento en ese idioma. Sin conexión para generar los QR, se imprime lo demás.
-- **(RF-F20 a RF-F22)** El enlace abierto en otro navegador muestra la misma vista. Uno a un evento inventado abre la vista general.
+- **(RF-F20 a RF-F22)** El enlace abierto en otro navegador muestra la misma vista. Uno a un evento inventado abre la vista general y lo avisa.
 - **(RF-F23 a RF-F25)** Se prueban los 26 identificadores antiguos y un QR impreso de `timeline.whiteweb.mx`, y todos llegan a su evento.
 
 ---
@@ -493,19 +493,45 @@ Las reglas generales están en [el análisis compartido](../../specs/analisis-re
 
 # Parte H. Proponer, administrar y revisar
 
-El envío, los límites, la revisión y la publicación de las propuestas están en [el análisis compartido](../../specs/analisis-req-func.md).
+El envío, los límites, la revisión y la publicación de las propuestas están en las partes H e I del [análisis compartido](../../specs/analisis-req-func.md). La barra de cambios, el borrador, las marcas y cómo se pasa del modo de edición al de revisión y de regreso, en su parte L. Aquí está lo que es propio de la línea del tiempo.
 
 ## H.1 Requisitos
 
 **Proponer**
 
-- **RF-H1.** Cualquier visitante debe poder proponer un **evento nuevo** o la **corrección** de uno, sin cuenta y desde la misma página.
+- **RF-H1.** Cualquier visitante debe poder proponer un **evento nuevo** o la **corrección** de uno, sin cuenta y desde la misma página, en un **modo de edición** de la línea del tiempo.
 - **RF-H2.** Antes de enviar debe ver su cambio en su propia línea del tiempo, tal como quedaría.
-- **RF-H3.** Las propuestas deben usar el formato estándar (RF-E1 y RF-E10). No pueden incluir gráficas, videos ni pasos.
+- **RF-H3.** Las propuestas deben usar el formato estándar (RF-E1 y RF-E10). Pueden incluir una categoría nueva. No pueden incluir gráficas, videos ni pasos.
 - **RF-H4.** Corregir un evento con presentación propia debe cambiar sus datos y conservar lo demás (RF-E23).
 - **RF-H5.** Los visitantes no deben poder proponer que se borre un evento.
-- **RF-H6.** El formulario debe guiar a quien propone: formatos de fecha, partes del texto, citas con su versión y aviso de lo que falta. No debe exigir que se escriba código.
-- **RF-H7.** Si la fecha no se entiende, debe decirlo mientras se escribe, con un ejemplo.
+- **RF-H6.** El formulario debe guiar a quien propone: partes del texto, citas con su versión, qué es obligatorio, qué es opcional y qué falta. No debe exigir que se escriba código.
+- **RF-H7.** La fecha debe elegirse con un control: un año o un periodo, antes o después de Cristo, y si es exacta o aproximada. Si no es válida, debe decirlo en el momento.
+- **RF-H16.** En el modo de edición, los textos, la fecha, las categorías y la imagen de un evento deben cambiarse en su lugar, dentro del mismo evento.
+- **RF-H17.** Un evento nuevo debe agregarse desde la gráfica. El que es parte de otro se agrega desde ese otro, así que el formulario no pregunta a cuál pertenece.
+- **RF-H18.** Todo lo que cambió debe marcarse sobre la gráfica, y distinguirse lo nuevo, lo corregido y lo quitado. Al revisar se ven las mismas marcas.
+
+**El modo de edición sobre la gráfica**
+
+- **RF-H19.** Encender o apagar el modo de edición no debe mover a la persona de donde está. La línea se recorre igual que siempre: el primer clic en un evento entra en él, y solo estando dentro un clic en un dato sirve para cambiarlo.
+- **RF-H20.** Al pasar el cursor debe notarse qué se puede cambiar. Cada cosa se cambia así:
+
+| Qué | Cómo se cambia |
+|---|---|
+| Título y resumen | Se escribe sobre el mismo texto. `Enter` o un clic fuera lo guardan |
+| Texto completo | Se escribe sobre el mismo texto, con negrita, cursiva, lista, enlace a un sitio o a otro evento, imagen y dato por confirmar. Un clic fuera lo guarda, y `Enter` agrega una línea |
+| Fecha | Una ventana pequeña junto a ella, con el control de RF-H7. El año se escribe o se elige sobre una línea con las eras, y dice en qué era queda. Ahí mismo se puede poner un texto de fecha propio (RF-B8) |
+| Categorías | Una ventana pequeña para poner y quitar las que existen, o crear una con su nombre y su color |
+| Imagen | Una ventana pequeña con su dirección, cómo se ve y su crédito |
+
+- **RF-H21.** Esas ventanas deben flotar junto a lo que cambian y seguirlo si la gráfica se mueve. «Listo», `Enter` o un clic fuera guardan. «Cancelar» y `Esc` dejan lo que había, también en los textos.
+- **RF-H22.** El título, el resumen y el texto completo no pueden quedar vacíos: si se borran, vuelven a decir lo de antes. Una fecha que no es válida o una imagen que no carga no se guardan.
+- **RF-H23.** Al pasar el cursor sobre la línea, la principal o la de dentro de un evento, debe aparecer un **«+»** con el año de ese lugar, más preciso mientras más cerca se esté. Un clic abre la ventana de un evento nuevo con esa fecha. También se puede abrir con «Evento nuevo», en la barra de cambios, y con «Evento dentro de este», en cada evento. En una pantalla táctil basta tocar la línea.
+- **RF-H24.** Un evento nuevo debe escribirse en una ventana al centro, sobre la gráfica. Son obligatorios el título, la fecha, el resumen y el texto completo, y opcionales las categorías, la imagen y su crédito. Si falta algo, dice qué. Al terminar, la vista va al evento, ya en su lugar y marcado como nuevo, y desde ahí se cambia como cualquier otro.
+- **RF-H25.** Dentro de un evento debe haber acceso a su texto completo, a su imagen, a agregar un evento dentro de él y, si tiene cambios sin enviar, a deshacer solo los suyos. El Product Owner tiene además dar por revisado (RF-H14) y borrar.
+- **RF-H26.** La marca de un evento debe verse en su tarjeta y también de lejos, en su nombre y en su punto o su barra. La fecha, las categorías y la imagen se señalan aparte cuando son lo que cambió.
+- **RF-H27.** En un teléfono, donde no se puede escribir con comodidad sobre la tarjeta, «Editar este evento» debe abrir todos sus datos en una ventana como la de RF-H24.
+- **RF-H29.** En la barra, en el resumen y al revisar debe contar como un cambio cada evento, era, categoría o guía que se agregó, se corrigió o se borró. De un evento se dice qué cambió de su título, fecha, texto de la fecha, categorías, resumen, texto, imagen, crédito y a qué evento pertenece.
+- **RF-H30.** Al revisar, la vista debe ir al evento, la era o la guía de cada cambio. Una categoría no tiene un lugar en la gráfica, así que se lee en la lista, y su color y su nombre se ven en los eventos que la llevan.
 
 **Administrar**
 
@@ -514,6 +540,7 @@ El envío, los límites, la revisión y la publicación de las propuestas están
 - **RF-H10.** Borrar debe pedir confirmación y poder recuperarse, con el mismo identificador.
 - **RF-H11.** Antes de borrar debe decirse qué se afecta: eventos que contiene, guías y pasos que lo usan, y enlaces desde otros eventos o desde el árbol.
 - **RF-H12.** Debe poder agregar, corregir, ordenar y borrar eras, categorías y guías.
+- **RF-H28.** Debe hacerlo en el modo de edición, desde «Administrar», en la barra de cambios, que reúne las eras, las categorías, las guías y la lista de pendientes. Una era o una guía también se abre con un clic en su título. Todo lo que cambie ahí, igual que borrar un evento o dar por revisado un texto, es parte de su borrador y vale al guardarlo como oficial.
 
 **Revisar pendientes**
 
@@ -527,12 +554,23 @@ El envío, los límites, la revisión y la publicación de las propuestas están
 - Al borrar una categoría, sus eventos la pierden, pero no se borran.
 - Si se cambia el año de un evento, pasa solo a la era que le corresponde.
 - Un evento que contiene a otros no se borra sin decidir qué pasa con ellos.
+- Al quitar del borrador un evento nuevo que ya tenía otros dentro, esos pasan a la línea principal. Al quitar una categoría nueva, la pierden los eventos que la llevaban.
+- Si alguien crea una categoría con el nombre de una que ya existe, sin contar mayúsculas ni acentos, se usa la que existe.
+- Al cambiar la fecha de un evento se quita su texto de fecha propio, salvo que también se escriba otro, porque hablaba de la fecha anterior.
+- En un evento con presentación propia, el modo de edición avisa que sus gráficas se conservan y no se cambian ahí.
 
 ## H.3 Criterios de aceptación
 
 - **(RF-H1 a RF-H3)** Un visitante propone un evento y lo ve en su lugar antes de enviarlo. No encuentra cómo agregar un video ni una gráfica.
 - **(RF-H4, RF-H5)** Corrige uno con gráficas y estas se conservan. No encuentra opción de borrar.
-- **(RF-H6, RF-H7)** Una fecha mal escrita se señala con un ejemplo.
+- **(RF-H6, RF-H7)** Se propone un periodo con el inicio aproximado y el final exacto. Un periodo que termina antes de empezar se señala en el momento.
+- **(RF-H16 a RF-H18)** Se corrige el resumen de un evento y se agrega otro dentro de él, sin salir de la gráfica. Los dos quedan marcados, y el Product Owner los ve marcados igual.
+- **(RF-H19 a RF-H22)** Se enciende el modo de edición dentro de un evento y la vista no se mueve. Se cambian su título, su fecha, sus categorías y su imagen sin salir de él. `Esc` en cada uno deja lo que había. Un título borrado por completo vuelve a decir lo de antes.
+- **(RF-H23, RF-H24)** Con el cursor sobre la línea aparece el «+» con su año. El evento que se crea ahí tiene ya esa fecha, y el que se crea en la línea de otro evento queda dentro de él. Si falta el resumen, lo dice y no se agrega.
+- **(RF-H25, RF-H26)** En un evento corregido se deshacen solo sus cambios. Su tarjeta, su punto y su fecha dejan de estar marcados.
+- **(RF-H27)** En un teléfono se corrigen todos los datos de un evento desde una ventana.
+- **(RF-H28)** El Product Owner cambia el nombre de una era, ordena las categorías y da por revisado un texto. Hasta que lo guarda como oficial, desde otro navegador no se ve.
+- **(RF-H29, RF-H30)** Una propuesta que corrige un evento y agrega una categoría dice «2 cambios». Al abrirla, la vista va al evento, y la categoría se lee en la lista.
 - **(RF-H8)** El Product Owner compara el antes y el después sin salir de la línea.
 - **(RF-H9 a RF-H12)** Se borra un evento enlazado: se avisa, se confirma y después se recupera con su mismo enlace. Una categoría nueva aparece en los filtros.
 - **(RF-H13 a RF-H15)** La lista de pendientes coincide con las cuentas de la sección 4.2 justo después del traslado, y baja al aprobar uno. Un visitante no ve las marcas de pendiente.

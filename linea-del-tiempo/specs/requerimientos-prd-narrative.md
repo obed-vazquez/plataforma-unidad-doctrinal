@@ -93,6 +93,8 @@ El enlace de la página guarda lo que se está viendo: el evento, los filtros, l
 
 Cualquier visitante puede proponer un evento nuevo o corregir uno que ya existe, sin cuenta y sin escribir código, y ver cómo queda en su propia vista antes de enviarlo. Usa siempre el formato estándar: no puede agregar gráficas ni videos. Si corrige un evento que los tiene, se conservan. Tampoco puede proponer que se borre un evento.
 
+Para eso hay un modo de edición, donde se puede cambiar cualquier texto, fecha o imagen de un evento en su lugar. Un evento nuevo se agrega con un símbolo de más en la gráfica, y uno que es parte de otro, desde ese otro evento. Lo que se cambia queda marcado sobre la misma gráfica, y al revisar yo lo veo marcado igual que quien lo propuso.
+
 Yo veo cada propuesta sobre la misma línea, con lo que hay hoy y lo que cambiaría. También puedo agregar, corregir y borrar eventos directamente, además de editar las eras, las categorías y las guías. Al borrar se me pide confirmación y puedo recuperar lo borrado.
 
 ## Cambios agregados

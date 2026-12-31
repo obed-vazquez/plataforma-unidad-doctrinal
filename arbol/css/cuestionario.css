@@ -1,0 +1,1745 @@
+/* Modo Cuestionario: escena a pantalla completa, una pregunta por vista. */
+
+#modo-cuestionario {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  overflow: auto;
+  /* La escena empieza debajo de la barra y, al bajar, pasa por detrás. */
+  padding-top: var(--barra-alto, 68px);
+  scroll-padding-top: var(--barra-alto, 68px);
+  background:
+    radial-gradient(ellipse 80% 55% at 12% 18%, rgba(88, 166, 255, 0.14), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 88% 8%, rgba(242, 193, 78, 0.1), transparent 50%),
+    linear-gradient(160deg, #0b1018 0%, #121a26 48%, #0e1520 100%);
+  color: var(--texto);
+  font-family: "Segoe UI", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+:root[data-tema="claro"] #modo-cuestionario {
+  background:
+    radial-gradient(ellipse 80% 55% at 10% 15%, rgba(31, 111, 235, 0.1), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 90% 10%, rgba(185, 135, 0, 0.08), transparent 50%),
+    linear-gradient(160deg, #f7f9fc 0%, #eef3f9 50%, #f4f6fa 100%);
+}
+
+body.en-cuestionario #lienzo,
+body.en-cuestionario #minimapa,
+body.en-cuestionario #pista {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.en-cuestionario #btn-ajustar,
+body.en-cuestionario #btn-reorganizar,
+body.en-cuestionario .barra-estado {
+  display: none !important;
+}
+
+body.en-cuestionario #panel {
+  z-index: 20;
+}
+
+body.quiz-panel-creencias .quiz-opcion {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.quiz-escena {
+  width: 85%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 28px 28px 64px;
+  min-height: calc(100% - 24px);
+  animation: quiz-entra 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-sizing: border-box;
+}
+
+@keyframes quiz-entra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.quiz-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.quiz-cabecera-textos {
+  display: grid;
+  gap: 4px;
+}
+
+.quiz-ramas-abiertas {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dorado);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+}
+
+.quiz-aviso-ramas {
+  width: 100%;
+  margin: -8px 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 193, 78, 0.35);
+  background: var(--dorado-suave);
+  color: var(--eje-texto);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+.quiz-aviso-ramas p { margin: 0; line-height: 1.4; }
+
+.quiz-bloques {
+  display: grid;
+  gap: 28px;
+}
+
+.quiz-bloque {
+  scroll-margin-top: 24px;
+}
+
+.quiz-bloque .quiz-coloquial {
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+}
+
+.quiz-bloque + .quiz-bloque {
+  padding-top: 8px;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.quiz-lienzo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.quiz-foco {
+  background: linear-gradient(180deg, rgba(21, 31, 44, 0.92), rgba(17, 25, 37, 0.88));
+  border: 1px solid rgba(88, 166, 255, 0.18);
+  border-radius: 22px;
+  padding: 28px 28px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-tema="claro"] .quiz-foco {
+  background: linear-gradient(180deg, #ffffff, #f7f9fd);
+  border-color: rgba(31, 111, 235, 0.16);
+  box-shadow: 0 18px 40px rgba(31, 45, 65, 0.1);
+}
+
+.quiz-coloquial {
+  margin: 0 0 12px;
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--texto);
+}
+
+.quiz-formal {
+  margin: 0 0 22px;
+  color: var(--texto-medio);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  font-style: italic;
+}
+
+.quiz-opcion {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--borde);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease,
+    box-shadow 180ms ease;
+  font: inherit;
+}
+
+:root[data-tema="claro"] .quiz-opcion {
+  background: #fff;
+}
+
+.quiz-opcion:hover,
+.quiz-opcion:focus-visible {
+  outline: none;
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(88, 166, 255, 0.14);
+}
+
+.quiz-lateral {
+  display: grid;
+  gap: 14px;
+}
+
+/* Varias preguntas a la vez: densificar tarjetas y dar más aire a la info. */
+.quiz-escena--varias .quiz-bloques {
+  gap: 18px;
+}
+
+.quiz-escena--varias .quiz-bloque + .quiz-bloque {
+  padding-top: 16px;
+}
+
+.quiz-escena--varias .quiz-lienzo {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.15fr);
+  gap: 18px;
+}
+
+.quiz-escena--varias .quiz-foco {
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.quiz-escena--varias .quiz-paso {
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.quiz-escena--varias .quiz-origenes {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.quiz-escena--varias .quiz-coloquial,
+.quiz-escena--varias .quiz-bloque .quiz-coloquial {
+  margin-bottom: 8px;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.25;
+}
+
+.quiz-escena--varias .quiz-formal {
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.quiz-escena--varias .quiz-respuestas h3,
+.quiz-escena--varias .quiz-tarjeta h3 {
+  margin-bottom: 10px;
+}
+
+.quiz-escena--varias .quiz-opciones {
+  gap: 8px;
+}
+
+.quiz-escena--varias .quiz-opcion {
+  padding: 10px 12px;
+  gap: 4px;
+  border-radius: 12px;
+}
+
+.quiz-escena--varias .quiz-opcion-etiqueta {
+  font-size: 1rem;
+}
+
+.quiz-escena--varias .quiz-opcion:hover,
+.quiz-escena--varias .quiz-opcion:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(88, 166, 255, 0.12);
+}
+
+.quiz-escena--varias .quiz-tarjeta {
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+}
+
+.quiz-escena--varias .md-cuerpo {
+  max-height: min(42vh, 420px);
+}
+
+.quiz-escena--muchas .quiz-bloques {
+  gap: 14px;
+}
+
+.quiz-escena--muchas .quiz-lienzo {
+  grid-template-columns: minmax(0, 0.95fr) minmax(300px, 1.2fr);
+  gap: 14px;
+}
+
+.quiz-escena--muchas .quiz-foco {
+  padding: 14px 14px 12px;
+}
+
+.quiz-escena--muchas .quiz-coloquial,
+.quiz-escena--muchas .quiz-bloque .quiz-coloquial {
+  font-size: clamp(1.05rem, 1.7vw, 1.28rem);
+}
+
+.quiz-escena--muchas .quiz-opcion {
+  padding: 8px 10px;
+}
+
+.quiz-escena--muchas .md-cuerpo {
+  max-height: min(36vh, 340px);
+}
+
+.quiz-selector {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 8px 4px 24px;
+}
+
+.quiz-prompt-simplificada {
+  max-width: 640px;
+  margin: 32px auto 24px;
+  padding: 28px 24px 32px;
+  border-radius: 20px;
+  border: 1px solid var(--borde);
+  background: linear-gradient(180deg, rgba(21, 31, 44, 0.92), rgba(17, 25, 37, 0.88));
+  text-align: center;
+}
+
+:root[data-tema="claro"] .quiz-prompt-simplificada {
+  background: linear-gradient(180deg, #ffffff, #f7f9fd);
+}
+
+.quiz-prompt-simplificada .quiz-formal {
+  margin: 12px auto 0;
+  max-width: 52ch;
+}
+
+.quiz-prompt-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.quiz-escena--prompt .quiz-cabecera {
+  margin-bottom: 0;
+}
+
+.quiz-ramas {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.quiz-rama {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  background: linear-gradient(180deg, rgba(21, 31, 44, 0.92), rgba(17, 25, 37, 0.88));
+  color: inherit;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  font: inherit;
+}
+
+:root[data-tema="claro"] .quiz-rama {
+  background: linear-gradient(180deg, #ffffff, #f7f9fd);
+}
+
+.quiz-rama:hover,
+.quiz-rama:focus-visible {
+  outline: none;
+  border-color: var(--acento);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(88, 166, 255, 0.14);
+}
+
+.quiz-rama-indice {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acento);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.quiz-rama-origen {
+  font-size: 0.92rem;
+  color: var(--eje-texto);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-rama-pregunta {
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.quiz-progreso {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-acciones-top {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quiz-paso {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acento);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.quiz-origenes {
+  margin: 0 0 18px;
+  color: var(--texto-medio);
+  font-size: 14px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-etiqueta {
+  color: var(--texto-tenue);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.quiz-respuestas h3,
+.quiz-tarjeta h3 {
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-opciones {
+  display: grid;
+  gap: 12px;
+}
+
+.quiz-opcion-etiqueta {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-opcion-glosa {
+  color: var(--texto-medio);
+  font-size: 0.95rem;
+}
+
+.quiz-opcion-destino {
+  font-size: 0.92rem;
+  color: var(--eje-texto);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  align-items: baseline;
+}
+
+.quiz-opcion-meta {
+  font-size: 0.82rem;
+  color: var(--texto-tenue);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  display: grid;
+  gap: 4px;
+}
+
+.quiz-opcion-fila,
+.quiz-opcion-peso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  align-items: baseline;
+}
+
+.quiz-campo-rotulo {
+  color: var(--texto-tenue);
+  font-weight: 600;
+}
+
+/* «Tradiciones que suelen tomar este camino»: la lista va en su propio
+   renglón, bajo el rótulo, y se corta a 3 renglones; el total va junto al
+   rótulo. Sin esto, cerca de la raíz la tarjeta era un bloque enorme. */
+.quiz-tradiciones-lista {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.quiz-tradiciones-total {
+  font-weight: 600;
+}
+
+.quiz-spoiler {
+  filter: blur(6px);
+  user-select: none;
+  pointer-events: none;
+  transition: filter 200ms ease, opacity 200ms ease;
+  opacity: 0.72;
+}
+
+.quiz-escena.revelar-adelantos .quiz-spoiler {
+  filter: none;
+  user-select: text;
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.quiz-revelar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--texto-medio);
+  font: 600 12px/1.2 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
+
+.quiz-revelar:hover {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.quiz-revelar input {
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--borde);
+  position: relative;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.quiz-revelar input::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--texto-tenue);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.quiz-revelar input:checked {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+}
+
+.quiz-revelar input:checked::after {
+  transform: translateX(16px);
+  background: var(--acento);
+}
+
+.quiz-tarjeta {
+  background: rgba(17, 24, 34, 0.72);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+}
+
+:root[data-tema="claro"] .quiz-tarjeta {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.quiz-vacio {
+  margin: 0;
+  color: var(--texto-tenue);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.quiz-analisis-item + .quiz-analisis-item {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.quiz-analisis-item h4,
+.quiz-def h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.quiz-analisis-cuerpo,
+.quiz-def-cuerpo {
+  margin: 0;
+  color: var(--texto-medio);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.quiz-def-cuerpo .def-fuente {
+  margin: 10px 0 0;
+}
+
+.quiz-def-cuerpo .def-fuente .enlace-md-externo {
+  margin-top: 0;
+}
+
+.quiz-enlace {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--acento);
+  text-decoration: underline;
+  text-decoration-color: rgba(88, 166, 255, 0.35);
+  text-underline-offset: 2px;
+  font-size: 0.88rem;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  word-break: break-word;
+  transition: color var(--transicion), text-decoration-color var(--transicion);
+}
+
+:root[data-tema="claro"] .quiz-enlace {
+  text-decoration-color: rgba(31, 111, 235, 0.3);
+}
+
+.quiz-enlace:hover {
+  color: var(--resalte);
+  text-decoration-color: currentColor;
+}
+
+:root[data-tema="claro"] .quiz-enlace:hover {
+  color: var(--acento);
+}
+
+button.quiz-trad-enlace {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: var(--acento);
+  font: inherit;
+  font-weight: 650;
+}
+
+button.quiz-trad-enlace:hover { text-decoration: underline; }
+
+.quiz-opcion-sin-respuesta {
+  border-style: dashed;
+  opacity: 0.92;
+}
+
+.quiz-opcion-sin-respuesta .quiz-opcion-etiqueta {
+  color: var(--texto-medio);
+}
+
+.quiz-btn {
+  appearance: none;
+  border: 1px solid var(--borde);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--texto);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 600 13px/1.2 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.quiz-btn:hover { border-color: var(--acento); color: var(--acento); }
+.quiz-btn.fantasma { background: transparent; }
+.quiz-btn.primario {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.quiz-reporte-cuerpo {
+  display: grid;
+  gap: 18px;
+}
+
+.quiz-reporte-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.quiz-reporte-principal,
+.quiz-reporte-lateral {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.quiz-reporte-lateral .quiz-camino-section {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+
+.quiz-reporte-intro {
+  margin: 0;
+  max-width: none;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--texto-medio);
+}
+
+.quiz-especificas {
+  display: grid;
+  gap: 14px;
+}
+
+.quiz-especificas > .quiz-etiqueta {
+  margin: 0;
+}
+
+.quiz-especificas-lista {
+  display: grid;
+  gap: 16px;
+}
+
+.quiz-especificas-lista .quiz-hero-postura {
+  margin: 0;
+}
+
+.quiz-hero-trads {
+  margin: -4px 0 12px;
+  color: var(--eje-texto);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+
+.quiz-ficha-insignias {
+  margin: -6px 0 10px;
+  color: var(--texto-tenue);
+  font-size: 0.85rem;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-ficha-relacion,
+.quiz-ficha-definicion,
+.quiz-ficha-notas {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.quiz-ficha-relacion h4,
+.quiz-ficha-definicion h4,
+.quiz-ficha-notas h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-ficha-relacion p,
+.quiz-ficha-notas p,
+.quiz-ficha-definicion .quiz-def-cuerpo {
+  margin: 0;
+  color: var(--texto-medio);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.quiz-ficha-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.quiz-ficha-meta {
+  color: var(--texto-tenue);
+  font-size: 0.85rem;
+}
+
+.quiz-camino-fichas {
+  display: grid;
+  gap: 16px;
+}
+
+.quiz-camino-ficha {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-camino-cuerpo {
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root[data-tema="claro"] .quiz-camino-cuerpo {
+  background: #fff;
+}
+
+.quiz-camino-cuerpo h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.quiz-hero-postura {
+  padding: 28px 30px;
+  border-radius: 22px;
+  border: 1px solid rgba(242, 193, 78, 0.35);
+  background:
+    linear-gradient(135deg, rgba(242, 193, 78, 0.14), transparent 55%),
+    rgba(17, 24, 34, 0.82);
+  animation: quiz-pulso 2.8s ease-in-out infinite;
+}
+
+:root[data-tema="claro"] .quiz-hero-postura {
+  background:
+    linear-gradient(135deg, rgba(185, 135, 0, 0.12), transparent 55%),
+    #fff;
+}
+
+@keyframes quiz-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0.18); }
+  50% { box-shadow: 0 0 0 10px rgba(242, 193, 78, 0); }
+}
+
+.quiz-hero-postura h2 {
+  margin: 8px 0 14px;
+  font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+  line-height: 1.15;
+}
+
+.quiz-camino,
+.quiz-chips,
+.quiz-cercanas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.quiz-camino li,
+.quiz-cercanas li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--borde-suave);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.quiz-camino li span,
+.quiz-cercanas li span {
+  color: var(--texto-tenue);
+  font-size: 0.85rem;
+}
+
+/* Nombre arriba y conteo/afinidad debajo; antes iban en línea y el conteo
+   quedaba pegado al nombre. */
+.quiz-cercana-cabecera {
+  display: grid;
+  gap: 3px;
+}
+
+.quiz-tarjeta-intro {
+  margin: -4px 0 12px;
+  color: var(--texto-tenue);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+/* «Tradiciones que encajan», agrupadas por la postura alcanzada. */
+.quiz-encajan-grupo + .quiz-encajan-grupo {
+  margin-top: 14px;
+}
+
+.quiz-encajan-postura {
+  margin: 0 0 8px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.quiz-encajan-cuenta {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--dorado-suave);
+  color: var(--eje-texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* «Difieren en» bajo una afín y la pregunta de «A una respuesta». */
+.quiz-difieren,
+.quiz-cerca-pregunta {
+  line-height: 1.4;
+}
+
+.quiz-cercanas li .quiz-cerca-pregunta {
+  color: var(--texto);
+  font-size: 0.88rem;
+}
+
+.quiz-cerca-duda {
+  color: var(--dorado);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* «Tradiciones que encajan con tu postura»: lista compacta en columnas, no
+   chips. Cada fila mide un renglón (todas la misma altura), con una sola
+   fuente y un solo tamaño, iguales a los del resto del reporte; lo que no
+   cabe se corta con «…» y el nombre completo queda en el `title`. Las dos
+   versiones anteriores (píldoras en cuadrícula y chips de dos niveles)
+   producían chips de alturas y tipografías dispares. */
+.quiz-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px;
+}
+
+.quiz-chips li {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  text-align: inherit;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.quiz-barra {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.quiz-barra span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--acento), var(--dorado));
+  border-radius: inherit;
+}
+
+.quiz-reporte-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.quiz-ficha-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.quiz-ficha-acciones .quiz-btn {
+  font-size: 0.88rem;
+  padding: 8px 12px;
+}
+
+.quiz-chips button.quiz-chip-btn,
+.quiz-btn-mini {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.quiz-chips button.quiz-chip-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--eje-texto);
+  border: 1px solid var(--borde-suave);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 400;
+  line-height: 1.35;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.quiz-chips button.quiz-chip-btn::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dorado);
+}
+
+.quiz-chips button.quiz-chip-btn:hover,
+.quiz-chips button.quiz-chip-btn:focus-visible {
+  border-color: var(--acento);
+  background: var(--dorado-suave);
+}
+
+.quiz-chip-texto {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.quiz-chip-principal {
+  font-weight: 600;
+}
+
+.quiz-chip-detalle {
+  color: var(--texto-tenue);
+}
+
+/* Botón pequeño en píldora: «Explorar en el árbol» de tradiciones cercanas
+   y de las alternativas, y «Reconsiderar esta pregunta». Antes solo tenía
+   estilo dentro de `.quiz-cercanas`, así que los de «Tus puntos de duda»
+   salían con el aspecto por defecto del navegador. */
+.quiz-btn-mini {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--acento);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.quiz-btn-mini:hover,
+.quiz-btn-mini:focus-visible {
+  outline: none;
+  border-color: var(--acento);
+  background: var(--acento-suave);
+}
+
+.quiz-cercanas .quiz-btn-mini {
+  margin-top: 8px;
+}
+
+/* Scrollbars del cuestionario */
+#modo-cuestionario,
+.quiz-reporte-lateral .quiz-camino-section,
+.md-cuerpo {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(88, 166, 255, 0.45) transparent;
+}
+
+#modo-cuestionario::-webkit-scrollbar,
+.quiz-reporte-lateral .quiz-camino-section::-webkit-scrollbar,
+.md-cuerpo::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+#modo-cuestionario::-webkit-scrollbar-track,
+.quiz-reporte-lateral .quiz-camino-section::-webkit-scrollbar-track,
+.md-cuerpo::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px;
+}
+
+#modo-cuestionario::-webkit-scrollbar-thumb,
+.quiz-reporte-lateral .quiz-camino-section::-webkit-scrollbar-thumb,
+.md-cuerpo::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(88, 166, 255, 0.55), rgba(242, 193, 78, 0.4));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+#modo-cuestionario::-webkit-scrollbar-thumb:hover,
+.quiz-reporte-lateral .quiz-camino-section::-webkit-scrollbar-thumb:hover,
+.md-cuerpo::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(88, 166, 255, 0.8), rgba(242, 193, 78, 0.65));
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+:root[data-tema="claro"] #modo-cuestionario,
+:root[data-tema="claro"] .quiz-reporte-lateral .quiz-camino-section,
+:root[data-tema="claro"] .md-cuerpo {
+  scrollbar-color: rgba(31, 111, 235, 0.4) transparent;
+}
+
+:root[data-tema="claro"] #modo-cuestionario::-webkit-scrollbar-thumb,
+:root[data-tema="claro"] .quiz-reporte-lateral .quiz-camino-section::-webkit-scrollbar-thumb,
+:root[data-tema="claro"] .md-cuerpo::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(31, 111, 235, 0.45), rgba(185, 135, 0, 0.35));
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+@media (max-width: 920px) {
+  .quiz-escena { width: 92%; padding: 18px 14px 48px; }
+  .quiz-lienzo { grid-template-columns: 1fr; }
+  .quiz-foco { padding: 26px 20px 22px; }
+  .quiz-coloquial { font-size: 1.55rem; }
+  .quiz-reporte-columnas {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .quiz-reporte-lateral .quiz-camino-section {
+    position: static;
+    max-height: none;
+  }
+  .quiz-escena--varias .quiz-lienzo,
+  .quiz-escena--muchas .quiz-lienzo {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-escena,
+  .quiz-opcion,
+  .quiz-hero-postura { animation: none; transition: none; }
+}
+
+/* -------------------------------------------- Barra de certeza -------- */
+/* Cada respuesta es una tarjeta: arriba el botón que responde, abajo la
+   barra de certeza, continua y sin marcas de pasos. El JS escribe `--pct`
+   (0–100): pinta el relleno del degradado y el tono del tirador, que va
+   del dorado (dudas) al acento (certeza completa). */
+.quiz-opcion-cuerpo {
+  all: unset;
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.quiz-opcion:has(.quiz-opcion-cuerpo:focus-visible) {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px var(--acento-suave);
+}
+
+/* Sobre la barra la tarjeta no se «levanta»: ahí no se responde. */
+.quiz-opcion:has(.quiz-certeza:hover) {
+  transform: none;
+  border-color: var(--borde);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+}
+
+:root[data-tema="claro"] .quiz-opcion:has(.quiz-certeza:hover) {
+  background: #fff;
+}
+
+.quiz-opcion.con-dudas,
+.quiz-opcion.con-dudas:has(.quiz-certeza:hover) {
+  border-color: color-mix(in oklab, var(--dorado) 45%, var(--borde));
+}
+
+.quiz-certeza {
+  --pct: 100;
+  --tono: color-mix(in oklab, var(--acento) calc(var(--pct) * 1%), var(--dorado));
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borde-suave);
+  cursor: default;
+}
+
+.quiz-certeza-barra {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.quiz-certeza-barra:focus {
+  outline: none;
+}
+
+.quiz-certeza-barra::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, transparent calc(var(--pct) * 1%), var(--borde) calc(var(--pct) * 1%)),
+    linear-gradient(90deg, var(--dorado), var(--acento));
+}
+
+.quiz-certeza-barra::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, transparent calc(var(--pct) * 1%), var(--borde) calc(var(--pct) * 1%)),
+    linear-gradient(90deg, var(--dorado), var(--acento));
+}
+
+.quiz-certeza-barra::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: var(--tono);
+  border: 2px solid var(--fondo-alto);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--tono) 24%, transparent),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.quiz-certeza-barra::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 8px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--tono);
+  border: 2px solid var(--fondo-alto);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--tono) 22%, transparent),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.quiz-certeza-barra:hover::-webkit-slider-thumb,
+.quiz-certeza-barra:focus-visible::-webkit-slider-thumb {
+  transform: scaleY(1.15);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--tono) 28%, transparent),
+    0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.quiz-certeza-barra:hover::-moz-range-thumb,
+.quiz-certeza-barra:focus-visible::-moz-range-thumb {
+  transform: scaleY(1.15);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--tono) 28%, transparent),
+    0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.quiz-certeza-barra:active::-webkit-slider-thumb {
+  transform: scaleY(1.25);
+}
+
+.quiz-certeza-barra:active::-moz-range-thumb {
+  transform: scaleY(1.25);
+}
+
+:root[data-tema="claro"] .quiz-certeza-barra::-webkit-slider-thumb {
+  border-color: #fff;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--tono) 18%, transparent),
+    0 2px 6px rgba(20, 30, 60, 0.18);
+}
+
+:root[data-tema="claro"] .quiz-certeza-barra::-moz-range-thumb {
+  border-color: #fff;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--tono) 18%, transparent),
+    0 2px 6px rgba(20, 30, 60, 0.18);
+}
+
+.quiz-certeza-rotulos {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--texto-tenue);
+}
+
+.quiz-certeza-min,
+.quiz-certeza-max {
+  transition: color 200ms ease;
+}
+
+.quiz-certeza-max {
+  color: var(--acento);
+}
+
+.quiz-opcion.con-dudas .quiz-certeza-max {
+  color: var(--texto-tenue);
+}
+
+.quiz-opcion.certeza-baja .quiz-certeza-min {
+  color: var(--dorado);
+}
+
+/* ------------------------------------- Problema con la pregunta ------- */
+/* Enlace al pie de la tarjeta «No responder»; abre un globo flotante sobre
+   el enlace (al pasar el ratón, con clic o con el teclado). Nada de esto
+   responde la pregunta. */
+.quiz-problema {
+  position: relative;
+  justify-self: end;
+  margin-top: 4px;
+}
+
+.quiz-problema-abrir {
+  color: var(--acento);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.86rem;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--acento) 45%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color 160ms ease, color 160ms ease;
+}
+
+.quiz-problema-abrir:hover,
+.quiz-problema-abrir:focus-visible,
+.quiz-problema.abierta .quiz-problema-abrir {
+  outline: none;
+  text-decoration-color: currentColor;
+}
+
+/* Sobre el enlace la tarjeta no se «levanta»: ahí no se responde. */
+.quiz-opcion:has(.quiz-problema:hover) {
+  transform: none;
+  border-color: var(--borde);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+}
+
+:root[data-tema="claro"] .quiz-opcion:has(.quiz-problema:hover) {
+  background: #fff;
+}
+
+.quiz-problema-panel {
+  position: absolute;
+  right: -8px;
+  bottom: calc(100% + 14px);
+  z-index: 40;
+  width: min(400px, 82vw);
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--fondo-alto);
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  color: var(--texto-medio);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  cursor: default;
+  animation: quiz-globo-entrar 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.quiz-problema-panel[hidden] {
+  display: none;
+}
+
+:root[data-tema="claro"] .quiz-problema-panel {
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(20, 30, 60, 0.18);
+}
+
+/* Flecha hacia el enlace y un puente invisible que cubre el hueco, para que
+   el globo no se cierre al llevar el ratón del enlace al globo. */
+.quiz-problema-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 16px;
+}
+
+.quiz-problema-panel::after {
+  content: "";
+  position: absolute;
+  right: 28px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-right: 1px solid var(--borde);
+  border-bottom: 1px solid var(--borde);
+  transform: rotate(45deg);
+}
+
+.quiz-problema-panel p {
+  margin: 0 0 14px;
+}
+
+.quiz-problema-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.quiz-problema-acciones a.quiz-btn {
+  text-decoration: none;
+}
+
+@keyframes quiz-globo-entrar {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-problema-panel {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------ Reporte: firmeza y dudas -- */
+.quiz-firmeza {
+  margin: 10px 0 14px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9rem;
+  color: var(--texto-medio);
+}
+
+.quiz-firmeza h4 {
+  margin: 0 0 4px;
+}
+
+.quiz-firmeza p {
+  margin: 0 0 6px;
+}
+
+.quiz-firmeza.con-dudas .quiz-barra-firmeza span {
+  background: var(--dorado);
+}
+
+.quiz-firmeza-nota {
+  color: var(--dorado);
+}
+
+.quiz-dudas-intro {
+  color: var(--texto-medio);
+  font-size: 0.92rem;
+}
+
+.quiz-duda {
+  padding: 12px 0;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.quiz-duda-pregunta {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.quiz-duda-eleccion {
+  margin: 0 0 8px;
+  color: var(--dorado);
+}
+
+.quiz-duda-alternativas {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.quiz-duda-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.quiz-duda-alternativas li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quiz-duda-lecturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+/* ------------------------------------------------ Nombre al empezar --- */
+/* Solo el campo, como una píldora flotante con sombra. La capa cubre la
+   pantalla; un clic en ella (lejos del campo) la cierra. `.quiz-nombre-zona`
+   es el campo más un margen amplio que no cierra: un clic cercano devuelve
+   el foco al campo. */
+.quiz-nombre-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 21, 0.35), rgba(10, 14, 21, 0.72));
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+  animation: quiz-nombre-aparecer 220ms ease both;
+}
+
+/* La barra y los menús que se despliegan desde ella quedan por encima de la
+   capa del nombre. */
+body:has(.quiz-nombre-capa) #barra {
+  z-index: 61;
+}
+
+:root[data-tema="claro"] .quiz-nombre-capa {
+  background: radial-gradient(ellipse at center, rgba(244, 246, 250, 0.4), rgba(244, 246, 250, 0.82));
+}
+
+.quiz-nombre-capa.saliendo {
+  animation: quiz-nombre-desaparecer 200ms ease forwards;
+}
+
+.quiz-nombre-zona {
+  padding: 88px;
+}
+
+.quiz-nombre-form {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(520px, 86vw);
+  animation: quiz-nombre-subir 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.quiz-nombre-pildora {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 8px 8px 22px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--fondo-alto);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 22px 60px rgba(0, 0, 0, 0.5);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.quiz-nombre-pildora:focus-within {
+  border-color: var(--acento);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 22px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 5px var(--acento-suave),
+    0 0 48px var(--acento-suave);
+}
+
+:root[data-tema="claro"] .quiz-nombre-pildora {
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(20, 30, 60, 0.16);
+}
+
+:root[data-tema="claro"] .quiz-nombre-pildora:focus-within {
+  box-shadow: 0 18px 48px rgba(20, 30, 60, 0.16),
+    0 0 0 5px var(--acento-suave);
+}
+
+.quiz-nombre-icono {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--texto-tenue);
+  transition: color 200ms ease;
+}
+
+.quiz-nombre-pildora:focus-within .quiz-nombre-icono {
+  color: var(--acento);
+}
+
+.quiz-nombre-campo {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 1.25rem;
+}
+
+.quiz-nombre-campo::placeholder {
+  color: var(--texto-tenue);
+}
+
+.quiz-nombre-ir {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acento);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.quiz-nombre-ir svg {
+  width: 20px;
+  height: 20px;
+}
+
+.quiz-nombre-ir:hover,
+.quiz-nombre-ir:focus-visible {
+  outline: none;
+  transform: translateX(2px);
+  filter: brightness(1.1);
+}
+
+.quiz-nombre-nota {
+  margin: 0;
+  max-width: 46ch;
+  text-align: center;
+  color: var(--texto-tenue);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@keyframes quiz-nombre-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes quiz-nombre-desaparecer {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes quiz-nombre-subir {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-nombre-capa,
+  .quiz-nombre-capa.saliendo,
+  .quiz-nombre-form {
+    animation: none;
+  }
+}
+
+/* Chip en la cabecera del cuestionario: abre la capa para cambiarlo. */
+.quiz-chip-nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-medio);
+  font: inherit;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.quiz-chip-nombre .quiz-nombre-icono {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
+.quiz-chip-nombre:hover,
+.quiz-chip-nombre:focus-visible {
+  outline: none;
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--texto);
+}
+
+/* Barrita de certeza en «Tus puntos de duda». */
+.quiz-duda-certeza {
+  width: 100%;
+  max-width: 220px;
+  height: 4px;
+  margin: 2px 0 8px;
+  border-radius: 999px;
+  background: var(--borde-suave);
+  overflow: hidden;
+}
+
+.quiz-duda-certeza span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--dorado), var(--acento));
+  background-size: 220px 100%;
+}
+
+/* ------------------------------------- Borrar el resultado guardado --- */
+.quiz-resultado-pie {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.quiz-resultado-borrar {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--texto-tenue);
+  font: inherit;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.quiz-resultado-borrar:hover,
+.quiz-resultado-borrar:focus-visible {
+  color: var(--acento);
+}
+
+.quiz-resultado-borrado {
+  color: var(--texto-tenue);
+  font-size: 0.8rem;
+}

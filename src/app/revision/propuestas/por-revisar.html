@@ -1,0 +1,86 @@
+<div class="herramientas">
+  @for (herramienta of herramientas(); track herramienta.id) {
+    <section [attr.data-herramienta]="herramienta.id">
+      <h2>
+        <ud-icono [attr.nombre]="herramienta.id"></ud-icono>
+        <span>
+          {{ herramienta.nombre }}
+          <small>
+            {{ t().porRevisar(herramienta.enEspera) }}@if (herramienta.publicadas) {, {{ t().publicadas(herramienta.publicadas) }}}
+          </small>
+        </span>
+      </h2>
+      <ul>
+        @for (fila of herramienta.filas; track fila.id) {
+          <li>
+            <a [irA]="herramienta.id" [dentro]="herramienta.revisar + fila.id">
+              <span class="autor">
+                <b>{{ fila.autor }}</b>
+                @if (fila.publicada) { <i>{{ t().publicada }}</i> }
+                @if (fila.corregida) { <i>{{ t().corregida }}</i> }
+                <time>{{ fila.fecha }}</time>
+              </span>
+              @for (cambio of fila.cambios; track $index) {
+                <span class="cambio {{ cambio.tipo }}"><em>{{ cambio.rotulo }}</em> {{ cambio.titulo }}</span>
+              }
+              @if (fila.otros > 0) { <span class="cambio">{{ t().otrosCambios(fila.otros) }}</span> }
+            </a>
+          </li>
+        }
+      </ul>
+      <a class="directo" [irA]="herramienta.id" [dentro]="herramienta.directo">{{ t().directo[herramienta.id] }}</a>
+    </section>
+  }
+</div>
+
+@if (eventos().length) {
+  <section class="eventos">
+    <h2>{{ t().eventos }}</h2>
+    <p>{{ t().paraQueEventos }}</p>
+    <ul>
+      @for (sugerido of eventos(); track sugerido.nodo + sugerido.evento) {
+        <li>
+          <div>
+            <b>{{ sugerido.titulo[idioma()] }}</b>
+            <a irA="tiempo" [dentro]="'#/timeline?event=' + sugerido.evento">{{ sugerido.deEvento[idioma()] }}</a>
+          </div>
+          <button type="button" class="boton borde chico" (click)="vincular(sugerido)">{{ t().vincular }}</button>
+          <button type="button" class="boton chico" (click)="descartar(sugerido)">{{ t().descartar }}</button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="historial">
+  <h2>{{ t().historial }}</h2>
+  <ol>
+    @for (paso of historial(); track paso.clave) {
+      <li>
+        <div class="paso">
+          <ud-icono [attr.nombre]="paso.herramienta"></ud-icono>
+          <div>
+            <p class="que"><b class="{{ paso.accion }}">{{ t().acciones[paso.accion] }}</b> {{ paso.titulos }}</p>
+            <p class="quien">{{ paso.autor }}, {{ paso.fecha }}</p>
+          </div>
+          @if (paso.despues; as despues) {
+            <button type="button" class="boton borde chico" (click)="hacer(paso)">{{ t().hacer[despues] }}</button>
+          }
+        </div>
+        @if (paso.despues && paso.dependen && porConfirmar() === paso.id) {
+          <div class="aviso" role="alert">
+            <p>{{ t().dependen(paso.dependen) }}</p>
+            <button type="button" class="boton principal chico" (click)="hacer(paso, true)">{{ t().deshacerIgual }}</button>
+            <button type="button" class="boton chico" (click)="porConfirmar.set(null)">{{ t().cancelar }}</button>
+          </div>
+        }
+        <details>
+          <summary>{{ t().verCambios }}</summary>
+          <div [innerHTML]="paso.resumen"></div>
+        </details>
+      </li>
+    } @empty {
+      <li class="vacio">{{ t().sinHistorial }}</li>
+    }
+  </ol>
+</section>

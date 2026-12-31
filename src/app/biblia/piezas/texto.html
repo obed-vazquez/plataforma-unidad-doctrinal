@@ -1,0 +1,120 @@
+<div #rollo class="rollo" (scroll)="alRodar()" (pointerdown)="alTocar($event)" (mousedown)="alApretar($event)" (click)="alPulsar($event)">
+  <div class="hoja {{ l.modo() }}" [style]="estilo()"
+       [class.corrido]="l.modo() === 'leer' && estudio.ajustes().corrido"
+       [class.columnado]="l.modo() === 'leer' && estudio.ajustes().columnas > 1"
+       [class.justificado]="estudio.ajustes().justificado"
+       [class.sin-rojo]="!estudio.ajustes().rojo"
+       [class.atenuado]="enfocados().size">
+    @if (l.modo() === 'comparar') {
+      <div class="modo">
+        <h2>{{ t().comparando }}</h2>
+        <div class="fichas" role="group" [attr.aria-label]="t().versiones">
+          @for (version of legibles; track version.id) {
+            <button type="button" class="ficha" [attr.aria-pressed]="estudio.datos().comparar.includes(version.id)" (click)="alternarVersion(version.id)">
+              {{ version.sigla }}
+            </button>
+          }
+          @if (l.comparados()) {
+            <button type="button" class="ficha" (click)="l.comparados.set(null)">{{ t().todoElCapitulo }}</button>
+          }
+        </div>
+        <button type="button" class="boton icono" [title]="t().cerrarComparacion" [attr.aria-label]="t().cerrarComparacion" (click)="l.modo.set('leer')"><app-trazo n="cerrar" /></button>
+      </div>
+    }
+
+    <h1>{{ l.titulo() }}</h1>
+
+    @if (l.modo() === 'paralelo') {
+      <div class="cabezas">
+        @for (version of l.columnas(); track $index) {
+          <label>
+            <select [attr.aria-label]="t().versionDeColumna($index + 1)" (change)="cambiarColumna($index, $event)">
+              @for (opcion of legibles; track opcion.id) {
+                <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.ancha() ? opcion.nombre : opcion.sigla }}</option>
+              }
+            </select>
+            <app-trazo n="abajo" />
+          </label>
+        }
+        <button type="button" class="boton icono" [title]="t().cerrarParalelo" [attr.aria-label]="t().cerrarParalelo" (click)="l.modo.set('leer')"><app-trazo n="cerrar" /></button>
+      </div>
+    }
+
+    @if (distintos(); as cuentas) {
+      <p class="apunte">{{ t().numeranDistinto }} @for (cuenta of cuentas; track cuenta.sigla) {{{ cuenta.sigla }}: {{ cuenta.cuantos }}{{ $last ? '.' : ', ' }}}</p>
+    }
+
+    @switch (l.estado()) {
+      @case ('cargando') {
+        <div class="esperando" role="status" [attr.aria-label]="t().cargando">
+          @for (ancho of renglones; track $index) { <i [style.width.%]="ancho"></i> }
+        </div>
+      }
+      @case ('falla') {
+        <div class="vacio" role="alert">
+          <h2>{{ t().noCargo }}</h2>
+          <p>{{ t().revisaConexion }}</p>
+          <button type="button" class="boton borde chico" (click)="reintentar()">{{ t().reintentar }}</button>
+        </div>
+      }
+      @default {
+        <div class="capitulo">
+          @for (fila of visibles(); track fila.numero) {
+            <div class="verso" [attr.data-v]="fila.numero" [class.enfocado]="enfocados().has(fila.numero)" [class.parrafo]="fila.parrafo"
+                 [style.--entero]="fila.entero ? 'var(--' + fila.entero + ')' : null">
+              <button type="button" class="numero" [attr.aria-label]="etiqueta(fila)" [attr.aria-pressed]="enfocados().has(fila.numero)">{{ fila.numero }}</button>
+              @for (celda of fila.celdas; track $index) {
+                <div class="celda" [attr.data-version]="celda.version.id" [lang]="celda.version.idioma">
+                  @if (l.modo() === 'comparar') { <span class="sigla">{{ celda.version.sigla }}</span> }
+                  @if (celda.titulo) { <span class="titulo-del-texto">{{ celda.titulo }}</span> }
+                  @if ($first) {
+                    <span class="senales">
+                      @if (fila.enlaces) {
+                        <button type="button" class="senal enlaces" data-abre="enlaces" [title]="t().enlaces(fila.enlaces)" [attr.aria-label]="t().enlaces(fila.enlaces)"></button>
+                      }
+                      @if (estudio.ajustes().verNotas) {
+                        @if (fila.propias) {
+                          <button type="button" class="senal propia" data-abre="notas" [title]="t().notasTuyas(fila.propias)" [attr.aria-label]="t().notasTuyas(fila.propias)"><app-trazo n="nota" /></button>
+                        }
+                        @if (fila.topicos) {
+                          <button type="button" class="senal topico" data-abre="notas" [title]="t().topicosTuyos(fila.topicos)" [attr.aria-label]="t().topicosTuyos(fila.topicos)"><app-trazo n="topico" />@if (fila.topicos > 1) {{{ fila.topicos }}}</button>
+                        }
+                        @if (fila.comunidad) {
+                          <button type="button" class="senal ajena" data-abre="comunidad" [title]="t().notasAjenas(fila.comunidad)" [attr.aria-label]="t().notasAjenas(fila.comunidad)"><app-trazo n="comunidad" />{{ fila.comunidad }}</button>
+                        }
+                      }
+                    </span>
+                  }
+                  @if (celda.trozos; as trozos) {
+                    <span class="palabras">@for (trozo of trozos; track trozo.desde) {<span [class.junto]="estudio.ajustes().strong && trozo.strong.length && trozo.texto.length < (l.ancha() ? 24 : 14)"><span class="t" [attr.data-i]="trozo.desde" [class.anadida]="trozo.anadida" [class.cristo]="trozo.cristo" [class.pintado]="capaDe(trozo)" [class.elegido]="capaDe(trozo) && capaDe(trozo) === l.objetivo()" [class.hallada]="esHallada(trozo)" [attr.data-capa]="capaDe(trozo)" [style]="pintura(trozo)">{{ trozo.texto }}</span>@if (estudio.ajustes().strong && celda.version.strong && trozo.strong.length) {<button type="button" class="strong" data-abre="strong" [attr.data-strong]="numerosDe(trozo).join(' ')" [attr.data-palabra]="trozo.texto" [attr.aria-label]="t().verOriginal(trozo.texto)">{{ trozo.strong.join(' ') }}</button>}</span>}</span>
+                  } @else if (celda.version) {
+                    <span class="sin-versiculo">{{ t().sinVersiculo(celda.version.sigla) }}</span>
+                  }
+                  @if ($first) {
+                    @if (fila.referencias && estudio.ajustes().verReferencias) {<button type="button" class="referencia" data-abre="referencias" [title]="t().referencias" [attr.aria-label]="t().referenciasDe(fila.numero)">{{ fila.referencias }}</button>}
+                    <button type="button" class="poner-marcador" data-abre="marcador" [attr.aria-pressed]="fila.marcador"
+                            [title]="fila.marcador ? t().quitarMarcador : t().ponerMarcador" [attr.aria-label]="fila.marcador ? t().quitarMarcador : t().ponerMarcador"><app-trazo n="marcador" /></button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <nav class="vecinos" [attr.aria-label]="t().capitulos">
+          @if (l.vecinos().anterior; as lugar) {
+            <button type="button" class="boton borde chico" (click)="irA(lugar)"><app-trazo n="izquierda" />{{ nombre(lugar) }}</button>
+          }
+          @if (l.vecinos().siguiente; as lugar) {
+            <button type="button" class="boton borde chico siguiente" (click)="irA(lugar)">{{ nombre(lugar) }}<app-trazo n="derecha" /></button>
+          }
+        </nav>
+        <p class="licencias">
+          @for (version of l.columnas(); track version.id) {
+            <span>{{ version.nombre }}. {{ version.licencia[idioma()] }}.</span>
+          }
+        </p>
+      }
+    }
+  </div>
+</div>

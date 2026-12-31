@@ -1,0 +1,86 @@
+<table>
+  <caption>{{ t().porHerramienta }}</caption>
+  <thead>
+    <tr>
+      <td></td>
+      @for (estado of estados; track estado) { <th scope="col">{{ t().estados[estado].nombre }}</th> }
+    </tr>
+  </thead>
+  <tbody>
+    @for (herramienta of herramientas(); track herramienta.id) {
+      <tr>
+        <th scope="row"><span><ud-icono [attr.nombre]="herramienta.id"></ud-icono> {{ herramienta.nombre }}</span></th>
+        @for (cuenta of herramienta.cuantos; track cuenta.estado) {
+          <td>
+            <button
+              type="button"
+              [disabled]="!cuenta.n"
+              [attr.aria-pressed]="elegido().herramienta === herramienta.id && elegido().estado === cuenta.estado"
+              (click)="elegir(herramienta.id, cuenta.estado)">{{ cuenta.n }}</button>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+<section>
+  <header>
+    <div>
+      <h2>{{ t().textosDe(t().estados[elegido().estado].nombre, nombreElegido()) }}</h2>
+      <p>{{ t().estados[elegido().estado].ayuda }}</p>
+    </div>
+    <input type="search" [value]="filtro()" [placeholder]="t().buscar" [attr.aria-label]="t().buscar" (input)="buscar($any($event.target).value)">
+  </header>
+
+  <ul class="textos">
+    @for (texto of lista(); track texto.clave) {
+      <li>
+        @if (texto.enlace) {
+          <a irA="docs" [dentro]="texto.enlace">{{ texto.es }}</a>
+        } @else {
+          <p>{{ texto.es }}</p>
+          @if (corrigiendo() === texto.clave) {
+            <form (submit)="$event.preventDefault(); guardar(texto.clave, nueva.value)">
+              <textarea #nueva rows="3" [value]="texto.en ?? ''" [attr.aria-label]="t().traduccion"></textarea>
+              <button type="submit" class="boton principal chico">{{ t().guardar }}</button>
+              <button type="button" class="boton chico" (click)="corrigiendo.set(null)">{{ t().cancelar }}</button>
+            </form>
+          } @else {
+            <p class="traducido">{{ texto.en }}</p>
+            <div>
+              <button type="button" (click)="corrigiendo.set(texto.clave)">{{ t().corregir }}</button>
+              @if (texto.estado !== 'persona') {
+                <button type="button" (click)="guardar(texto.clave, texto.en ?? '')">{{ t().estaBien }}</button>
+              }
+            </div>
+          }
+        }
+      </li>
+    } @empty {
+      <li class="nada">{{ filtro() ? t().nada : t().ninguno }}</li>
+    }
+  </ul>
+  @if (encontrados().length > hasta()) {
+    <button type="button" class="boton borde chico mas" (click)="verMas()">{{ t().verMas(encontrados().length - hasta()) }}</button>
+  }
+</section>
+
+<section class="terminos">
+  <h2>{{ t().terminos }}</h2>
+  <p>{{ t().ayudaTerminos }}</p>
+  <div class="titulos" aria-hidden="true"><span>{{ t().espanol }}</span><span>{{ t().ingles }}</span></div>
+  <ul #tabla>
+    @for (termino of terminos(); track $index) {
+      <li>
+        <input type="text" lang="es" [value]="termino.es" [attr.aria-label]="t().espanol" (change)="cambiarTermino($index, { es: $any($event.target).value })">
+        <input type="text" lang="en" [value]="termino.en" [attr.aria-label]="t().ingles" (change)="cambiarTermino($index, { en: $any($event.target).value })">
+        <small [class.cambiado]="termino.cambiado">{{ termino.uso }}</small>
+        <button type="button" class="boton icono" [title]="t().quitar(termino.es)" [attr.aria-label]="t().quitar(termino.es)" (click)="quitarTermino($index)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </li>
+    }
+  </ul>
+  <button type="button" class="boton borde chico mas" (click)="agregarTermino(tabla)">{{ t().agregar }}</button>
+</section>

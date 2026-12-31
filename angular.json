@@ -1,0 +1,104 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "projects": {
+    "plataforma": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/plataforma",
+            "browser": "src/main.ts",
+            "polyfills": ["zone.js"],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              { "glob": "**/*", "input": "public" },
+              { "glob": "**/*.{js,css,svg}", "input": "compartido", "output": "compartido" },
+              { "glob": "**/*", "input": "dist/datos", "output": "datos" },
+              { "glob": "**/*", "input": "dist/documentos", "output": "doctrinal" },
+              { "glob": "**/*", "input": "dist/linea-del-tiempo/browser", "output": "timeline" },
+              { "glob": "**/*", "input": "arbol", "output": "tree", "ignore": ["specs/**", "prueba-*.js", "*.md"] },
+              { "glob": "**/*", "input": "libros-de-la-biblia", "output": "bible-books", "ignore": ["specs/**", "*.md"] },
+              { "glob": "**/*", "input": "recursos/tabla-inspiracion", "output": "inspiration", "ignore": ["specs/**", "*.md"] }
+            ],
+            "styles": ["src/styles.css"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "16kB", "maximumError": "24kB" }
+              ],
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": true },
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": { "buildTarget": "plataforma:build:production" },
+            "development": { "buildTarget": "plataforma:build:development" }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "linea-del-tiempo": {
+      "projectType": "application",
+      "root": "linea-del-tiempo",
+      "sourceRoot": "linea-del-tiempo/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/linea-del-tiempo",
+            "baseHref": "/timeline/",
+            "browser": "linea-del-tiempo/src/main.ts",
+            "polyfills": ["zone.js"],
+            "tsConfig": "linea-del-tiempo/tsconfig.app.json",
+            "allowedCommonJsDependencies": ["qrcode", "dijkstrajs"],
+            "assets": [{ "glob": "**/*", "input": "linea-del-tiempo/public" }],
+            "styles": ["linea-del-tiempo/src/styles.css"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                { "type": "initial", "maximumWarning": "1MB", "maximumError": "2MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+              ],
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": true },
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "polyfills": ["zone.js", "zone.js/testing"],
+            "tsConfig": "linea-del-tiempo/tsconfig.spec.json",
+            "assets": [{ "glob": "**/*", "input": "linea-del-tiempo/public" }],
+            "styles": ["linea-del-tiempo/src/styles.css"]
+          }
+        }
+      }
+    }
+  }
+}

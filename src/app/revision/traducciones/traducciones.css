@@ -1,0 +1,73 @@
+:host { display: block; }
+section { margin-top: 56px; }
+h2 { font-size: 24px; letter-spacing: -.018em; }
+header p, .terminos > p { margin-top: 8px; font-size: 16px; color: var(--texto-2); text-wrap: pretty; }
+input { font: inherit; color: inherit; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+.mas { margin-top: 18px; }
+
+/* --------------------------------------- cuántos hay en cada estado --- */
+
+table { width: 100%; margin-top: 32px; border-collapse: separate; border-spacing: 0; border-radius: 22px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); table-layout: fixed; }
+caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+thead > tr > * { padding: 18px 8px 12px; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: center; vertical-align: bottom; color: var(--texto-3); }
+thead td { width: 30%; }
+tbody > tr > * { height: 66px; padding: 5px; border-top: 1px solid var(--linea); text-align: center; }
+tbody tr > th { padding-left: 20px; font-size: 18px; font-weight: 600; text-align: left; }
+tbody th span { display: flex; align-items: center; gap: 13px; }
+tbody ud-icono { --tam: 36px; }
+tbody button { width: 100%; height: 54px; border-radius: 14px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: center; }
+tbody button:hover { background: var(--superficie-2); }
+tbody button:disabled { background: none; font-weight: 400; color: var(--linea-2); cursor: default; }
+tbody button[aria-pressed="true"] { background: var(--seleccion); color: var(--oro); }
+
+/* ------------------------------------------------------- cuáles son --- */
+
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 40px; }
+header input { flex: 0 1 320px; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--superficie); }
+input::placeholder { color: var(--texto-3); opacity: 1; }
+
+.textos { margin-top: 20px; border-bottom: 1px solid var(--linea); }
+.textos li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 190px; gap: 6px 32px; padding: 15px 0; border-top: 1px solid var(--linea); line-height: 1.45; overflow-wrap: anywhere; }
+.textos p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
+.textos .traducido { color: var(--texto-2); }
+.textos a { grid-column: 1 / -1; justify-self: start; }
+.textos a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.textos li > div { display: flex; justify-content: flex-end; gap: 18px; }
+.textos li > div button { align-self: start; font-size: 15px; font-weight: 600; line-height: 25px; white-space: nowrap; color: var(--oro); }
+.textos li > div button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.textos form { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 2 / -1; }
+textarea { flex: 1 0 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--superficie); line-height: 1.45; resize: vertical; field-sizing: content; }
+.textos .nada { display: block; color: var(--texto-2); }
+
+/* -------------------------------------------------------- términos --- */
+
+.terminos .titulos, .terminos li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 230px 44px; align-items: center; gap: 10px; }
+.titulos { margin-top: 20px; padding-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--texto-3); }
+.titulos span { padding-left: 14px; }
+.terminos li { padding: 4px 0; }
+.terminos li input { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie); }
+.terminos small { font-size: 15px; color: var(--texto-3); }
+.terminos small.cambiado { font-weight: 600; color: var(--oro); }
+
+@container pagina (max-width: 760px) {
+  section { margin-top: 44px; }
+  table { margin-top: 24px; border-radius: 18px; }
+  thead > tr > * { padding: 14px 0 10px; font-size: 12.5px; }
+  thead td { width: 15%; }
+  tbody > tr > * { height: 60px; padding: 3px; }
+  tbody tr > th { padding: 5px 0 5px 12px; font-size: 0; }
+  tbody button { height: 48px; font-size: 18px; }
+  header { flex-direction: column; align-items: stretch; }
+  header input { flex: none; }
+  .textos li { grid-template-columns: minmax(0, 1fr); }
+  .textos li > div { justify-content: flex-start; }
+  .textos form { grid-column: 1; }
+  .terminos .titulos { display: none; }
+  .terminos ul { margin-top: 18px; }
+  .terminos li { grid-template-columns: minmax(0, 1fr) 44px; gap: 6px 8px; padding: 12px 0; }
+  .terminos li > * { grid-column: 1; }
+  .terminos li .boton { grid-area: 1 / 2; }
+  .terminos small { padding-left: 14px; }
+  .terminos small:empty { display: none; }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../dist/tsc/linea-del-tiempo-pruebas",
+    "types": ["jasmine"]
+  },
+  "include": ["src/**/*.ts", "../compartido/*.d.ts"]
+}

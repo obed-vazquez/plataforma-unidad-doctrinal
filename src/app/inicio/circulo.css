@@ -1,0 +1,42 @@
+:host { display: grid; justify-items: center; }
+
+/* Cede altura para que los accesos de abajo se asomen sin tener que bajar. */
+.circulo { width: min(100%, max(340px, 100vh - 372px)); height: auto; overflow: visible; }
+
+.anillos circle { fill: none; stroke: var(--texto-3); stroke-opacity: .16; stroke-width: 1.6; }
+.aro { fill: none; stroke: var(--linea-2); stroke-width: 1.5; }
+.rama { fill: none; stroke-width: 2.6; stroke-opacity: .62; }
+.finales { fill: none; stroke-width: 12; stroke-linecap: round; }
+
+.halo, .camino {
+  fill: none;
+  stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1;
+  animation: trazar .42s linear backwards;
+}
+.halo { stroke: var(--circulo-oro); stroke-width: 24; stroke-opacity: .17; }
+.camino { stroke: var(--circulo-camino); stroke-width: 6.5; }
+
+.paso, .punta { animation: aparecer .3s backwards; }
+.paso { fill: var(--circulo-paso); stroke: var(--circulo-camino); stroke-width: 3.5; }
+.punta { fill: var(--circulo-punta); stroke: var(--circulo-oro); stroke-opacity: .3; stroke-width: 16; }
+.brillo { fill: var(--circulo-oro); fill-opacity: .3; }
+.centro { fill: var(--circulo-punta); }
+
+@keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+.cual { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 52px; margin-top: 6px; }
+.cual p { font-size: 16px; text-align: center; color: var(--texto-2); }
+.cual b { font-weight: 600; color: var(--texto); }
+
+@container pagina (max-width: 880px) {
+  .circulo { width: min(100%, 560px); }
+  .anillos { display: none; }
+}
+@media (max-height: 720px) and (min-width: 881px) {
+  .circulo { width: min(100%, max(300px, 100vh - 318px)); }
+  .cual { min-height: 44px; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo, .camino, .paso, .punta { animation: none; }
+}

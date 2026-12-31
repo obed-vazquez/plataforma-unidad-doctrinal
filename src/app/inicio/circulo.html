@@ -1,0 +1,50 @@
+<svg class="circulo" viewBox="-520 -520 1040 1040" role="img" [attr.aria-label]="t().imagen">
+  <defs>
+    <radialGradient id="nucleo">
+      <stop offset="0" stop-color="#EDBE5B" stop-opacity=".5" />
+      <stop offset=".38" stop-color="#EDBE5B" stop-opacity=".11" />
+      <stop offset="1" stop-color="#EDBE5B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <g class="anillos"><circle r="585" /><circle r="690" /><circle r="815" /><circle r="965" /></g>
+  <circle class="aro" r="508" />
+  <circle r="290" fill="url(#nucleo)" />
+
+  @for (rama of datos()?.ramas; track rama.color) {
+    <path class="rama" [attr.stroke]="rama.color" [attr.d]="rama.trazo" />
+    <path class="finales" [attr.stroke]="rama.color" [attr.d]="rama.finales" />
+  }
+
+  <!-- Al cambiar de tradición se crean de nuevo, para que el camino se vuelva a trazar. -->
+  @for (tradicion of tradicion() ? [tradicion()!] : []; track tradicion.id) {
+    @for (paso of tradicion.pasos; track $index) {
+      <path class="halo" pathLength="1" [attr.d]="paso.d" [style.animation-delay]="retraso(paso.nivel - 1)" />
+    }
+    @for (paso of tradicion.pasos; track $index) {
+      <path class="camino" pathLength="1" [attr.d]="paso.d" [style.animation-delay]="retraso(paso.nivel - 1)" />
+    }
+    @for (paso of tradicion.pasos; track $index) {
+      <circle [class]="paso.final ? 'punta' : 'paso'" [attr.r]="paso.final ? 11 : 6.5" [attr.cx]="paso.x" [attr.cy]="paso.y"
+              [style.animation-delay]="retraso(paso.nivel, 40)" />
+    }
+  }
+  <circle class="brillo" r="30" />
+  <circle class="centro" r="16" />
+</svg>
+
+<div class="cual">
+  @if (tradicion(); as tradicion) {
+    <p>{{ t().camino[0] }}<b>{{ tradicion.frase[idioma()] }}</b>{{ t().camino[1] }}</p>
+    <button type="button" class="boton icono" (click)="alternar()"
+            [title]="enMarcha() ? t().detener : t().seguir" [attr.aria-label]="enMarcha() ? t().detener : t().seguir">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        @if (enMarcha()) {
+          <path d="M9 5.5v13M15 5.5v13" />
+        } @else {
+          <path d="M8 5.5v13l10.5-6.5z" />
+        }
+      </svg>
+    </button>
+  }
+</div>

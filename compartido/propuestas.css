@@ -1,0 +1,243 @@
+/* La barra de cambios, el panel para enviarlos y el de revisión
+   (propuestas-vista.js), y cómo se marca lo que cambia en el árbol y en la línea
+   del tiempo. Las ventanas de la línea del tiempo usan lo mismo que el panel, con
+   la clase udp-panel-base. Los colores son los de barra.css. */
+
+:root {
+  --ud-sobre-marca: #10160F;
+  --udp-verde: #7FD8A4;
+  --udp-verde-suave: rgba(82, 190, 128, .18);
+  --udp-rojo: #FF9AA5;
+  --udp-rojo-suave: rgba(240, 97, 109, .16);
+  --udp-campo: rgba(10, 15, 26, .5);
+}
+:root[data-tema="claro"] {
+  --ud-sobre-marca: #fff;
+  --udp-verde: #14693A;
+  --udp-verde-suave: rgba(32, 148, 84, .14);
+  --udp-rojo: #B3243A;
+  --udp-rojo-suave: rgba(208, 48, 70, .1);
+  --udp-campo: #F4F7FC;
+}
+
+/* ------------------------------------------------ marca de lo que cambia ---
+   Lo mismo para quien propone, para quien revisa y para quien lee algo publicado
+   bajo revisión: verde lo nuevo, dorado lo que cambia y rojo lo que se quita. Un
+   marco punteado (ud-marco) alrededor, que solo lleva lo que no es oficial, un
+   sello (ud-sello) en su esquina, con su leyenda a la izquierda (ud-sello-texto)
+   si no es un cambio propio sin enviar, y, en un texto, solo las palabras que
+   cambian. */
+
+.ud-marco, .ud-sello, .ud-sello-texto { --marca: var(--ud-oro); }
+:is(.ud-marco, .ud-sello, .ud-sello-texto).agregado { --marca: var(--udp-verde); }
+:is(.ud-marco, .ud-sello, .ud-sello-texto).quitado { --marca: var(--udp-rojo); }
+
+.ud-marco {
+  position: absolute; inset: -2px; box-sizing: border-box; pointer-events: none; border-radius: 12px;
+  border: 2px dashed var(--marca);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--marca) 12%, transparent),
+    0 0 34px -4px color-mix(in srgb, var(--marca) 45%, transparent);
+}
+.ud-sello {
+  display: inline-grid; place-items: center; box-sizing: border-box; flex: none;
+  width: 1em; height: 1em; border-radius: 50%; font-size: 24px; line-height: 1;
+  background: var(--marca); color: var(--ud-sobre-marca); box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+.ud-sello svg { display: block; width: .68em; height: .68em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* La leyenda sale de detrás del sello: mide lo mismo de alto y termina debajo de él. */
+.ud-sello-texto {
+  display: flex; align-items: center; box-sizing: border-box;
+  height: 1.852em; margin-right: -1.852em; padding: 0 2.3em 0 .9em; border-radius: 999px;
+  background: var(--ud-panel); box-shadow: inset 0 0 0 .08em var(--marca), 0 2px 10px rgba(0, 0, 0, .22);
+  font: 600 .54em/1 Figtree, "Segoe UI", system-ui, sans-serif; white-space: nowrap; color: var(--ud-texto);
+}
+/* ya enviado: el sello queda hueco */
+.ud-sello.enviado { background: var(--ud-panel); color: var(--marca); box-shadow: inset 0 0 0 .1em var(--marca); }
+
+::highlight(ud-cambio) { text-decoration: underline; text-decoration-color: var(--ud-oro); text-decoration-thickness: .09em; text-underline-offset: .16em; background-color: rgba(237, 190, 91, .17); }
+::highlight(ud-quitado) { text-decoration: underline; text-decoration-color: var(--udp-rojo); text-decoration-thickness: .09em; text-underline-offset: .16em; background-color: rgba(240, 97, 109, .16); }
+
+/* ------------------------------------------------------------- comunes --- */
+
+.udp, .udp-panel, .udp-panel-base {
+  box-sizing: border-box;
+  font: 500 15px/1.45 Figtree, "Segoe UI", system-ui, sans-serif; letter-spacing: -.003em;
+  color: var(--ud-texto);
+}
+:is(.udp, .udp-panel, .udp-panel-base) * { box-sizing: border-box; }
+.udp [hidden], .udp-panel[hidden] { display: none !important; }
+:is(.udp-panel, .udp-panel-base) :where(h2, h3, p, ul, ol, dl, dt, dd, blockquote) { margin: 0; padding: 0; }
+:is(.udp-panel, .udp-panel-base) :where(ul, ol) { list-style: none; }
+.udp svg, .udp-panel svg {
+  display: block; flex: none; width: 19px; height: 19px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+:is(.udp, .udp-panel, .udp-panel-base) :is(a, button, input, textarea, select, [contenteditable]):focus-visible { outline: 2px solid var(--ud-oro); outline-offset: 1px; }
+
+/* ------------------------------------------------------------ botones --- */
+
+.udp-oro, .udp-borde {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
+  min-height: 40px; margin: 0; padding: 0 16px;
+  border: 0; border-radius: 11px;
+  font: 600 15px/1.1 Figtree, "Segoe UI", system-ui, sans-serif; letter-spacing: -.005em; white-space: nowrap;
+  cursor: pointer;
+}
+.udp-oro { background: linear-gradient(180deg, #F8D47F, #E9B24A); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); color: #1B1405; }
+.udp-oro:hover:not(:disabled) { background: linear-gradient(180deg, #FFE09A, #F2BF5C); }
+.udp-borde { background: none; box-shadow: inset 0 0 0 1px var(--ud-borde); color: var(--ud-texto); }
+.udp-borde:hover:not(:disabled) { background: var(--ud-encima); }
+.udp-oro:disabled, .udp-borde:disabled { opacity: .42; cursor: default; }
+:is(.udp, .udp-panel, .udp-panel-base) .udp-peligro { color: var(--udp-rojo); }
+:is(.udp, .udp-panel, .udp-panel-base) .udp-si { color: var(--ud-oro); }
+
+/* --------------------------------------------- la barra y los avisos --- */
+
+.udp-abajo {
+  position: fixed; z-index: 38; left: 50%; bottom: var(--udp-abajo, 16px); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: max-content; max-width: calc(100vw - 20px);
+}
+.udp-barra { height: auto; min-height: 52px; padding: 6px; gap: 4px; border-radius: 16px; font-size: 15px; }
+.udp-texto { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0 10px 0 9px; line-height: 1.25; color: var(--ud-texto); }
+.udp-texto svg { color: var(--ud-oro); }
+.udp-texto.pista { padding-right: 14px; color: var(--ud-texto-2); }
+.udp-barra .ud-boton { gap: 7px; }
+.udp-barra small { font-size: 13px; font-weight: 700; color: var(--ud-oro); }
+.udp-agregar {
+  display: inline-flex; align-items: center; gap: 9px; height: 40px; margin: 0; padding: 0 14px 0 5px;
+  border: 0; border-radius: 12px; background: none; cursor: pointer;
+  font: 600 15px/1.1 Figtree, "Segoe UI", system-ui, sans-serif; letter-spacing: -.005em; white-space: nowrap; color: var(--ud-texto);
+}
+.udp-agregar svg { width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: linear-gradient(180deg, #F8D47F, #E9B24A); color: #1B1405; stroke-width: 2.4; transition: transform .2s; }
+.udp-agregar:hover { background: var(--ud-encima); }
+.udp-agregar:hover svg { transform: rotate(90deg); }
+.udp-por-revisar { height: 40px; color: var(--ud-oro); }
+.udp-por-revisar:not(:first-child) { margin-left: 6px; box-shadow: -7px 0 0 -6px var(--ud-borde); }
+
+.udp-avisos { display: contents; }
+.udp-aviso {
+  display: flex; align-items: center; gap: 10px;
+  max-width: 100%; min-height: 48px; padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: var(--ud-panel); box-shadow: 0 0 0 1px var(--ud-borde), var(--ud-sombra-panel);
+}
+.udp-aviso > svg { color: var(--udp-verde); }
+.udp-aviso a { color: var(--ud-oro); font-weight: 600; white-space: nowrap; text-decoration: none; }
+.udp-aviso a:hover { text-decoration: underline; }
+
+/* ----------------------------------------------------------- el panel --- */
+
+.udp-panel {
+  position: fixed; z-index: 44; top: 68px; right: 16px; bottom: 16px;
+  display: flex; flex-direction: column;
+  width: min(420px, calc(100vw - 32px));
+  border-radius: 20px;
+  background: var(--ud-panel); box-shadow: 0 0 0 1px var(--ud-borde), var(--ud-sombra-panel);
+  animation: udp-entra .22s cubic-bezier(.2, .8, .3, 1);
+}
+@keyframes udp-entra { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+.udp-encabezado { display: flex; align-items: center; gap: 8px; padding: 14px 12px 10px 20px; }
+.udp-encabezado h2 { flex: 1; font: 700 20px/1.2 Figtree, "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; }
+.udp-encabezado .ud-boton { color: var(--ud-texto-2); }
+.udp-paso { display: flex; align-items: center; font-size: 14px; color: var(--ud-texto-2); }
+
+.udp-cuerpo { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 20px 20px; scrollbar-width: thin; scrollbar-color: var(--ud-borde) transparent; }
+.udp-cuerpo h3 { margin: 6px 0 10px; font: 600 14px/1.3 Figtree, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; color: var(--ud-texto-2); }
+
+.udp-pie { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 16px 16px; border-top: 1px solid var(--ud-borde); }
+.udp-pie .ud-boton { height: 40px; padding: 0 14px; font: 600 15px/1 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--ud-texto-2); }
+.udp-decidir { display: grid; grid-template-columns: 1fr 1fr; }
+.udp-decidir .udp-oro:first-of-type { grid-column: 1 / -1; min-height: 44px; }
+.udp-decidir .udp-borde[data-hacer="publicar"] { grid-column: 1 / -1; }
+.udp-error { flex: 1 0 100%; grid-column: 1 / -1; margin-bottom: 2px; padding: 10px 12px; border-radius: 10px; background: var(--udp-rojo-suave); font-size: 14px; line-height: 1.4; }
+.udp-nota { font-size: 13.5px; line-height: 1.45; color: var(--ud-texto-3); }
+
+/* -------------------------------------------------------- los cambios --- */
+
+.udp-cambios { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.udp-cambio { --tono: var(--ud-oro); min-width: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--ud-encima); }
+.udp-cambio.agregado { --tono: var(--udp-verde); }
+.udp-cambio.quitado { --tono: var(--udp-rojo); }
+.udp-cambio.actual { box-shadow: inset 0 0 0 1.5px var(--ud-oro); }
+.udp-cabeza { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0 4px; }
+.udp-tipo { font-size: 13px; font-weight: 600; color: var(--tono); }
+.udp-cabeza b { grid-column: 1; min-width: 0; overflow-wrap: anywhere; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.udp-cabeza .ud-boton { grid-row: 1 / 3; height: 32px; font: 600 14px/1 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--ud-texto-2); }
+.udp-cabeza .ud-boton:nth-of-type(1) { grid-column: 2; }
+.udp-cabeza .ud-boton:nth-of-type(2) { grid-column: 3; }
+.udp-cambio dl { margin: 0; }
+.udp-cambio dt { margin: 10px 0 2px; font-size: 13px; color: var(--ud-texto-3); }
+.udp-cambio dd { margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.udp-cambio dd p { margin: 0; }
+.udp-viejo, .udp-mixto del { color: var(--ud-texto-3); text-decoration: line-through; text-decoration-color: var(--udp-rojo); text-decoration-thickness: 1.5px; }
+.udp-color { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; vertical-align: -2px; }
+.udp-mixto del { background: var(--udp-rojo-suave); }
+.udp-mixto ins { background: var(--udp-verde-suave); text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+.udp-choque { padding: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--ud-oro); }
+.udp-choque > p { margin-bottom: 8px !important; font-weight: 600; }
+.udp-choque b { display: block; font-size: 13px; font-weight: 600; color: var(--ud-texto-3); }
+.udp-estaba { padding: 4px 0 8px 30px; color: var(--ud-texto-3); }
+.udp-choque label { display: flex; gap: 10px; padding: 8px 0; cursor: pointer; }
+.udp-choque input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ud-oro); }
+
+/* ---------------------------------------------------- lo que se lee --- */
+
+.udp-autor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.udp-autor b { font-size: 17px; font-weight: 600; }
+.udp-autor span { flex: 1 0 100%; order: 3; font-size: 14px; color: var(--ud-texto-3); }
+.udp-autor i { order: 2; padding: 3px 9px; border-radius: 8px; background: var(--ud-oro-suave); font-size: 13px; font-style: normal; font-weight: 600; color: var(--ud-oro); }
+.udp-autor .ud-boton { order: 4; height: 34px; margin-left: -9px; font: 600 14px/1 Figtree, "Segoe UI", system-ui, sans-serif; }
+.udp-cuerpo blockquote { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--udp-campo); font-size: 15px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.udp-vistas { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 16px 0; padding: 3px; border-radius: 12px; background: var(--udp-campo); }
+.udp-vistas button { min-height: 38px; margin: 0; padding: 0 8px; border: 0; border-radius: 9px; background: none; font: 600 14px/1.1 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--ud-texto-2); cursor: pointer; }
+.udp-vistas button[aria-pressed="true"] { background: var(--ud-oro-suave); color: var(--ud-oro); }
+
+.udp-cuerpo .udp-criterios { height: 34px; margin: -6px 0 12px -9px; gap: 7px; font: 600 14px/1 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--ud-oro); }
+
+.udp-enviada { display: grid; align-content: center; justify-items: center; gap: 12px; padding-inline: 34px; text-align: center; }
+.udp-enviada h3 { margin: 6px 0 0; font-size: 22px; letter-spacing: -.02em; color: var(--ud-texto); }
+.udp-sello { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--udp-verde-suave); color: var(--udp-verde); }
+.udp-sello svg { width: 32px; height: 32px; stroke-width: 2.2; }
+
+/* --------------------------------------------------------- escribir --- */
+
+.udp-campo { display: grid; gap: 6px; margin-top: 18px; }
+.udp-campo > span { font-size: 14px; font-weight: 600; color: var(--ud-texto-2); }
+.udp-campo small { font-size: 13.5px; line-height: 1.4; color: var(--ud-texto-3); }
+.udp-campo :is(input, textarea, select), .udp-editor {
+  width: 100%; margin: 0; padding: 10px 12px;
+  border: 1px solid var(--ud-borde); border-radius: 11px;
+  background: var(--udp-campo);
+  font: 500 16px/1.45 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--ud-texto);
+}
+.udp-campo textarea { resize: vertical; }
+.udp-campo :is(input, textarea)::placeholder { color: var(--ud-texto-3); opacity: 1; }
+.udp-cuerpo > .udp-nota { margin-top: 18px; }
+
+/* ----------------------------------------------------------- teléfono --- */
+
+@media (max-width: 700px) {
+  .udp-panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 56vh; border-radius: 20px 20px 0 0; animation-name: udp-sube; }
+  .udp-pie { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .udp-decidir { grid-template-columns: repeat(2, 1fr); padding-top: 10px; }
+  .udp-decidir .udp-oro:first-of-type { grid-column: auto; min-height: 40px; }
+  .udp-decidir .udp-borde[data-hacer="publicar"] { grid-column: auto; white-space: normal; padding: 0 8px; font-size: 14px; }
+  .udp-barra { flex-wrap: wrap; justify-content: center; gap: 2px; font-size: 14.5px; }
+  .udp-barra .ud-boton { padding: 0 9px; font-size: 14.5px; }
+  .udp-barra .udp-oro { padding: 0 13px; font-size: 14.5px; }
+  .udp-texto { flex: 1 0 auto; justify-content: center; max-width: 100%; min-height: 36px; padding: 0 6px; }
+  .udp-texto.pista { flex-basis: 100%; min-height: 0; padding: 2px 8px 6px; font-size: 14px; }
+  .udp-criterios + .udp-texto.pista { flex: 1 1 0; }
+  .udp-texto svg { display: none; }
+  .udp-agregar { padding-right: 8px; font-size: 14.5px; }
+  .udp-barra .ud-boton:is([data-propia], .udp-criterios) span { display: none; }
+  .udp-aviso { flex-wrap: wrap; gap: 2px 10px; padding-top: 10px; }
+  .udp-aviso > span { flex: 1 1 70%; min-width: 0; line-height: 1.35; }
+  .udp-aviso a { margin-left: 29px; }
+}
+@keyframes udp-sube { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .udp-panel { animation: none; } }
+@media print { .udp, .udp-panel { display: none !important; } }

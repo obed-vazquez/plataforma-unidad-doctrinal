@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Posturas sobre el origen del texto bíblico</title>
+<meta name="description" content="Diez posturas sobre el origen del texto bíblico, frente a frente en diecinueve criterios." data-en="Ten views on the origin of the biblical text, side by side across nineteen criteria.">
+<meta property="og:title" content="Posturas sobre el origen del texto bíblico" data-en="Views on the origin of the biblical text">
+<meta property="og:description" content="¿Qué significa que la Biblia es inspirada?" data-en="What does it mean that the Bible is inspired?">
+<meta property="og:image" content="https://unidad.whiteweb.mx/imagenes/compartir/inspiracion-es.jpg" data-en="https://unidad.whiteweb.mx/imagenes/compartir/inspiracion-en.jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unidad Doctrinal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="es" href="https://unidad.whiteweb.mx/inspiration/?lang=es">
+<link rel="alternate" hreflang="en" href="https://unidad.whiteweb.mx/inspiration/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://unidad.whiteweb.mx/inspiration/">
+<link rel="icon" type="image/svg+xml" href="/compartido/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
+<script src="/compartido/plataforma.js"></script>
+<script src="/compartido/iconos.js"></script>
+<script src="/compartido/menu.js"></script>
+<script src="/compartido/ajustes.js"></script>
+<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="/compartido/barra.css">
+<link rel="stylesheet" href="/compartido/tema-tablas.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="ud-barra">
+    <ud-menu actual="inspiracion"></ud-menu>
+    <div class="ud-grupo ud-centro">
+      <h1 class="ud-titulo" id="titulo-pagina"></h1>
+    </div>
+    <div class="ud-derecha">
+      <div class="ud-grupo ud-propios">
+        <button type="button" class="ud-boton" id="btn-guia">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5v-5M12 7.6v.01"/></svg>
+          <span class="ud-rotulo" id="lbl-guia"></span>
+        </button>
+        <button type="button" class="ud-boton" id="btn-compartir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span class="ud-rotulo" id="lbl-compartir"></span>
+        </button>
+      </div>
+      <ud-ajustes></ud-ajustes>
+    </div>
+  </header>
+
+  <section id="controles">
+    <div class="control-bloque">
+      <div class="control-cabecera">
+        <span class="control-etiqueta" id="et-posturas"></span>
+        <span class="pastilla" id="contador-posturas"></span>
+        <span class="control-relleno"></span>
+        <button type="button" class="mini-boton" id="btn-posturas-todas"></button>
+        <button type="button" class="mini-boton" id="btn-posturas-ninguna"></button>
+      </div>
+      <div class="chips" id="chips-posturas"></div>
+    </div>
+
+    <div class="control-bloque">
+      <div class="control-cabecera">
+        <span class="control-etiqueta" id="et-ejes"></span>
+        <span class="control-nota" id="nota-ejes"></span>
+      </div>
+      <div class="ejes-rejilla" id="ejes-filtro"></div>
+    </div>
+
+    <div class="barra-vista">
+      <div class="envoltura-popover">
+        <button type="button" class="boton" id="btn-criterios" aria-haspopup="true" aria-expanded="false">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v2H4zm0 6h10v2H4zm0 6h16v2H4zM17 10h2v5h-2z"/></svg>
+          <span class="rotulo" id="lbl-criterios"></span>
+          <span class="pastilla" id="contador-criterios"></span>
+          <svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
+        </button>
+        <div class="popover" id="popover-criterios" hidden>
+          <div class="popover-cabecera">
+            <strong id="pop-titulo"></strong>
+            <div class="popover-acciones">
+              <button type="button" class="mini-boton" id="btn-criterios-todos"></button>
+              <button type="button" class="mini-boton" id="btn-criterios-ninguno"></button>
+            </div>
+          </div>
+          <p class="control-nota" id="aviso-fijos" hidden></p>
+          <div class="popover-cuerpo" id="popover-grupos"></div>
+        </div>
+      </div>
+
+      <button type="button" class="boton alternable" id="btn-voltear" aria-pressed="false">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 3 21 7.5l-4.5 4.5-1.4-1.4 2.1-2.1H8v-2h9.2l-2.1-2.1zM7.5 12 12 16.5 7.5 21l-1.4-1.4 2.1-2.1H3v-2h9.2l-2.1-2.1z"/></svg>
+        <span class="rotulo" id="lbl-voltear"></span>
+      </button>
+
+      <div class="segmentado" id="seg-densidad" role="group">
+        <button type="button" data-densidad="compacta" id="seg-compacta"></button>
+        <button type="button" data-densidad="comoda" id="seg-comoda"></button>
+      </div>
+
+      <button type="button" class="boton alternable" id="btn-diferencias" aria-pressed="false">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg>
+        <span class="rotulo" id="lbl-diferencias"></span>
+        <span class="pastilla" id="contador-coincidencias" hidden></span>
+      </button>
+
+      <span class="control-relleno"></span>
+
+      <div class="leyenda">
+        <span class="leyenda-item"><i class="punto punto-coincide" aria-hidden="true"></i><span id="lbl-coinciden"></span></span>
+        <span class="leyenda-item"><i class="punto punto-difiere" aria-hidden="true"></i><span id="lbl-difieren"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <main id="zona-principal">
+    <div id="aviso-vacio" hidden>
+      <div class="aviso-vacio-caja">
+        <p id="texto-aviso-vacio"></p>
+        <button type="button" class="boton primario" id="btn-volver-todas"></button>
+      </div>
+    </div>
+
+    <div id="contenedor-tabla">
+      <table id="tabla"></table>
+    </div>
+
+    <div id="contenedor-fichas"></div>
+  </main>
+
+  <div id="modal-guia" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="guia-titulo">
+    <div class="modal-caja ancha">
+      <button type="button" class="boton fantasma icono-solo cerrar" id="guia-cerrar">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>
+      </button>
+      <h2 id="guia-titulo"></h2>
+      <section class="guia-seccion">
+        <h3 id="tit-ejes"></h3>
+        <ul id="lista-ejes"></ul>
+        <p class="control-nota" id="nota-ejes-largo"></p>
+      </section>
+    </div>
+  </div>
+
+  <div id="modal-celda" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-caja ancha">
+      <button type="button" class="boton fantasma icono-solo cerrar" id="modal-cerrar">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>
+      </button>
+      <p class="modal-supra" id="modal-supra"></p>
+      <h3 id="modal-titulo"></h3>
+      <div id="modal-ficha"></div>
+    </div>
+  </div>
+
+  <div id="aviso" role="status" aria-live="polite"></div>
+
+</div>
+
+<script src="datos/tabla-inspiracion.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

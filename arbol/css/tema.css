@@ -1,0 +1,301 @@
+/* Tema común de la plataforma, aplicado al árbol. Se carga al último. */
+
+:root {
+  --pila-fuente: Figtree, "Segoe UI", system-ui, sans-serif;
+  --md-fuente-titulo: Literata, Georgia, serif;
+  --md-fuente-cuerpo: var(--pila-fuente);
+
+  --fondo: #0E1421;
+  --fondo-alto: #18223B;
+  --rejilla: #222D47;
+  --superficie: rgba(25, 34, 55, .88);
+  --superficie-solida: #192237;
+  --superficie-alta: #232E47;
+  --borde: #34415F;
+  --borde-suave: #2C3853;
+
+  --texto: #F2F4F9;
+  --texto-medio: #BBC5D8;
+  --texto-tenue: #97A4BC;
+
+  --nodo-fondo: #1A2439;
+  --nodo-fondo-2: #161F33;
+  --nodo-borde: #374566;
+  --nodo-encabezado: #24304B;
+  --nodo-encabezado-texto: #DCE6F8;
+  --rama-densa: #212C46;
+  --rama-densa-borde: #4C5C82;
+  --eje-fondo: #2A2519;
+  --eje-borde: #7C6231;
+  --eje-encabezado: #372E1B;
+  --eje-texto: #F0CB85;
+
+  --acento: #86B7F6;
+  --acento-suave: rgba(134, 183, 246, .16);
+  --dorado: #EDBE5B;
+  --dorado-suave: rgba(237, 190, 91, .18);
+  --religion-resalte: #EDBE5B;
+  --religion-resalte-suave: rgba(237, 190, 91, .38);
+  --religion-resalte-glow: rgba(237, 190, 91, .24);
+
+  --arista: #445274;
+  --arista-activa: #86B7F6;
+  --arista-eje: #7C6231;
+  --etiqueta-fondo: #131B2C;
+
+  --radio: 14px;
+  --radio-chico: 10px;
+  --sombra: 0 28px 70px -20px rgba(0, 0, 0, .7);
+}
+
+:root[data-tema="claro"] {
+  --fondo: #F6F8FC;
+  --fondo-alto: #E9EEF8;
+  --rejilla: #D3DBE9;
+  --superficie: rgba(255, 255, 255, .92);
+  --superficie-solida: #fff;
+  --superficie-alta: #EFF3FA;
+  --borde: #CBD5E6;
+  --borde-suave: #DDE4F0;
+
+  --texto: #141C2E;
+  --texto-medio: #435069;
+  --texto-tenue: #5B6880;
+
+  --nodo-fondo: #fff;
+  --nodo-fondo-2: #F7F9FD;
+  --nodo-borde: #C3CEE2;
+  --nodo-encabezado: #E6EBF5;
+  --nodo-encabezado-texto: #22355A;
+  --rama-densa: #EAEFF9;
+  --rama-densa-borde: #A9B5CB;
+  --eje-fondo: #FFF8E7;
+  --eje-borde: #DDBB6E;
+  --eje-encabezado: #FBEDCB;
+  --eje-texto: #7A5200;
+
+  --acento: #1F5FA8;
+  --acento-suave: rgba(31, 95, 168, .12);
+  --dorado: #B98000;
+  --arista: #A9B5CB;
+  --arista-activa: #1F5FA8;
+  --arista-eje: #DDBB6E;
+}
+
+.ficha-sujeto .ficha-opciones .elegida { border-color: var(--acento); background: var(--superficie-alta); }
+
+/* ----------------------------------------------------- cuestionario --- */
+
+#modo-cuestionario {
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0, rgba(237, 190, 91, .10), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 0 20%, rgba(134, 183, 246, .12), transparent 60%),
+    #0E1421;
+  font-family: var(--pila-fuente);
+}
+:root[data-tema="claro"] #modo-cuestionario {
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0, rgba(237, 190, 91, .22), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 0 20%, rgba(134, 183, 246, .22), transparent 60%),
+    #F6F8FC;
+}
+
+#modo-cuestionario :is(.quiz-progreso, .quiz-paso, .quiz-origenes, .quiz-respuestas h3, .quiz-tarjeta h3,
+  .quiz-opcion-etiqueta, .quiz-opcion-destino, .quiz-opcion-meta, .quiz-rama-indice, .quiz-rama-origen,
+  .quiz-ramas-abiertas, .quiz-aviso-ramas, .quiz-revelar, .quiz-btn, .quiz-enlace, .quiz-etiqueta) {
+  font-family: var(--pila-fuente);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#modo-cuestionario :is(.quiz-progreso, .quiz-paso) { font-size: 14.5px; }
+#modo-cuestionario :is(.quiz-respuestas h3, .quiz-tarjeta h3) { font-size: 15px; font-weight: 700; color: var(--texto-medio); }
+
+.quiz-foco, .quiz-tarjeta, .quiz-prompt-simplificada, .quiz-rama { border-color: var(--borde); background: var(--nodo-fondo) !important; }
+.quiz-foco { border-radius: 22px; }
+.quiz-coloquial { font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.quiz-formal { font-family: Literata, Georgia, serif; }
+.quiz-opcion { padding: 16px 18px; border-color: var(--borde); border-radius: 16px; background: var(--superficie-alta); }
+.quiz-opcion:hover, .quiz-opcion:focus-visible { border-color: #EDBE5B; background: var(--dorado-suave); box-shadow: 0 14px 34px -14px rgba(237, 190, 91, .4); }
+.quiz-btn, .quiz-revelar { min-height: 44px; border-radius: 12px; font-size: 14.5px; }
+.quiz-escena--prompt .quiz-aviso-ramas { margin-top: 16px; }
+
+/* -------------------------------------------- cambios y propuestas --- */
+
+/* La barra de cambios queda arriba de la ayuda y de la cuenta de nodos. */
+:root { --udp-abajo: 54px; }
+/* Con el panel abierto se pone a su lado; si no cabe, espera a que se cierre. */
+body:has(#panel:not(.cerrado)) .udp-abajo { --panel-visto: var(--panel-ancho, 540px); left: auto; right: calc(var(--panel-visto) + 28px); max-width: calc(100vw - var(--panel-visto) - 40px); align-items: flex-end; transform: none; }
+body:has(#panel.ancho:not(.cerrado)) .udp-abajo { --panel-visto: max(var(--panel-ancho, 540px), min(760px, 62vw)); }
+body:has(#panel.ampliado:not(.cerrado)) .udp-barra { display: none; }
+@media (max-width: 900px) {
+  body:has(#panel:not(.cerrado)) .udp-abajo { left: 50%; right: auto; max-width: calc(100vw - 20px); align-items: center; transform: translateX(-50%); }
+  body:has(#panel:not(.cerrado)) .udp-barra { display: none; }
+}
+/* Las marcas de compartido/propuestas.css, dibujadas en el lienzo. */
+.marca-cambiado { --marca: var(--ud-oro); }
+.marca-agregado { --marca: var(--udp-verde); }
+.marca-quitado { --marca: var(--udp-rojo); }
+.nodo.marcado:not(.edit-destino-valido, .edit-destino-invalido) .nodo-caja { stroke: var(--marca); stroke-width: 2; stroke-dasharray: 7 5; }
+.nodo.marcado.atenuado { opacity: 1; }
+.nodo-marco { fill: none; stroke: var(--marca); stroke-width: 6; stroke-opacity: .2; pointer-events: none; }
+.nodo-marca-leyenda { fill: var(--ud-panel); stroke: var(--marca); stroke-width: 1.2; }
+.nodo-marca-texto { fill: var(--ud-texto); font: 600 11.5px/1 var(--pila-fuente); }
+.nodo-marca-sello { fill: var(--marca); }
+.nodo-marca-trazo { fill: none; stroke: var(--ud-sobre-marca); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.nodo-marca.enviado .nodo-marca-sello { fill: var(--ud-panel); stroke: var(--marca); stroke-width: 1.8; }
+.nodo-marca.enviado .nodo-marca-trazo { stroke: var(--marca); }
+.nodo-marca.tocable { cursor: pointer; outline: none; }
+.nodo-marca.tocable:is(:hover, :focus-visible) .nodo-marca-leyenda { fill: var(--marca); fill-opacity: .24; stroke-width: 2; }
+.nodo-marca.tocable:is(:hover, :focus-visible) .nodo-marca-sello { stroke: var(--marca); stroke-opacity: .35; stroke-width: 6; }
+.nodo.marcado.marca-quitado:not(.borrador) .nodo-cuerpo > :not(.nodo-marca, .nodo-marco, .nodo-caja, .nodo-brillo, .nodo-anillo, .papelera) { opacity: .62; }
+
+/* Lo oculto, que solo ve quien administra en Edición. Se atenúa, sin marco
+   punteado: puede estar oculto y ser oficial. */
+.nodo.oculta .nodo-cuerpo > :not(.nodo-marca, .nodo-marco, .nodo-oculta, .nodo-brillo, .nodo-anillo, .edit-papelera, .edit-lod-titulo) { opacity: .5; }
+.arista-grupo.oculta .arista { opacity: .4; }
+.edit-arista-fo.oculta { opacity: .5; }
+.nodo-oculta-caja { fill: var(--ud-panel); stroke: var(--ud-texto-3); stroke-width: 1.2; }
+.nodo-oculta-texto { fill: var(--ud-texto); font: 600 11.5px/1 var(--pila-fuente); }
+.edit-ocultar { cursor: pointer; opacity: 0; transition: opacity 150ms ease; }
+.nodo.modo-edicion:hover .edit-ocultar, .edit-ocultar.oculta { opacity: 1; }
+.ocultar-caja { fill: var(--superficie-solida); stroke: var(--ud-texto-3); stroke-width: 1.2; }
+.ocultar-icono { fill: none; stroke: var(--ud-texto-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.edit-ocultar, .edit-ocultar-respuesta):is(:hover, .oculta) .ocultar-caja { stroke: var(--ud-texto); }
+:is(.edit-ocultar, .edit-ocultar-respuesta):is(:hover, .oculta) .ocultar-icono { stroke: var(--ud-texto); }
+.edit-ocultar:hover .nodo-oculta-caja { stroke: var(--ud-texto); }
+.modo-edicion-activo.edit-lod .edit-ocultar:not(.oculta) { display: none; }
+.palabra-fondo { fill: var(--ud-oro); fill-opacity: .17; pointer-events: none; }
+.palabra-raya { fill: var(--ud-oro); pointer-events: none; }
+.arista-grupo.marcada .arista { stroke: var(--marca); stroke-width: 2.4; opacity: 1; }
+.arista-grupo.marca-agregado:not(.entrando, .saliendo) .arista { marker-end: url(#punta-agregado); }
+.arista-grupo.marca-cambiado:not(.entrando, .saliendo) .arista { marker-end: url(#punta-cambiado); }
+.arista-grupo.marca-quitado:not(.entrando, .saliendo) .arista { marker-end: url(#punta-quitado); }
+.punta-flecha-marca { fill: var(--marca); }
+.arista-grupo.marcada .arista-etiqueta-caja { stroke: var(--marca); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.arista-grupo.marcada.marca-quitado .arista { stroke-dasharray: 7 5; }
+:is(.edit-campo-input, .edit-titulo-input, .edit-chip-input) { font-family: var(--pila-fuente); }
+/* La cita de bienvenida, ya en su esquina, no queda debajo del botón de volver. */
+#bienvenida { transition: translate .3s ease; }
+.btn-volver:not([hidden]) ~ #bienvenida:is(.en-esquina, .sale) { translate: 50px 0; }
+
+/* En Edición, el campo que cambió. */
+.edit-campo.cambiado :is(.edit-campo-input, .edit-chips) { border-color: var(--ud-oro); box-shadow: inset 0 -2px 0 var(--ud-oro); }
+.edit-campo.cambiado .edit-campo-label { color: var(--ud-oro) !important; }
+.edit-banda-wrap.cambiado .edit-titulo-input { box-shadow: 0 2px 0 var(--ud-oro); }
+.edit-arista-wrap.cambiado { outline: 1.6px dashed var(--marca); outline-offset: -1px; }
+.modo-edicion-activo .arista-grupo.marcada .arista-etiqueta-caja { stroke: none; }
+
+.edit-chips.vinculos .edit-chip { border-radius: 9px; }
+.edit-chips.vinculos .edit-chip-texto { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.edit-chips.vinculos .edit-chip-input { flex-basis: 140px; }
+.edit-chips.vinculos .edit-chip-input::placeholder { color: var(--texto-tenue); opacity: 1; }
+
+#edit-lista-vinculos {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  max-height: min(380px, 60vh);
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie-solida);
+  box-shadow: var(--sombra);
+  font-family: var(--pila-fuente);
+}
+#edit-lista-vinculos.oculto { display: none; }
+#edit-lista-vinculos button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--texto);
+  font: 500 14.5px/1.3 var(--pila-fuente);
+  text-align: left;
+  cursor: pointer;
+}
+#edit-lista-vinculos :is(button:hover, [aria-selected="true"]) { background: var(--acento-suave); }
+#edit-lista-vinculos small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--texto-tenue); }
+#edit-lista-vinculos p { margin: 0; padding: 10px; font-size: 14.5px; color: var(--texto-medio); }
+
+.enlace-documento { display: flex; align-items: flex-start; }
+.enlace-documento small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--texto-tenue); }
+
+/* ---------------------------------------- círculo del cuestionario --- */
+
+.quiz-circulo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  padding: 18px 20px 20px !important;
+  overflow: hidden;
+  text-align: center;
+}
+/* El sello de lo que no es oficial, junto a su texto. */
+.sello-junto { display: inline-flex; align-items: center; margin-left: .2em; vertical-align: middle; font-size: 22px; line-height: 1; letter-spacing: 0; }
+.sello-junto .ud-sello { font-size: 1em; }
+:is(.tradicion, .tabla-comparativa, .lista-razonamiento, .quiz-rama, .quiz-opcion-destino) .sello-junto { font-size: 20px; }
+
+/* Los criterios para cambiar el árbol. */
+.criterios {
+  width: min(680px, calc(100vw - 32px)); max-height: min(760px, calc(100vh - 48px)); padding: 0; border: 0; border-radius: 24px;
+  background: var(--ud-panel); box-shadow: 0 0 0 1px var(--ud-borde), var(--ud-sombra-panel);
+}
+.criterios[open] { display: flex; flex-direction: column; }
+.criterios::backdrop { background: rgba(4, 7, 12, .62); }
+.criterios .udp-encabezado { padding: 22px 18px 10px 30px; }
+.criterios .udp-encabezado h2 { font-size: 23px; color: var(--ud-texto); }
+.criterios .udp-cerrar svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.criterios .udp-cuerpo { padding: 0 30px 30px; outline: none; }
+.criterios .udp-cuerpo h3 { margin: 22px 0 10px; font-size: 16px; color: var(--ud-oro); }
+.criterios .udp-cuerpo ul { display: grid; gap: 10px; }
+.criterios li { position: relative; padding-left: 20px; font-size: 16px; line-height: 1.5; }
+.criterios li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--ud-oro); opacity: .7; }
+@media (max-width: 700px) {
+  .criterios .udp-encabezado { padding: 16px 10px 8px 20px; }
+  .criterios .udp-cuerpo { padding: 0 20px 24px; }
+}
+
+#modo-cuestionario .quiz-circulo h3 { margin: 4px 0; font-size: 18px; color: var(--texto); }
+.quiz-circulo p { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--texto-medio); text-wrap: balance; }
+
+.circulo { width: min(100%, 430px); }
+.quiz-circulo.grande .circulo { width: min(100%, 560px); }
+.circulo svg { display: block; width: 100%; height: auto; }
+.circulo .aro { fill: none; stroke: var(--borde); stroke-width: 1.5; }
+.circulo .rama { fill: none; stroke-width: 3; opacity: .6; }
+.circulo .rama.descartada { opacity: .13; }
+.circulo .final.descartada { opacity: .2; }
+.circulo .halo path { fill: none; stroke: #EDBE5B; stroke-width: 20; stroke-opacity: .16; stroke-linecap: round; stroke-linejoin: round; }
+.circulo .camino { fill: none; stroke: #F2C766; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.circulo .paso { fill: var(--nodo-fondo); stroke: #F7CF72; stroke-width: 4; }
+.circulo .punta { fill: #FFE3A0; }
+.circulo .centro { fill: #FFF3D0; }
+.circulo .brillo { fill: #EDBE5B; fill-opacity: .28; }
+:root[data-tema="claro"] .circulo .camino { stroke: #D08F10; }
+:root[data-tema="claro"] .circulo .paso { stroke: #C98900; }
+:root[data-tema="claro"] .circulo :is(.punta, .centro) { fill: #B97A00; }
+
+@keyframes circulo-traza {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes circulo-nace { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .circulo .camino.nuevo { animation: circulo-traza .5s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .circulo .nodo.nuevo { animation: circulo-nace .3s backwards; }
+}
+
+@media (max-width: 900px) {
+  .quiz-circulo:not(.grande) {
+    grid-template-columns: 132px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px !important;
+    text-align: left;
+  }
+}

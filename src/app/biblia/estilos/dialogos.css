@@ -1,0 +1,55 @@
+/* Los cuadros que piden atención sobre la lectura. */
+
+app-biblia {
+  dialog {
+    width: min(500px, 100vw - 24px); max-height: calc(100dvh - 32px); margin: auto; padding: 0;
+    border: 0; border-radius: 18px;
+    background: var(--superficie); box-shadow: 0 0 0 1px var(--linea-2), var(--ud-sombra-panel);
+    color: var(--texto);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+  }
+  dialog::backdrop { background: rgba(6, 10, 20, .62); }
+
+  .cuadro { outline: none; zoom: var(--pagina); }
+  .cuadro, .cuadro .formulario, .cuadro > :is(app-formato-copia, app-cargar-version, app-cuenta, app-limpiar) { display: grid; gap: 14px; font-size: 16px; line-height: 1.45; }
+  .cuadro { padding: 18px 20px 20px; }
+  .cuadro > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-right: -8px; }
+  .cuadro h2 { font-size: 21px; line-height: 1.25; }
+  .cuadro section h3 { margin-bottom: 2px; font-size: 16px; letter-spacing: 0; line-height: 1.35; }
+  .cuadro section p, .creditos { color: var(--texto-2); }
+  .creditos { display: grid; gap: 6px; }
+  .creditos a { color: var(--oro); }
+  .cuadro footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+  .cuadro footer .boton:not(.principal, .borde):hover { background: var(--superficie-2); }
+  .boton.peligro { color: var(--peligro); }
+  .boton.peligro.borde { box-shadow: inset 0 0 0 1px var(--peligro); }
+  .ancho-completo { width: 100%; }
+
+  /* ----------------------------------------------- formato y versión --- */
+
+  .ordenar { display: grid; gap: 6px; }
+  .ordenar li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px 0 10px; border-radius: 12px; background: var(--superficie-2); cursor: grab; }
+  .ordenar li.arrastrada { opacity: .5; }
+  .ordenar li > app-trazo { color: var(--texto-3); }
+  .ordenar label { display: flex; flex: 1; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  .ordenar input { margin: 0; }
+  .cuadro figure { display: grid; gap: 6px; }
+  .cuadro figcaption { font-size: 15px; font-weight: 600; color: var(--texto-3); }
+  .cuadro blockquote { max-height: 180px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font: 400 17px/1.5 Literata, Georgia, serif; overflow-y: auto; }
+
+  .soltar { position: relative; display: grid; justify-items: center; gap: 4px; padding: 24px 16px; border: 1.5px dashed var(--linea-2); border-radius: 14px; text-align: center; cursor: pointer; }
+  .soltar:hover { border-color: var(--oro); }
+  .soltar.apagado { opacity: .5; }
+  .soltar svg { width: 26px; height: 26px; color: var(--oro); }
+  .soltar small { font-size: 15px; color: var(--texto-3); }
+  .soltar input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+  app-cargar-version > .enlace-chico { justify-self: center; }
+  .reconocida { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: var(--superficie-2); }
+  .reconocida .interruptor { padding: 0; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .por-revisar { display: grid; gap: 2px; }
+  .por-revisar label { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+  .por-revisar label:hover { background: var(--superficie-2); }
+  .por-revisar input { margin: 0; }
+}

@@ -1,0 +1,67 @@
+/* Tema común de la plataforma para los libros de la Biblia y la tabla de
+   inspiración, que tienen la misma estructura. Se carga al último. */
+
+:root {
+  --fuente: Figtree, "Segoe UI", system-ui, sans-serif;
+
+  --fondo: #0E1421;
+  --superficie-1: #131B2C;
+  --superficie-2: #1C2640;
+  --superficie-3: #26324F;
+  --superficie-4: #2F3C5C;
+  --borde: #34415F;
+  --borde-suave: #2C3853;
+  --borde-fuerte: #53638A;
+
+  --texto: #F2F4F9;
+  --texto-medio: #BBC5D8;
+  --texto-tenue: #97A4BC;
+
+  --acento: #86B7F6;
+  --acento-2: #BCA3F5;
+  --acento-texto: #B4D3FB;
+  --acento-tenue: rgba(134, 183, 246, .15);
+  --acento-borde: rgba(134, 183, 246, .45);
+  --acento-gradiente: linear-gradient(155deg, #F5CC6E, #E0A53A);
+
+  --linea: #53638A;
+  --neutro-borde: #364465;
+  --neutro-relleno: rgba(151, 164, 188, .08);
+  --punto-fondo: rgba(151, 164, 188, .15);
+  --verde: #5FD6B8;
+  --rojo: #F6939F;
+  --ambar: #EDBE5B;
+  --r-md: 11px;
+}
+
+:root[data-tema="claro"] {
+  --fondo: #F6F8FC;
+  --superficie-1: #fff;
+  --superficie-2: #fff;
+  --superficie-3: #EFF3FA;
+  --superficie-4: #E6EBF5;
+  --borde: #CBD5E6;
+  --borde-suave: #DDE4F0;
+  --borde-fuerte: #A9B5CB;
+
+  --texto: #141C2E;
+  --texto-medio: #435069;
+  --texto-tenue: #5B6880;
+
+  --acento: #1F5FA8;
+  --acento-2: #6340C4;
+  --acento-texto: #1F5FA8;
+
+  --linea: #A9B5CB;
+  --neutro-borde: #CBD5E6;
+  --verde: #12705D;
+  --rojo: #B02A45;
+  --ambar: #855900;
+}
+
+.boton { min-height: 40px; border-radius: 11px; font-size: 14px; font-weight: 600; }
+.boton.primario { color: #1B1405; }
+
+/* En la tabla, la barra y los filtros de abajo son una sola franja. */
+.ud-barra:has(+ #controles) { background: var(--superficie-1); }
+.ud-barra + #controles { padding-top: 6px; }

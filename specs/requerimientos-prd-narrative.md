@@ -85,13 +85,15 @@ Lo que sí puede ser igual es el control para encenderla, apagarla y ajustar el 
 
 Una persona que está en el árbol debe poder irse a la línea del tiempo, a los documentos o a cualquier otra funcionalidad sin tener que volver primero a la página de inicio. Para eso, los sitios de hoy ya tienen un menú parecido arriba a la izquierda. En la plataforma debe ser uno solo, unificado y consistente: el mismo menú, en el mismo lugar, con el mismo aspecto y el mismo comportamiento en todas las funcionalidades.
 
-El menú tiene dos partes: un botón de inicio, que lleva a la página de inicio, y a su lado una flecha. Al pulsar la flecha se despliega, encima de la página, una lista con todas las funcionalidades, en el mismo orden que la página de inicio. Aquella en la que está la persona aparece marcada. En un teléfono, el botón de inicio muestra solo su ícono.
+El menú tiene dos partes: el logo de Unidad Doctrinal, que lleva a la página de inicio, y a su lado el nombre de la funcionalidad en la que está la persona, con su ícono y una flecha. Al pulsar el nombre se despliega, encima de la página, una lista con la página de inicio y todas las funcionalidades, cada una con su ícono, en el mismo orden que la página de inicio. Aquella en la que está la persona aparece marcada. Si el nombre no cabe, como en un teléfono, queda solo su ícono.
 
 Mientras esa lista de funcionalidades está desplegada:
 
-- **Para cerrarla sin ir a ningún lado**, se presiona `Esc`, se hace clic en cualquier parte fuera de la lista o se vuelve a pulsar la flecha del menú.
-- **Para elegir una funcionalidad sin usar el ratón**, se recorre la lista con las teclas `↑` y `↓` y se presiona `Enter`.
+- **Para cerrarla sin ir a ningún lado**, se presiona `Esc`, se hace clic en cualquier parte fuera de la lista o se vuelve a pulsar el nombre.
+- **Para elegir una funcionalidad sin usar el ratón**, se recorre la lista con las flechas del teclado y se presiona `Enter`.
 - **Los atajos de teclado de la página que está detrás no funcionan.** Por ejemplo, en el árbol la tecla `T` cambia el tema y la `R` reorganiza las tarjetas. Si alguien presiona esas teclas con la lista abierta, no debe pasar nada en el árbol, para no cambiar algo por accidente. Al cerrar la lista, los atajos vuelven a funcionar.
+
+Lo mismo vale para el resto de la barra de arriba. Hoy cada sitio tiene la suya. Debe ser la misma en todos lados, con los controles flotando sobre la página como en la línea del tiempo: el menú a la izquierda, lo que se está viendo al centro y, a la derecha, los controles de cada funcionalidad y después el idioma, la música y el tema, siempre en el mismo lugar.
 
 ## Direcciones cortas
 
@@ -103,13 +105,14 @@ Las direcciones de hoy están mal armadas. Para llegar al árbol, por ejemplo, h
 - **`unidad.whiteweb.mx/timeline`**: la línea del tiempo de las Escrituras, para recorrer sus eventos, con guías y presentaciones. Está en la carpeta `linea-del-tiempo`.
 - **`unidad.whiteweb.mx/bible`**: la Biblia, para leerla y estudiarla con notas, resaltados y marcadores. La aplicación se llama Truth and Bible y está en su propio repositorio, `truth-and-bible`.
 - **`unidad.whiteweb.mx/bible-books`**: los libros de la Biblia. Muestra cómo cada tradición los cuenta, los nombra y los ordena. Está en la carpeta `libros-de-la-biblia`.
+- **`unidad.whiteweb.mx/resources`**: los recursos, que reúnen las herramientas pequeñas. Por ahora es la tabla de inspiración.
 - **`unidad.whiteweb.mx/inspiration`**: la tabla que compara las posturas sobre la inspiración y el origen del texto bíblico. Está en la carpeta `recursos/tabla-inspiracion`.
 
 Esto es solo la dirección. Los nombres que ve la persona siguen en su idioma, como «Árbol de posturas y creencias».
 
 Aunque sean dos dominios, para la persona es una sola plataforma: el menú, el idioma y el tema deben seguir igual al pasar de uno a otro.
 
-Las direcciones anteriores ya aparecen en Google y otras páginas las usan. Por eso deben llevar a la nueva, y los buscadores de internet deben enterarse del cambio para que no se pierda lo ganado. Antes de cambiarlas, el maintainer debe tener la lista de direcciones anteriores y nuevas, y lo que le toca ajustar. Los códigos QR ya impresos de la línea del tiempo usan `timeline.whiteweb.mx`, así que ese dominio debe conservarse y llevar a cada evento en su dirección nueva. La excepción son los enlaces antiguos del árbol que guardan una vista: esa vista se puede perder, pero el enlace debe abrir el árbol.
+Las direcciones anteriores ya aparecen en Google y otras páginas las usan. Por eso deben llevar a la nueva, y los buscadores de internet deben enterarse del cambio para que no se pierda lo ganado. Antes de cambiarlas, el maintainer debe tener la lista de direcciones anteriores y nuevas, y lo que le toca ajustar. Los códigos QR ya impresos de la línea del tiempo usan `timeline.whiteweb.mx`, así que ese dominio debe conservarse y llevar a cada evento en su dirección nueva. Los enlaces antiguos del árbol que guardan una vista deben abrir el árbol en esa misma vista.
 
 ## Si algo no está aquí
 

@@ -1,0 +1,5 @@
+/* Global styles. All the canvas and controls styles live in src/styles/ (T6). */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/canvas.css';
+@import './styles/chrome.css';

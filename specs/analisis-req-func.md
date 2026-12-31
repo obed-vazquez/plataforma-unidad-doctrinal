@@ -6,7 +6,7 @@ Este documento convierte [los requerimientos compartidos](requerimientos-prd-nar
 - **No es un documento cerrado.** Lo que falte se busca primero en los repositorios anteriores: [Vault](https://github.com/obed-vazquez/unidad-doctrinal-vault), [Unidad Doctrinal](https://github.com/obed-vazquez/unidad-doctrinal) y [Scripture Timeline](https://github.com/obed-vazquez/scripture-timeline). Si ahí tampoco se resuelve, se le pregunta al Product Owner antes de decidir.
 - **Dice qué se necesita, no cómo construirlo.** Lo marcado como *(forma actual)* o *(propuesta)* puede resolverse de otra manera si cumple lo mismo.
 
-Cada requisito lleva la letra de su parte y un número: `RF` para lo que hace la plataforma y `RNF` para la calidad con que lo hace.
+Cada requisito lleva la letra de su parte y un número: `RF` para lo que hace la plataforma y `RNF` para la calidad con que lo hace. Cada análisis tiene su propia numeración, así que fuera de su documento un requisito se cita con el nombre del suyo, como «RF-B9 del análisis de los documentos».
 
 ## 1. Objetivo
 
@@ -14,7 +14,7 @@ Que todas las herramientas de Unidad Doctrinal se usen como un solo sitio, que c
 
 ## 2. Alcance
 
-**Incluye:** página de inicio, menú, direcciones, idioma y traducción, tema, música, nombre de la persona, base de datos, copia publicada, respaldos, propuestas y su revisión, documentos en Markdown, lo que viene del Vault y el cambio de los sitios actuales a la plataforma.
+**Incluye:** página de inicio, menú, direcciones, idioma y traducción, tema, música, nombre de la persona, base de datos, copia publicada, respaldos, propuestas y su revisión, el modo de edición y el de revisión, documentos en Markdown, lo que viene del Vault y el cambio de los sitios actuales a la plataforma.
 
 **No incluye** lo propio de cada funcionalidad, que está en su análisis:
 
@@ -25,7 +25,7 @@ Que todas las herramientas de Unidad Doctrinal se usen como un solo sitio, que c
 - [Tabla de inspiración](../recursos/tabla-inspiracion/specs/analisis-req-func.md)
 - La Biblia (Truth and Bible), en [su propio repositorio](https://github.com/obed-vazquez/truth-and-bible/tree/current-stable/docs/web-app)
 
-**Queda fuera por ahora:** que el autor de una propuesta consulte su estado o la retire, y las mejoras que no hagan falta para igualar lo que hoy existe.
+**Queda fuera por ahora:** que el autor de una propuesta consulte su estado o la retire, que los visitantes comenten lo que está publicado bajo revisión, y las mejoras que no hagan falta para igualar lo que hoy existe.
 
 ## 3. Términos
 
@@ -37,8 +37,12 @@ Que todas las herramientas de Unidad Doctrinal se usen como un solo sitio, que c
 | **Servidor local** | El servidor con la base de datos. Es inestable y puede estar apagado. |
 | **Copia publicada** | El contenido oficial que se muestra siempre, esté o no disponible el servidor local. |
 | **Contenido oficial** | Lo que el Product Owner ya aprobó. |
+| **Borrador** | Cambios que alguien hizo y todavía no envía ni guarda como oficiales. Viven en su navegador. |
 | **Propuesta** | Conjunto de cambios que envía un visitante para que se revisen. |
 | **Publicada bajo revisión** | Propuesta que todos pueden ver, marcada como tal, sin ser oficial. |
+| **Modo de edición** | Forma de usar el árbol o la línea del tiempo en la que su contenido se cambia en su lugar. |
+| **Modo de revisión** | Forma de usarlos en la que el Product Owner ve una propuesta sobre ellos y decide. |
+| **Marca** | Señal de que algo no es, o no es solo, contenido oficial: marco, sello y palabras subrayadas. |
 
 ## 4. Funciones actuales
 
@@ -48,6 +52,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 |---|---|---|
 | Página de inicio del Vault, con «Recursos» y «Complementos» | **Cambia**: presenta Unidad Doctrinal y todas las funcionalidades | RF-A1 a RF-A5 |
 | Menú para cambiar de sitio, en tres versiones distintas | **Cambia**: uno solo | RF-B1 a RF-B9 |
+| Barra superior, distinta en cada sitio | **Cambia**: una sola, con la forma de la línea del tiempo | RF-B10 a RF-B13 |
 | Direcciones largas en tres dominios | **Cambia**: cortas, y las anteriores llevan a las nuevas | RF-C1 a RF-C10 |
 | Idioma elegido por separado en cada sitio | **Cambia**: uno para toda la plataforma | RF-D1 a RF-D6 |
 | Traducciones hechas con programas distintos | **Cambia**: una sola forma de traducir | RF-D7 a RF-D18 |
@@ -55,8 +60,9 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 | Música del árbol y de la línea del tiempo | Se queda, con un control común | RF-E5 a RF-E8 |
 | Nombre opcional en el cuestionario del árbol | **Cambia**: sirve para toda la plataforma | RF-F1 a RF-F5 |
 | Contenido en archivos de cada repositorio | **Cambia**: base de datos y copia publicada | Parte G |
-| Descargar la propuesta y hacerla llegar por otro medio | **Cambia**: se envía desde la página | Parte H |
-| Revisar cambios moviendo archivos | **Cambia**: se revisan en la página | Parte I |
+| Edición, solo en el árbol | **Cambia**: un modo de edición igual en el árbol y en la línea del tiempo | Parte L |
+| Descargar la propuesta y hacerla llegar por otro medio | **Cambia**: se envía desde la página | Partes H y L |
+| Revisar cambios moviendo archivos | **Cambia**: se revisan en la página, sobre el mismo árbol o la misma línea | Partes I y L |
 | Formularios de Google para resultados y avisos | Se queda | RF-H18 |
 | Traer apologética en Markdown a mano, eligiendo pestañas | **Cambia**: se actualiza sola y recuerda las pestañas | Parte J |
 | Abrir las notas en Obsidian | Se queda | RF-K2 |
@@ -69,7 +75,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 
 **Página de inicio**
 
-- **RF-A1.** La página de inicio debe llevar a cada funcionalidad, con su nombre y una descripción corta.
+- **RF-A1.** La página de inicio debe llevar a cada funcionalidad. Al abrirla, sin tener que bajar, debe haber un acceso a cada una con su ícono y su nombre. Más abajo se presenta cada una con una descripción corta y una imagen de cómo se ve.
 - **RF-A2.** Quien llega por primera vez debe poder entender ahí qué es Unidad Doctrinal y para qué existe la plataforma, con las cuatro ideas del texto de los requerimientos: unificar, expandir y profundizar, fomentar la interconexión y abrir la participación.
 - **RF-A3.** Las funcionalidades deben aparecer en este orden, que es también el del menú: *(propuesta)*
   1. Documentos de Unidad Doctrinal
@@ -96,19 +102,26 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 
 ---
 
-# Parte B. Menú
+# Parte B. Menú y barra superior
 
 ## B.1 Requisitos
 
 - **RF-B1.** Debe haber un solo menú, en el mismo lugar (arriba a la izquierda), con el mismo aspecto y comportamiento en todas las funcionalidades, incluidos los documentos y la Biblia.
-- **RF-B2.** Debe tener un botón de inicio, que lleva a la página de inicio, y a su lado una flecha.
-- **RF-B3.** La flecha debe desplegar, encima de la página y sin moverla, la lista de todas las funcionalidades en el orden de RF-A3.
+- **RF-B2.** Debe empezar con el logo de Unidad Doctrinal, que siempre lleva a la página de inicio, y a su lado el ícono y el nombre de la funcionalidad en que está la persona, con una flecha.
+- **RF-B3.** Al pulsar ese nombre o su flecha debe desplegarse, encima de la página y sin moverla, la lista con la página de inicio y todas las funcionalidades, cada una con su ícono, en el orden de RF-A3.
 - **RF-B4.** La funcionalidad en que está la persona debe aparecer marcada. Elegirla solo cierra la lista.
-- **RF-B5.** La lista debe cerrarse con `Esc`, con un clic fuera o volviendo a pulsar la flecha.
-- **RF-B6.** Debe recorrerse con `↑` y `↓` y elegirse con `Enter`.
+- **RF-B5.** La lista debe cerrarse con `Esc`, con un clic fuera o volviendo a pulsar el nombre o su flecha.
+- **RF-B6.** Debe recorrerse con `←`, `→`, `↑` y `↓` y elegirse con `Enter`.
 - **RF-B7.** Con la lista abierta, los atajos de teclado de la página no deben funcionar. Al cerrarla vuelven a funcionar.
-- **RF-B8.** En un teléfono, el botón de inicio debe mostrar solo su ícono.
-- **RF-B9.** En los documentos, el botón de inicio debe ser «Subir», como dice [su análisis](../unidad-doctrinal/specs/analisis-req-func.md). La página de inicio se alcanza entonces desde la lista.
+- **RF-B8.** Donde no quepa el nombre de la funcionalidad, como en un teléfono, debe quedar solo su ícono. La flecha sigue a la vista.
+- **RF-B9.** En los documentos debe haber además un botón «Subir» junto al menú, como dice [su análisis](../unidad-doctrinal/specs/analisis-req-func.md).
+
+**Barra superior**
+
+- **RF-B10.** La barra de arriba debe ser la misma en todas las funcionalidades: grupos de controles que flotan sobre la página, con la forma que ya tiene en la línea del tiempo y las mismas medidas en todas.
+- **RF-B11.** Debe llevar el menú a la izquierda, lo que se está viendo al centro (la era, la vista del árbol, el capítulo) y, a la derecha, los controles propios de la funcionalidad.
+- **RF-B12.** Idioma, música y tema deben ir siempre en ese orden y en la esquina superior derecha. Donde no hay música, no aparece su control.
+- **RF-B13.** En un teléfono debe ocupar a lo más dos renglones fijos: arriba el menú, el idioma, la música y el tema; abajo, lo que se está viendo y los controles propios. Sin nada que poner abajo, queda solo el primero.
 
 ## B.2 Reglas y casos límite
 
@@ -120,7 +133,8 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 
 - **(RF-B1 a RF-B4)** Se pasa del árbol a la línea del tiempo y de ahí a un documento sin volver al inicio. El menú no cambia de lugar ni de aspecto.
 - **(RF-B5 a RF-B7)** En el árbol, con la lista abierta, `T` y `R` no hacen nada. Al cerrarla, sí.
-- **(RF-B8, RF-B9)** En un teléfono solo se ve el ícono. En un documento, el botón dice «Subir» y la página de inicio está en la lista.
+- **(RF-B8, RF-B9)** En un teléfono, el menú cabe en la barra sin tapar los demás botones. En un documento, el logo lleva a la página de inicio y «Subir», al documento que lo contiene.
+- **(RF-B10 a RF-B13)** Al pasar por todas las funcionalidades, en computadora y en teléfono, el menú y el control del tema caen en el mismo punto de la pantalla. Ningún grupo se encima con otro ni se sale.
 
 ---
 
@@ -138,7 +152,9 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 | Línea del tiempo | `unidad.whiteweb.mx/timeline` | `timeline.whiteweb.mx` |
 | Biblia | `unidad.whiteweb.mx/bible` | No tiene |
 | Libros de la Biblia | `unidad.whiteweb.mx/bible-books` | `doctrinal.whiteweb.mx/recursos/diagramas/libros-biblia/` |
+| Recursos | `unidad.whiteweb.mx/resources` | No tiene |
 | Tabla de inspiración | `unidad.whiteweb.mx/inspiration` | `doctrinal.whiteweb.mx/recursos/diagramas/tabla-inspiracion/` |
+| Página de revisión, solo para el Product Owner (RF-L35) | `unidad.whiteweb.mx/review` | No tiene |
 
 - **RF-C2.** Los nombres que ve la persona deben seguir en su idioma, aunque la dirección esté en inglés.
 - **RF-C3.** Las direcciones anteriores deben llevar a la nueva que les corresponde, también las de cada documento y con lo que lleven después, como el evento de un código QR o la vista de una gráfica.
@@ -342,6 +358,8 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 
 # Parte H. Proponer cambios
 
+Cómo se edita sobre la página, qué marcas se ven y cómo es el panel para enviar está en la parte L.
+
 ## H.1 Requisitos
 
 **Editar y enviar**
@@ -351,7 +369,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 - **RF-H3.** Antes de enviar debe ver un resumen de lo que cambia. Puede agregar un comentario para quien revisa. *(El comentario es una propuesta.)*
 - **RF-H4.** Una propuesta puede reunir varios cambios relacionados de una misma funcionalidad, y se revisa completa.
 - **RF-H5.** Debe guardarse con ella: los cambios, cómo estaba el contenido cuando se hicieron, el nombre si se dio, el idioma y la fecha.
-- **RF-H6.** Las dos funcionalidades deben compartir una sola forma de enviar, limitar, guardar y revisar propuestas. La forma de **editar** es distinta en cada una, porque una son tarjetas unidas por líneas y la otra, fichas de eventos.
+- **RF-H6.** Las dos funcionalidades deben compartir una sola forma de enviar, limitar, guardar y revisar propuestas, y un mismo modo de edición: su barra, su borrador y sus marcas (parte L). Solo los controles con que se cambia cada cosa son propios de cada una, porque una son tarjetas unidas por líneas y la otra, eventos con fecha.
 
 **Después de enviar**
 
@@ -399,6 +417,8 @@ Si aun así llega spam, el siguiente paso sería una comprobación invisible de 
 
 # Parte I. Revisar y administrar
 
+Cómo se ve una propuesta sobre la página, y cómo se pasa de revisarla a corregirla en el modo de edición, está en la parte L.
+
 ## I.1 Requisitos
 
 **Entrar**
@@ -410,7 +430,7 @@ Si aun así llega spam, el siguiente paso sería una comprobación invisible de 
 **Ver**
 
 - **RF-I4.** Cada propuesta debe mostrarse sobre el mismo árbol o la misma línea del tiempo, con lo que hay hoy y lo que cambiaría.
-- **RF-I5.** Debe distinguirse lo agregado, lo cambiado y lo eliminado, y poder ir de un cambio al siguiente.
+- **RF-I5.** Debe distinguirse lo agregado, lo cambiado y lo eliminado, y poder ir de un cambio al siguiente. Las marcas son las mismas en todas las funcionalidades, y las mismas que ve quien propone (RF-L16 a RF-L22).
 - **RF-I6.** Deben verse el nombre de su autor, la fecha, el comentario y los dos idiomas.
 
 **Decidir**
@@ -454,6 +474,7 @@ Si aun así llega spam, el siguiente paso sería una comprobación invisible de 
 | En espera | Su autor y el Product Owner | Aprobada, rechazada, publicada bajo revisión |
 | Publicada bajo revisión | Todos, con su marca | Aprobada, retirada |
 | Aprobada | Todos, como contenido oficial | Deshecha, desde el historial |
+| Deshecha | El Product Owner, en el historial | Aprobada, si el Product Owner la vuelve a aprobar |
 | Rechazada o retirada | El Product Owner, en el historial | En espera, si el Product Owner la reabre |
 
 Corregirla no es un estado: es una marca que la acompaña.
@@ -551,3 +572,235 @@ La plataforma trae de Google Docs la carpeta de apologética y la convierte a Ma
 
 - **(RF-K1 a RF-K3)** Todo lo de la tabla está en la plataforma y se abre en Obsidian.
 - **(RF-K4 a RF-K7)** El cambio y el regreso se ensayan antes del día definitivo.
+
+---
+
+# Parte L. Modo de edición y modo de revisión
+
+Las partes H e I dicen qué pasa con una propuesta desde que se envía hasta que se decide. Esta dice cómo se trabaja sobre la página en esos dos momentos y cómo se pasa de uno al otro. Vale igual para el árbol y para la línea del tiempo. Qué se puede cambiar en cada uno y con qué controles está en la parte G [del análisis del árbol](../arbol/specs/analisis-req-func.md) y en la parte H [del análisis de la línea del tiempo](../linea-del-tiempo/specs/analisis-req-func.md).
+
+## L.1 Cómo se relacionan
+
+Son dos formas de trabajar sobre el mismo árbol o la misma línea del tiempo. En el modo de edición alguien cambia el contenido en su lugar. En el modo de revisión, el Product Owner ve esos mismos cambios, en ese mismo lugar y con las mismas marcas, y decide.
+
+| | Modo de edición | Modo de revisión |
+|---|---|---|
+| **Para qué** | Cambiar el contenido | Decidir sobre lo que alguien propuso |
+| **Quién** | Cualquier visitante, y el Product Owner | Solo el Product Owner, con su cuenta |
+| **Qué se ve sobre el contenido oficial** | El borrador propio, lo que esa persona ya envió y lo publicado bajo revisión | Solo la propuesta que se revisa |
+| **Se puede escribir** | Sí | No. Para cambiar algo está «Corregir» |
+| **Con qué termina** | El visitante envía una propuesta. El Product Owner guarda como oficial | Aprobar, publicar bajo revisión, rechazar o retirar |
+| **Cómo lleva al otro** | Lo que un visitante envía llega a revisión | «Corregir» abre la propuesta en el modo de edición. Lo rechazado puede volver al borrador de su autor |
+
+**El recorrido completo de un cambio:**
+
+1. Un visitante entra al modo de edición y cambia algo. Es su **borrador**: solo lo ve esa persona, marcado, en su propia vista.
+2. Revisa el resumen de lo que cambió y lo envía. Pasa a ser una **propuesta en espera**. Su autor la sigue viendo, con la marca de enviada.
+3. El Product Owner la abre en el modo de revisión. Ve los cambios donde el visitante los hizo, y compara cómo quedaría con cómo está hoy.
+4. Si está bien, la **aprueba** o la **publica bajo revisión**.
+5. Si es buena pero trae un error, elige **corregir**. Pasa al modo de edición con la propuesta cargada, la ajusta, guarda la corrección y regresa a revisar esa misma propuesta.
+6. Si no conviene, la **rechaza**. Su autor puede conservarla como borrador, y entonces vuelve al paso 1.
+
+El Product Owner también usa el modo de edición para sus propios cambios. En ese caso no hay propuesta: los pasos 2 a 6 se reemplazan por guardar como oficial (RF-L31).
+
+## L.2 Requisitos
+
+**Entrar y salir del modo de edición**
+
+- **RF-L1.** El árbol y la línea del tiempo deben tener un modo de edición que se enciende y se apaga desde su barra superior. En el árbol es una de sus vistas. No pide cuenta ni nombre para entrar.
+- **RF-L2.** Fuera de él, ningún clic ni atajo debe cambiar el contenido.
+- **RF-L3.** Debe notarse que está encendido: su control aparece activo y abajo está la barra de cambios (RF-L6).
+- **RF-L4.** Salir no debe enviar ni descartar nada.
+- **RF-L5.** Un enlace debe poder abrir la herramienta con el modo de edición ya encendido. Lo usan la página de revisión y «Tengo un problema con esta pregunta», del Cuestionario.
+
+**La barra de cambios**
+
+- **RF-L6.** Abajo, al centro, debe haber una barra con lo que se puede hacer con los cambios, igual en las dos herramientas. Muestra lo siguiente:
+
+| Situación | Qué muestra |
+|---|---|
+| En edición, sin cambios | Una línea que dice cómo empezar, y las acciones propias de la herramienta, como «Evento nuevo» |
+| Con cambios sin enviar | Cuántos son, «Descartar» y «Revisar y enviar». Para el Product Owner, «Revisar y guardar» |
+| Al pulsar «Descartar» | La pregunta, con cuántos cambios se pierden, y «No» o «Sí, descartar» |
+| Al corregir una propuesta | De quién es, «Cancelar» y «Guardar corrección» |
+| El Product Owner tiene propuestas en espera | Además de lo anterior, «N por revisar», que abre el modo de revisión. Al corregir no aparece |
+
+- **RF-L7.** Si hay cambios sin enviar, la barra debe verse también fuera del modo de edición, para que nadie los olvide.
+- **RF-L8.** Debe ocultarse mientras está abierto el panel de envío o el de revisión, y no aparecer al imprimir. Tampoco debe tapar los demás paneles de la herramienta: se pone a un lado, y si no cabe espera a que se cierren.
+
+**El borrador**
+
+- **RF-L9.** Cada cambio debe guardarse solo en el navegador, en el momento de hacerlo, sin un botón para guardar. Sigue ahí al recargar, al cerrar la página y sin conexión.
+- **RF-L10.** Debe haber un borrador por herramienta. El del árbol y el de la línea del tiempo no se mezclan ni se envían juntos.
+- **RF-L11.** El borrador debe verse en todas las vistas de esa herramienta, no solo en el modo de edición.
+- **RF-L12.** Los cambios deben contarse por lo que se tocó, no por campo. Corregir el título y la fecha de un evento es un solo cambio.
+- **RF-L13.** Si un campo vuelve a decir lo mismo que antes, deja de contar como cambio y pierde su marca.
+- **RF-L14.** Debe poder quitarse un cambio sin perder los demás. Al quitar algo nuevo, lo que dependía de ello también se quita o se acomoda, y nada queda suelto.
+- **RF-L15.** Descartar todo debe pedir confirmación. No afecta el contenido oficial ni lo que ya se envió.
+
+**Las marcas**
+
+- **RF-L16.** Todo lo que cambia debe marcarse en su lugar, con un marco punteado alrededor, un sello redondo en la esquina y, dentro de un texto, solo las palabras que cambiaron subrayadas. El marco punteado quiere decir siempre lo mismo: esto no es oficial. Lo llevan el borrador, lo enviado, lo que se revisa y lo publicado bajo revisión. El contenido oficial no lo lleva, salvo en «Cómo está hoy», donde señala lo que la propuesta cambiaría.
+- **RF-L17.** El color y el dibujo del sello deben decir qué pasó, y ser los mismos en las dos herramientas y en los dos modos:
+
+| Qué pasó | Color | Sello |
+|---|---|---|
+| Es nuevo | Verde | Un más |
+| Cambió | Dorado | Un lápiz |
+| Se quita | Rojo | Un menos |
+
+- **RF-L18.** El sello debe distinguir además en qué punto va el cambio:
+
+| Qué es | Quién lo ve marcado | Sello | Leyenda junto al sello | Al poner el cursor |
+|---|---|---|---|---|
+| Borrador propio | Su autor | Lleno | Ninguna | «Cambio tuyo, sin enviar». Para el Product Owner, «sin guardar» |
+| Propuesta propia en espera | Su autor | Hueco | «Enviado» | «Propuesta tuya, en espera de revisión» |
+| Publicada bajo revisión | Todos | Lleno, y al tocarlo se compara (RF-L64) | «En revisión», o «Se propone borrar» | El nombre de su autor, y que puede compararse |
+| Propuesta que se revisa, cómo quedaría | El Product Owner | Lleno | «Nuevo» o «Con el cambio» | Lo mismo |
+| Propuesta que se revisa, cómo está hoy | El Product Owner | Lleno | «Como está hoy» o «Se borraría» | Lo mismo |
+
+- **RF-L19.** El borrador propio no debe llevar leyenda sobre la gráfica, para no estorbar a quien escribe. Lo demás sí, porque no lo está cambiando quien lo ve.
+- **RF-L20.** Si algo tiene un cambio enviado y encima otro sin enviar, debe verse la marca del que no se ha enviado.
+- **RF-L21.** Lo que se quita debe verse distinto según quién lo mira:
+  - **Quien lo quitó** ya no lo ve en su gráfica, y lo tiene en el resumen. Sigue así después de enviarlo.
+  - **Al revisar** se ve en «Cómo está hoy», marcado en rojo.
+  - **Publicado bajo revisión**, todos lo siguen viendo en su lugar, en rojo y con «Se propone borrar», porque sigue siendo oficial hasta que se apruebe. *(Propuesta: si se viera ya borrado, nadie notaría qué se quiere quitar.)*
+- **RF-L22.** Al aprobarse, el cambio debe perder toda marca.
+
+**Enviar**
+
+- **RF-L23.** «Revisar y enviar» debe abrir un panel al lado, sin tapar la gráfica completa, con la lista de lo que cambia. De cada cambio dice qué es («Evento corregido», «Postura nueva»), su nombre y, campo por campo, qué decía y qué dice ahora. De un texto largo se ve solo lo que cambia, con algunas palabras alrededor.
+- **RF-L24.** En cada cambio de esa lista debe haber «Ver», que lleva la vista hasta él, y «Quitar» (RF-L14).
+- **RF-L25.** Ahí mismo se piden el nombre y el comentario, los dos opcionales (partes F y H). Cancelar cierra el panel y conserva el borrador.
+- **RF-L26.** Si no se puede enviar, el panel debe decir por qué y qué hacer: no hay cambios, es demasiado grande, ya se envió la misma, se llegó a un límite (RF-H12 a RF-H17) o el servidor no está disponible (RF-G5). El borrador, el nombre y el comentario se conservan.
+- **RF-L27.** Al enviarla debe confirmarse, vaciarse el borrador y quedar los cambios a la vista con la marca de enviados.
+- **RF-L28.** Lo enviado ya no se modifica. Lo que su autor cambie después es un borrador nuevo y se envía como otra propuesta.
+- **RF-L29.** *(Propuesta)* Lo que es nuevo en una propuesta en espera o publicada bajo revisión debe verse, pero no editarse ni recibir nada dentro hasta que se decida. Así ninguna propuesta depende de otra que quizá no se apruebe. El contenido oficial que esa propuesta corrige sí se puede seguir editando.
+
+**El modo de edición del Product Owner**
+
+- **RF-L30.** Con su cuenta, el Product Owner debe usar el mismo modo de edición, con los mismos controles y marcas, y además lo que solo él puede hacer:
+
+| Cambio | Visitante | Product Owner |
+|---|---|---|
+| Árbol: textos, religiones y vínculos; crear, unir, mover y borrar posturas y preguntas | Lo propone | Lo guarda |
+| Árbol: ocultar una respuesta, una rama o una raíz | No | Lo guarda |
+| Línea del tiempo: evento nuevo, en la línea o dentro de otro evento | Lo propone | Lo guarda |
+| Línea del tiempo: textos, fecha, categorías e imagen de un evento | Lo propone | Lo guarda |
+| Línea del tiempo: una categoría nueva | La propone, al ponérsela a un evento | La guarda |
+| Línea del tiempo: borrar un evento | No | Lo guarda |
+| Línea del tiempo: una línea interna nueva, con su nombre y los eventos en los que aparece | La propone | La guarda |
+| Línea del tiempo: agregar a una línea interna un evento, nuevo o que ya existe | Lo propone | Lo guarda |
+| Línea del tiempo: corregir el nombre de una línea interna y en qué eventos aparece | Lo propone | Lo guarda |
+| Línea del tiempo: que un evento nuevo de una línea interna esté también en la línea principal | Lo sugiere | Lo guarda |
+| Línea del tiempo: pasar a la línea principal un evento interno que ya existe, o al revés | No | Lo guarda |
+| Línea del tiempo: ordenar las líneas internas de un evento, sacar un evento de una y borrarlas | No | Lo guarda |
+| Línea del tiempo: eras y guías, y cambiar, ordenar o borrar categorías | No | Lo guarda |
+| Línea del tiempo: dar por revisado un texto, una traducción o un dato | No | Lo guarda |
+| Línea del tiempo: gráficas, videos y pasos | No | No se hacen desde la página |
+| Documentos, Biblia, Libros de la Biblia y tabla de inspiración | No reciben propuestas | No tienen modo de edición |
+
+- **RF-L31.** En lugar de enviar, debe **guardar como oficial**, después de ver el mismo resumen. No se le piden nombre ni comentario. El cambio queda en el historial como suyo, y se puede deshacer como cualquier otro (RF-I17 a RF-I19).
+- **RF-L32.** Mientras no lo guarde, su cambio debe ser un borrador como el de cualquiera: solo está en su navegador y nadie más lo ve.
+- **RF-L33.** Si su sesión se cierra o vence, el borrador se conserva. Lo que solo puede hacer el Product Owner no se puede enviar como propuesta, así que para guardarlo debe volver a entrar.
+
+**Entrar al modo de revisión**
+
+- **RF-L34.** Debe poder llegarse desde dos lugares, y los dos abren la propuesta sobre el árbol o la línea del tiempo:
+  - la **página de revisión**, en su propia dirección, que reúne lo que espera una decisión en toda la plataforma;
+  - **«N por revisar»**, en la barra de cambios de cada herramienta.
+- **RF-L35.** La página de revisión debe ser solo para el Product Owner. Quien no ha entrado con esa cuenta ve únicamente cómo entrar. Los visitantes no tienen una página de estado: lo que pasó con su propuesta se les dice en la misma herramienta (RF-H8 y RF-H9). No aparece en el menú, en la página de inicio ni en los buscadores.
+- **RF-L36.** Por cada propuesta debe mostrar su autor, la fecha, qué cambia, con el color y el nombre de cada tipo de cambio, y si está publicada bajo revisión o corregida. Desde ahí también se llega al modo de edición para cambiar algo directamente, y al historial.
+- **RF-L37.** Las propuestas deben ordenarse así: primero las que están en espera, de la más antigua a la más reciente, y después las publicadas bajo revisión. El número «por revisar» cuenta solo las que están en espera.
+
+**Ver una propuesta**
+
+- **RF-L38.** Mientras se revisa, sobre el contenido oficial debe verse solo esa propuesta. El borrador del Product Owner y las demás propuestas se apartan, y vuelven al terminar.
+- **RF-L39.** A un lado debe haber un panel con el autor, la fecha, el idioma en que se escribió, el comentario, si está publicada o corregida, y la misma lista de cambios que vio su autor antes de enviarla (RF-L23).
+- **RF-L40.** Debe poder alternarse entre **«Cómo quedaría»** y **«Cómo está hoy»** sin que la vista se mueva. En la primera se señalan las palabras nuevas, y en la segunda, las que se quitarían.
+- **RF-L41.** Al abrirla, la vista debe ir al primer cambio. «Ver» lleva a cualquier otro, y si algo solo existe en una de las dos vistas, cambia a esa.
+- **RF-L42.** Debe poder pasarse a la propuesta anterior o siguiente, con la posición («2 de 5»), sin decidir sobre la actual.
+- **RF-L43.** La gráfica debe poder recorrerse como siempre: moverse, acercarse y abrir ramas o eventos. Nada se puede editar en ella.
+- **RF-L44.** Encender el modo de edición durante una revisión debe cerrarla sin decidir nada. La propuesta queda como estaba.
+
+**Decidir**
+
+- **RF-L45.** Deben ofrecerse solo las acciones que corresponden a su estado:
+
+| Estado | Acciones |
+|---|---|
+| En espera | Aprobar, publicar bajo revisión, corregir, rechazar |
+| Publicada bajo revisión | Aprobar, corregir, retirar |
+| Rechazada o retirada, desde el historial | Volver a revisar |
+| Aprobada, desde el historial | Deshacer |
+| Deshecha, desde el historial | Volver a aprobar |
+
+- **RF-L46.** Al decidir debe decirse qué pasó, con un acceso al historial, y abrirse la siguiente propuesta. Al publicarla bajo revisión se queda en la misma, que ya puede aprobarse o retirarse. Si no queda ninguna, el modo de revisión se cierra y lo dice.
+- **RF-L47.** Una propuesta se aprueba completa. Para aprobar solo una parte se corrige antes, quitándole los cambios que no.
+- **RF-L48.** Si algo cambió después de enviada (RF-I12), los tres textos deben aparecer en ese mismo campo de la lista. No se puede aprobar hasta elegir en cada uno, pero sí publicarla bajo revisión, corregirla o rechazarla. Dejar lo actual en un campo lo saca de la propuesta, que queda como corregida.
+- **RF-L49.** Si con lo elegido no queda ningún cambio, no se puede aprobar, y se sugiere rechazarla.
+- **RF-L50.** Si la propuesta cambia algo que ya se borró, no se puede aprobar ni publicar hasta recuperarlo desde el historial.
+
+**Corregir: de la revisión a la edición, y de regreso**
+
+- **RF-L51.** «Corregir» debe abrir el modo de edición con los cambios de la propuesta ya puestos, como si fueran un borrador, y la vista en el primero. Se usan los mismos controles que usó su autor.
+- **RF-L52.** Todo el tiempo debe decir de quién es la propuesta que se corrige.
+- **RF-L53.** Al corregir debe poder cambiarse cualquier campo, agregar algo más y quitar cada cambio por separado. No se puede guardar una corrección que deje la propuesta vacía.
+- **RF-L54.** El borrador propio del Product Owner debe apartarse mientras corrige, sin mezclarse, y volver tal como estaba al terminar.
+- **RF-L55.** «Guardar corrección» no debe aprobar ni publicar nada. Regresa a revisar la misma propuesta, en el mismo estado y con la marca de corregida. «Cancelar» regresa a ella como estaba.
+- **RF-L56.** En una propuesta corregida debe poder alternarse entre cómo venía y la corrección, en el panel y sobre la gráfica. Mientras se ve cómo venía no se puede aprobar ni publicar. Aunque se corrija varias veces, «cómo venía» es siempre lo que envió su autor.
+- **RF-L57.** *(Propuesta)* Mientras siga en espera, su autor debe ver lo que envió, y no la corrección. La corrección la ve cuando se aprueba o se publica.
+
+**De regreso a quien la propuso**
+
+- **RF-L58.** Si se rechaza o se retira, «Conservar como borrador» debe llevar a su autor al modo de edición con esos cambios puestos. Se suman al borrador que ya tenga, y si los dos cambian lo mismo, queda lo que recuperó.
+- **RF-L59.** Conservarla como borrador no reabre la propuesta. Si la vuelve a enviar, es una nueva y cuenta para los límites.
+
+**Comparar lo publicado bajo revisión**
+
+- **RF-L64.** Cualquier visitante debe poder comparar lo publicado bajo revisión con lo oficial, tocando su sello. Se abre un panel con el autor, la fecha, el idioma en que se escribió, si fue corregida y que todavía no es oficial.
+- **RF-L65.** El panel debe tener «Cómo quedaría», «Cómo está hoy» y la misma lista de cambios que se ve al revisar (RF-L40 y RF-L41), y empezar por el cambio que se tocó. No ofrece ninguna decisión.
+- **RF-L66.** El comentario que el autor escribió al enviarla y cómo venía antes de corregirse son solo para el Product Owner.
+- **RF-L67.** Mientras se compara no se edita, y la barra superior, la búsqueda y el recorrido siguen funcionando. Al cerrar el panel regresa la vista de siempre, con el borrador propio si lo hay. Encender el modo de edición también lo cierra.
+- **RF-L68.** Debe haber un enlace que abra esa comparación. Si la propuesta ya se decidió o todavía no se publica, el enlace abre la herramienta sin el panel.
+- **RF-L69.** Si el Product Owner decide mientras alguien compara, el panel se cierra y queda a la vista lo que se decidió.
+
+**Idioma, teclado y teléfono**
+
+- **RF-L60.** Un texto debe editarse en el idioma en que se está viendo. Si es el original, su traducción deja de estar al día (RF-D12). Si es la traducción, cambia solo ella, y al aprobarse cuenta como escrita por una persona (RF-D10).
+- **RF-L61.** Cambiar el idioma de la página a media edición no debe perder lo escrito, que se guarda en el idioma en que se escribió. Al revisar, cambiarlo muestra la propuesta en el otro idioma.
+- **RF-L62.** Mientras se escribe, en la gráfica o en un panel, los atajos de la herramienta no deben funcionar. `Esc` cierra un panel sin enviar ni decidir.
+- **RF-L63.** En un teléfono los dos modos deben poder hacer lo mismo que en computadora. Los paneles suben desde abajo y dejan a la vista el cambio del que hablan.
+- **RNF-L1.** Las marcas no deben depender solo del color. El dibujo del sello y un texto, que también leen los lectores de pantalla, dicen lo mismo.
+- **RNF-L2.** El servidor debe comprobar por su cuenta que cada propuesta trae solo cambios que un visitante puede proponer (RF-L30), aunque se envíe sin pasar por la página.
+
+## L.3 Reglas y casos límite
+
+- **Lo que decía antes es siempre el contenido oficial**, no una propuesta sin aprobar. Contra eso se compara al enviar, al revisar y para avisar que algo cambió.
+- **Con el servidor apagado**, el modo de edición sigue funcionando sobre la copia publicada y el borrador se conserva. No se puede enviar, guardar como oficial ni entrar al modo de revisión. Una corrección a medias no se pierde mientras la página siga abierta.
+- **Si se cierra la página a media corrección**, la propuesta queda como estaba y el borrador propio del Product Owner se conserva.
+- **Si llega contenido oficial nuevo mientras alguien edita**, su borrador no cambia, y se aplica la regla de H.2.
+- **Dos ventanas de la misma herramienta.** Una decisión tomada en una se refleja en la otra. *(Propuesta)* Las dos trabajan sobre el mismo borrador: lo que se cambia en una aparece en la otra, y ninguna borra lo de la otra.
+- **Dos propuestas que crean algo nuevo** nunca deben confundirse entre sí, aunque se hayan hecho al mismo tiempo y se llamen igual.
+- **Un cambio inválido no entra al borrador.** Una fecha que no se entiende o una unión que formaría un ciclo se señalan en el momento, y queda lo que había.
+- **Si el Product Owner reabre una propuesta rechazada**, su autor la vuelve a ver como enviada.
+- **Imprimir, descargar o compartir.** Lo que no es oficial sale con su leyenda, también el borrador propio. Un enlace compartido nunca lleva el borrador.
+- **«Por revisar» no es lo mismo que los textos pendientes de la línea del tiempo.** Lo primero son propuestas de visitantes. Lo segundo son textos, traducciones y datos dudosos que ya son oficiales y esperan que el Product Owner los confirme. Se cuentan y se muestran por separado.
+
+## L.4 Criterios de aceptación
+
+- **(RF-L1 a RF-L5)** Un visitante sin cuenta enciende el modo de edición en las dos herramientas. Al apagarlo, sus cambios siguen ahí y nada se envió. Fuera de él no encuentra forma de cambiar un texto.
+- **(RF-L6 a RF-L8)** Se recorren las cinco situaciones de la barra y dice lo de la tabla. Con un cambio sin enviar se ve también fuera del modo de edición, y no tapa el panel de Creencias.
+- **(RF-L9 a RF-L15)** Se corrigen el título y la fecha de un evento y el nombre de una postura: cada herramienta dice «1 cambio». Se recarga y siguen. Se regresa el título y la fecha a como estaban, y el cambio desaparece. De tres cambios se quita uno y quedan dos.
+- **(RF-L16 a RF-L22, RNF-L1)** Se agrega, se cambia y se quita algo en cada herramienta, y las marcas son iguales en las dos. En blanco y negro se siguen distinguiendo. El Product Owner ve las mismas al revisar. Al aprobar desaparecen. Nada oficial lleva marco punteado.
+- **(RF-L21)** Se publica bajo revisión una propuesta que borra una rama. Un visitante la ve en su lugar, en rojo y con «Se propone borrar». Al aprobarla desaparece.
+- **(RF-L23 a RF-L29)** Desde el resumen se llega a cada cambio y se quita uno. Un envío detenido conserva el borrador, el nombre y el comentario. Tras enviar, los cambios siguen a la vista con el sello hueco.
+- **(RF-L30 a RF-L33, RNF-L2)** Un visitante no encuentra cómo borrar un evento ni cambiar una era, y el servidor rechaza esa propuesta si se le manda directo. El Product Owner sí puede, y lo que guarda aparece en el historial. Si cierra su sesión con un evento borrado en el borrador, no se puede enviar como propuesta.
+- **(RF-L34 a RF-L37)** Se abre la misma propuesta desde la página de revisión y desde la herramienta. Sin la cuenta, la página de revisión solo ofrece entrar.
+- **(RF-L38 a RF-L44)** Con un borrador propio, el Product Owner abre una propuesta: su borrador no se ve. Alterna las dos vistas sin moverse de lugar. Al encender el modo de edición se cierra la revisión, la propuesta sigue en espera y su borrador vuelve.
+- **(RF-L45 a RF-L50)** Se decide sobre cada estado y solo aparecen sus acciones. Con un texto que ya cambió no se puede aprobar hasta elegir. Si se deja lo actual en todo, se sugiere rechazar.
+- **(RF-L51 a RF-L57)** El Product Owner, con un borrador a medias, corrige una propuesta de tres cambios: ajusta uno y quita otro. Al guardar regresa a revisarla, dice «Corregida», se puede ver cómo venía, y su borrador está intacto. Cancelar otra corrección no cambia nada.
+- **(RF-L58, RF-L59)** El autor de una rechazada la conserva como borrador, la cambia y la envía de nuevo. En revisión aparece como otra propuesta, y la rechazada sigue en el historial.
+- **(RF-L64 a RF-L69)** Un visitante sin cuenta toca el sello del segundo cambio de una propuesta publicada bajo revisión: el panel abre en ese cambio, alterna las dos vistas y no encuentra cómo decidir ni ve el comentario. Con el panel abierto, el Product Owner la aprueba: el panel se cierra y el cambio queda sin marca.
+- **(RF-L60, RF-L61)** Con la página en inglés se corrige un título ya traducido y el español no cambia. A media edición se cambia de idioma y lo escrito se conserva.
+- **(RF-L62, RF-L63)** En un teléfono se propone un cambio en cada herramienta, y el Product Owner lo revisa, lo corrige y lo aprueba. Al escribir una «t» en un campo del árbol no cambia el tema.

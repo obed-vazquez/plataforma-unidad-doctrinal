@@ -128,6 +128,8 @@ Pone lado a lado lo que responden varias tradiciones o posturas, pregunta por pr
 
 Quiero que se concentre en una sola pregunta, que aproveche toda la pantalla y que se vea bien también en teléfono. Junto a la pregunta está lo que ayuda a decidir: la postura de la que sale, su definición, las aclaraciones y el análisis profundo. La persona ve cuánto lleva, puede regresar a la anterior y puede empezar de nuevo.
 
+También ve el árbol completo en forma de círculo. Con cada respuesta se enciende el camino que lleva recorrido y se apagan las ramas que descartó, y el reporte lo muestra terminado.
+
 Cuando una postura tiene varias preguntas se abren varias ramas. La persona puede elegir cuál seguir, o usar un modo simplificado que le muestra una a la vez.
 
 A qué postura lleva cada respuesta no se muestra al principio, para no influir. Quien quiera verlo activa **«Mostrar adelantos»**, y entonces aparecen la postura, cuánto árbol abre y qué tradiciones toman ese camino.

@@ -1,0 +1,144 @@
+/* El panel de la derecha: notas, comunidad, enlaces, búsqueda, ajustes del texto y preguntas. */
+
+app-biblia {
+  aside app-lateral > header {
+    position: sticky; z-index: 3; top: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-inline: -20px; padding: 78px 14px 10px 20px;
+    background: linear-gradient(var(--fondo-2) 88%, transparent);
+  }
+  aside h2 { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+  aside h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--texto-3); }
+  .bajar-panel { display: none; }
+
+  :is(app-notas, app-comunidad, app-enlaces, app-resumen, app-buscador, app-mis-notas, app-asistente, app-ajustes-texto) { display: grid; gap: 16px; padding-top: 14px; }
+  :is(app-enlaces, app-resumen) section { display: grid; gap: 6px; }
+
+  .enlace {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 46px; padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea);
+    font-size: 16px; font-weight: 600; line-height: 1.3;
+  }
+  .enlace:hover { box-shadow: inset 0 0 0 1px var(--oro); }
+  .enlace ud-icono { --tam: 30px; }
+  .enlace small { display: block; font-size: 15px; font-weight: 400; color: var(--texto-2); }
+  .enlace app-trazo { margin-left: auto; color: var(--texto-3); }
+  .muestra-de-color { flex: none; align-self: stretch; width: 6px; margin: 0 -2px 0 -4px; border-radius: 4px; }
+
+  /* --------------------------------------------------------- notas --- */
+
+  .nota { padding: 12px 14px 14px; border-radius: 14px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); }
+  .nota > header { display: flex; align-items: center; gap: 6px; margin-right: -6px; }
+  .nota > header > app-trazo { color: var(--oro); }
+  .nota > header h3 { flex: 1; font-size: 16px; color: var(--texto); }
+  .nota > header small { font-size: 14px; color: var(--texto-3); }
+  .nota h4 { margin: 2px 0 4px; font-size: 16px; line-height: 1.3; }
+  .privada { color: var(--texto-3); }
+  .privada svg { width: 16px; height: 16px; }
+  .nota .fichas { margin-top: 12px; }
+  .submenu { margin: 4px -6px 8px; padding: 4px; border-radius: 12px; background: var(--superficie-2); }
+  .submenu .opcion { font-size: 15px; font-weight: 600; }
+  .submenu .opcion:hover { background: var(--superficie); }
+
+  .con-formato { font-size: 16px; line-height: 1.5; color: var(--texto-2); overflow-wrap: anywhere; }
+  .con-formato > * + * { margin-top: .6em; }
+  .con-formato strong, .con-formato b, .con-formato :is(h1, h2, h3, h4) { color: var(--texto); }
+  .con-formato :is(h1, h2, h3, h4) { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .con-formato ul { padding-left: 20px; list-style: disc; }
+  .con-formato ol { padding-left: 22px; list-style: decimal; }
+  .con-formato blockquote { padding-left: 12px; border-left: 3px solid var(--linea-2); }
+  .con-formato a { color: var(--oro); text-decoration: underline; text-underline-offset: 3px; }
+
+  .escoger { position: relative; display: inline-flex; align-items: center; min-height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--linea-2); }
+  .escoger app-trazo { position: absolute; left: 12px; color: var(--texto-3); pointer-events: none; }
+  .escoger select { max-width: 280px; height: 44px; padding: 0 10px 0 40px; border: 0; border-radius: 12px; background: transparent; font: 600 16px/1.2 Figtree, sans-serif; color: var(--texto); cursor: pointer; }
+  .escoger option, .campo option { background: var(--superficie); color: var(--texto); }
+
+  .editor { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: var(--superficie); box-shadow: inset 0 0 0 1.5px var(--oro); }
+  .editor header { display: flex; align-items: baseline; justify-content: space-between; }
+  .editor header h3 { color: var(--texto); }
+  .aviso-publicas { display: grid; justify-items: start; gap: 10px; padding: 12px; border-radius: 10px; background: var(--ud-oro-suave); font-size: 15px; line-height: 1.45; }
+  .sugerencia { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; color: var(--texto-2); }
+  .sugerencia app-trazo { color: var(--oro); }
+  .sugerencia b { color: var(--texto); }
+  .ligados { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ligados button.ficha { background: none; box-shadow: inset 0 0 0 1px var(--linea-2); color: var(--oro); }
+
+  .escribir { position: relative; border-radius: 10px; background: var(--fondo); box-shadow: inset 0 0 0 1px var(--linea-2); }
+  .escribir:focus-within { box-shadow: inset 0 0 0 1.5px var(--oro); }
+  .formato { display: flex; flex-wrap: wrap; padding: 4px 4px 0; }
+  .formato .ud-boton { min-width: 34px; height: 34px; padding: 0 7px; font-size: 16px; }
+  .formato .ud-boton i { font-family: Literata, Georgia, serif; }
+  .pedir-enlace { display: flex; gap: 8px; padding: 6px 8px; }
+  .pedir-enlace input { flex: 1; }
+  .hoja-de-nota, .escribir textarea { min-height: 130px; padding: 8px 12px 30px; outline: none; color: var(--texto); }
+  .hoja-de-nota { position: relative; }
+  .hoja-de-nota[data-vacia]::before { content: attr(data-vacia); position: absolute; color: var(--texto-3); pointer-events: none; }
+  .escribir textarea { display: block; width: 100%; border: 0; background: none; font: 400 14px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+  .ver-codigo { position: absolute; right: 4px; bottom: 2px; display: grid; place-items: center; width: 28px; height: 26px; color: var(--texto-3); opacity: .65; }
+  .ver-codigo:is(:hover, [aria-pressed="true"]) { opacity: 1; }
+  .ver-codigo svg { width: 15px; height: 15px; }
+
+  /* ----------------------------------------------------- comunidad --- */
+
+  .traducida { margin-top: 8px; font-size: 14px; color: var(--texto-3); }
+  .traducida .enlace-chico { font-size: 14px; }
+  .votos { display: flex; align-items: center; gap: 2px; margin: 8px 0 -6px -8px; font-size: 15px; }
+  .votos b { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+  aside .esperando { gap: 10px; padding: 8px 0; }
+  .invitacion { padding: 4px 0 12px; font-size: 15px; text-align: center; color: var(--texto-2); }
+
+  /* -------------------------------------------- búsqueda y mis notas --- */
+
+  .buscar { display: grid; gap: 12px; }
+  .buscar .interruptor { padding-inline: 2px; }
+  .resultados { display: grid; gap: 2px; margin-inline: -10px; }
+  .resultados button { display: grid; gap: 3px; width: 100%; padding: 10px; border-radius: 10px; }
+  .resultados button:hover { background: var(--superficie); }
+  .resultados button[aria-current] { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--oro); }
+  .resultados b { display: flex; align-items: center; gap: 7px; font-size: 16px; line-height: 1.3; }
+  .resultados b app-trazo { color: var(--oro); }
+  .resultados span { display: block; font: 400 16px/1.45 Literata, Georgia, serif; color: var(--texto-2); }
+  .resultados mark { border-radius: 3px; background: color-mix(in srgb, var(--oro) 30%, transparent); color: var(--texto); }
+  .resultados small { font-size: 14px; color: var(--texto-3); }
+  app-mis-notas .resultados span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: Figtree, sans-serif; }
+
+  /* ---------------------------------------------- ajustes del texto --- */
+
+  .tipos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .tipos label { position: relative; cursor: pointer; }
+  .tipos input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .tipos span { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); font-size: 15px; color: var(--texto-2); }
+  .tipos b { font-size: 24px; line-height: 1.2; color: var(--texto); }
+  .tipos input:checked + span { box-shadow: inset 0 0 0 1.5px var(--oro); }
+  .tipos input:focus-visible + span { outline: 2px solid var(--oro); outline-offset: 2px; }
+  .deslizador { display: grid; grid-template-columns: 74px minmax(0, 1fr) 28px; align-items: center; gap: 10px; font-weight: 600; }
+  .deslizador input { width: 100%; height: 32px; margin: 0; accent-color: var(--oro); cursor: pointer; }
+  .deslizador output { font-size: 15px; text-align: right; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .renglon { display: grid; gap: 6px; font-weight: 600; }
+  app-ajustes-texto .interruptor { min-height: 32px; padding: 0; }
+  app-ajustes-texto h3 { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--linea); }
+  app-ajustes-texto > .boton { justify-self: start; }
+
+  /* ----------------------------------------------------- preguntar --- */
+
+  app-asistente > .boton { justify-self: start; }
+  .contexto { display: grid; gap: 8px; }
+  .platica { display: grid; gap: 10px; }
+  .platica:empty { display: none; }
+  .pregunta { justify-self: end; max-width: 88%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--superficie-2); }
+  .respuesta { max-width: 94%; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); color: var(--texto-2); }
+  .respuesta svg { float: left; width: 17px; height: 17px; margin: 3px 8px 0 0; color: var(--oro); }
+  .preguntar { position: relative; }
+  .preguntar input { padding-right: 48px; }
+  .preguntar .ud-boton { position: absolute; top: 4px; right: 4px; }
+
+  @media (max-width: 1099px) {
+    .guardar-panel { display: none; }
+    .bajar-panel { display: inline-flex; }
+    aside app-lateral > header { padding-top: 16px; }
+  }
+  @media (max-width: 760px) { .solo-ancho { display: none; } }
+}

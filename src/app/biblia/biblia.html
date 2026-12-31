@@ -1,0 +1,76 @@
+<app-barra actual="biblia">
+  <div class="ud-grupo ud-centro" role="group" [attr.aria-label]="t().pasaje">
+    <button type="button" class="ud-boton" [disabled]="!vecinos().anterior" [title]="vecinos().anterior ? t().capituloAnterior(vecinos().anterior!.titulo) : ''"
+            [attr.aria-label]="vecinos().anterior ? t().capituloAnterior(vecinos().anterior!.titulo) : null" (click)="l.abrir(vecinos().anterior!)"><app-trazo n="izquierda" /></button>
+    <button type="button" class="ud-boton elegir" data-menu="pasaje" aria-haspopup="dialog" [attr.aria-expanded]="l.menu() === 'pasaje'"
+            [title]="t().elegirPasaje(l.titulo())" [attr.aria-label]="t().elegirPasaje(l.titulo())" (click)="alternarMenu('pasaje')"><b>{{ l.titulo() }}</b><app-trazo n="abajo" /></button>
+    <button type="button" class="ud-boton elegir" data-menu="version" aria-haspopup="dialog" [attr.aria-expanded]="l.menu() === 'version'"
+            [title]="t().elegirVersion(version().nombre)" [attr.aria-label]="t().elegirVersion(version().nombre)" (click)="alternarMenu('version')"><span>{{ version().sigla }}{{ version().strong && estudio.ajustes().strong ? '+' : '' }}</span><app-trazo n="abajo" /></button>
+    <button type="button" class="ud-boton" [disabled]="!vecinos().siguiente" [title]="vecinos().siguiente ? t().capituloSiguiente(vecinos().siguiente!.titulo) : ''"
+            [attr.aria-label]="vecinos().siguiente ? t().capituloSiguiente(vecinos().siguiente!.titulo) : null" (click)="l.abrir(vecinos().siguiente!)"><app-trazo n="derecha" /></button>
+  </div>
+  <div class="ud-grupo ud-propios">
+    <button type="button" class="ud-boton" [title]="t().paralelo" [attr.aria-label]="t().paralelo" [attr.aria-pressed]="l.modo() === 'paralelo'" (click)="l.cambiarModo('paralelo')"><app-trazo n="paralelo" /><span class="nombre">{{ t().paralelo }}</span></button>
+    <button type="button" class="ud-boton sin-riel" data-menu="historial" [title]="t().recientes" [attr.aria-label]="t().recientes" [attr.aria-expanded]="l.menu() === 'historial'" (click)="alternarMenu('historial')"><app-trazo n="historial" /></button>
+    @if (estudio.datos().marcadores.length) {
+      <button type="button" class="ud-boton sin-riel" data-menu="marcadores" [title]="t().marcadores" [attr.aria-label]="t().marcadores" [attr.aria-expanded]="l.menu() === 'marcadores'" (click)="alternarMenu('marcadores')"><app-trazo n="marcador" /></button>
+    }
+    <button type="button" class="ud-boton" [title]="t().buscar + ' (Ctrl F)'" [attr.aria-label]="t().buscar" [attr.aria-pressed]="l.panel() === 'buscar'" (click)="buscar()"><app-trazo n="buscar" /></button>
+    @if (!estudio.datos().panel) {
+      <button type="button" class="ud-boton con-panel" [title]="t().mostrarPanel" [attr.aria-label]="t().mostrarPanel" (click)="estudio.cambiar({ panel: true })"><app-trazo n="panel" /></button>
+    }
+    <button type="button" class="ud-boton" data-menu="opciones" [title]="t().opciones" [attr.aria-label]="t().opciones" [attr.aria-expanded]="l.menu() === 'opciones'" (click)="alternarMenu('opciones')"><app-trazo n="opciones" /></button>
+  </div>
+</app-barra>
+
+<main [class.encima]="l.encima()" [class.sin-panel]="!estudio.datos().panel">
+  <div class="riel">
+    <nav [attr.aria-label]="t().recientes"><app-recientes /></nav>
+    <nav [attr.aria-label]="t().marcadores"><app-marcadores /></nav>
+  </div>
+
+  <div class="lectura">
+    <app-texto />
+    @if (regreso(); as anterior) {
+      <button type="button" class="boton chico regreso" (click)="l.abrir(anterior, anterior.version)"><app-trazo n="volver" />{{ t().volverA(anterior.cita) }}</button>
+    }
+    <app-acciones />
+  </div>
+
+  @if (estudio.datos().panel || l.encima()) {
+    <aside><app-lateral /></aside>
+  }
+</main>
+
+@if (!l.elegidos().length) {
+  <nav class="al-pie" [attr.aria-label]="t().opciones">
+    <button type="button" [attr.aria-pressed]="l.modo() === 'paralelo'" (click)="l.cambiarModo('paralelo')"><app-trazo n="paralelo" />{{ t().paralelo }}</button>
+    <button type="button" data-menu="historial" [attr.aria-expanded]="l.menu() === 'historial'" (click)="alternarMenu('historial')"><app-trazo n="historial" />{{ t().recientes }}</button>
+    <button type="button" data-menu="marcadores" [attr.aria-expanded]="l.menu() === 'marcadores'" (click)="alternarMenu('marcadores')"><app-trazo n="marcador" />{{ t().marcadores }}</button>
+    <button type="button" (click)="buscar()"><app-trazo n="buscar" />{{ t().buscar }}</button>
+    <button type="button" data-menu="opciones" [attr.aria-expanded]="l.menu() === 'opciones'" (click)="alternarMenu('opciones')"><app-trazo n="opciones" />{{ t().opciones }}</button>
+  </nav>
+}
+
+@if (l.menu(); as abierto) {
+  <div #menu class="menu {{ abierto }}" role="dialog" [attr.aria-label]="abierto === 'pasaje' ? t().pasaje : abierto === 'version' ? t().versiones : abierto === 'opciones' ? t().opciones : abierto === 'historial' ? t().recientes : t().marcadores">
+    @switch (abierto) {
+      @case ('pasaje') { <app-selector /> }
+      @case ('version') { <app-menu-version /> }
+      @case ('opciones') { <app-opciones /> }
+      @case ('historial') { <app-recientes /> }
+      @case ('marcadores') { <app-marcadores /> }
+    }
+  </div>
+}
+
+<app-globo />
+<app-dialogos />
+
+<div class="avisos" role="status">
+  @if (l.aviso(); as aviso) {
+    <p class="aviso">{{ aviso.texto }}
+      @if (aviso.boton) { <button type="button" class="enlace-chico" (click)="l.aviso.set(null); aviso.hacer?.()">{{ aviso.boton }}</button> }
+    </p>
+  }
+</div>

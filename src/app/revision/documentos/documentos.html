@@ -1,0 +1,152 @@
+<section class="actualizacion">
+  <header>
+    <h2>{{ t().actualizados(cuando()) }}</h2>
+    <button type="button" class="boton borde chico" [disabled]="actualizando()" (click)="actualizar()">
+      {{ actualizando() ? t().actualizando : t().actualizar }}
+    </button>
+  </header>
+  <ul>
+    @for (novedad of novedades(); track novedad.titulo) {
+      <li>
+        <i class="{{ novedad.tipo }}">{{ t().novedades[novedad.tipo] }}</i>
+        <div>
+          <b>{{ novedad.titulo }}</b>
+          @if (novedad.tipo === 'movido') { <small>{{ t().movido(novedad.de, novedad.a) }}</small> }
+          @if (novedad.tipo === 'fallo') { <small>{{ t().fallo }}</small> }
+        </div>
+      </li>
+    } @empty {
+      <li class="nada">{{ t().sinNovedades }}</li>
+    }
+  </ul>
+</section>
+
+<section>
+  <h2>{{ t().porDecidir }}</h2>
+  <ul class="tarjetas">
+    @for (documento of porDecidir(); track documento.id) {
+      <li [class.decidida]="documento.respuesta">
+        <p class="tipo">{{ t().tipos[documento.tipo] }}</p>
+        <h3>{{ documento.titulo }}</h3>
+        <p class="donde">{{ documento.carpeta.replaceAll('/', ' › ') }}</p>
+
+        @if (documento.respuesta) {
+          <div class="acciones">
+            <p class="hecho">{{ t().hecho[documento.respuesta] }}</p>
+            <button type="button" class="boton chico" (click)="volverADecidir(documento.id)">{{ t().cambiar }}</button>
+          </div>
+        } @else {
+          @switch (documento.tipo) {
+            @case ('nuevo') {
+              <div class="acciones">
+                <button type="button" class="boton principal chico" (click)="decidir(documento.id, 'publicado')">{{ t().publicar }}</button>
+                <button type="button" class="boton borde chico" (click)="decidir(documento.id, 'fuera')">{{ t().publicarFuera }}</button>
+                <button type="button" class="boton chico" (click)="decidir(documento.id, 'no')">{{ t().noPublicar }}</button>
+              </div>
+            }
+            @case ('falta') {
+              <p class="ayuda">{{ t().ayudaFalta }}</p>
+              <div class="acciones">
+                <button type="button" class="boton borde chico" (click)="decidir(documento.id, 'conservar')">{{ t().conservar }}</button>
+                <button type="button" class="boton chico quitar" (click)="decidir(documento.id, 'quitar')">{{ t().quitar }}</button>
+              </div>
+            }
+            @case ('pestanas') {
+              <p class="ayuda">{{ t().ayudaPestanas }}</p>
+              @for (pestana of documento.pestanas; track pestana) {
+                <label><input type="checkbox"> {{ pestana }}</label>
+              }
+              <div class="acciones">
+                <button type="button" class="boton principal chico" (click)="decidir(documento.id, 'pestanas')">{{ t().guardar }}</button>
+              </div>
+            }
+            @case ('preguntas') {
+              <p class="ayuda">{{ t().ayudaPreguntas }}</p>
+              @for (pregunta of preguntas()[documento.id]; track $index) {
+                <div class="pregunta">
+                  <input type="text" [value]="pregunta" (change)="escribirPregunta(documento.id, $index, $any($event.target).value)">
+                  <button type="button" class="boton icono" [title]="t().quitarPregunta" [attr.aria-label]="t().quitarPregunta" (click)="quitarPregunta(documento.id, $index)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                  </button>
+                </div>
+              }
+              <div class="acciones">
+                <button type="button" class="boton principal chico" (click)="decidir(documento.id, 'preguntas')">{{ t().publicar }}</button>
+              </div>
+            }
+          }
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<section>
+  <h2>{{ t().atencion }}</h2>
+  <div class="motivos">
+    @for (grupo of atencion(); track grupo.motivo) {
+      <article>
+        <h3>{{ t().motivos[grupo.motivo].nombre }} <small>{{ grupo.cuantos }}</small></h3>
+        <p>{{ t().motivos[grupo.motivo].ayuda }}</p>
+        <ul>
+          @for (documento of grupo.documentos; track documento.ruta) {
+            <li>
+              <a irA="docs" [dentro]="documento.enlace!"><b>{{ documento.titulo }}</b> <small>{{ documento.carpeta }}</small></a>
+              @if (grupo.motivo === 'preguntas') {
+                @if (pedidas().includes(documento.ruta)) {
+                  <span class="pedidas">{{ t().pedidas }}</span>
+                } @else {
+                  <button type="button" class="enlace" (click)="pedirPreguntas(documento.ruta)">{{ t().proponerPreguntas }}</button>
+                }
+              }
+            </li>
+          }
+        </ul>
+        @if (grupo.otros) {
+          <button type="button" class="enlace" (click)="verTodos(grupo.motivo)">{{ t().verMas(grupo.otros) }}</button>
+        }
+      </article>
+    }
+  </div>
+</section>
+
+<section class="publicacion">
+  <h2>{{ t().todos }}</h2>
+  <p>{{ t().ayudaTodos }}</p>
+  <div class="filtros">
+    <input type="search" [placeholder]="t().filtrar" [attr.aria-label]="t().filtrar" (input)="filtro.set($any($event.target).value)">
+    <div>
+      <button type="button" [attr.aria-pressed]="!soloOpcion()" (click)="soloOpcion.set(null)">{{ t().cualquiera }} <b>{{ cuantos().todos }}</b></button>
+      @for (opcion of opciones; track opcion) {
+        <button type="button" [attr.aria-pressed]="soloOpcion() === opcion" (click)="soloOpcion.set(opcion)">{{ t().cuantos[opcion] }} <b>{{ cuantos()[opcion] }}</b></button>
+      }
+    </div>
+  </div>
+
+  <ul>
+    @for (fila of filas(); track fila.ruta) {
+      <li [style.--nivel]="fila.nivel">
+        @if (fila.carpeta; as carpeta) {
+          <button type="button" [class.abierta]="carpeta.abierta" [attr.aria-expanded]="carpeta.abierta" (click)="alternar(fila.ruta)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            <b>{{ fila.nombre }}</b> <small>{{ carpeta.cuantos }}</small>
+          </button>
+        } @else if (fila.enlace) {
+          <a irA="docs" [dentro]="fila.enlace">{{ fila.nombre }}</a>
+        } @else {
+          <span>{{ fila.nombre }}</span>
+        }
+        <select [class.propia]="fila.propia" [attr.aria-label]="t().opcionDe(fila.nombre)" (change)="elegir(fila.ruta, $any($event.target).value)">
+          @if (fila.heredada; as heredada) {
+            <option value="" [selected]="!fila.propia">{{ t().comoCarpeta[heredada] }}</option>
+          }
+          @for (opcion of opciones; track opcion) {
+            <option [value]="opcion" [selected]="fila.propia === opcion">{{ t().opciones[opcion] }}</option>
+          }
+        </select>
+      </li>
+    } @empty {
+      <li class="nada">{{ t().nada }}</li>
+    }
+  </ul>
+</section>

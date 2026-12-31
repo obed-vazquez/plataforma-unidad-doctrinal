@@ -1,0 +1,180 @@
+/* Barra superior de la plataforma: grupos flotantes de controles, con las mismas
+   medidas y en el mismo lugar en todas las herramientas.
+
+     <header class="ud-barra flota">
+       <ud-menu actual="arbol"></ud-menu>
+       <div class="ud-grupo ud-centro">…</div>       lo que se está viendo (si aplica)
+       <div class="ud-derecha">
+         <div class="ud-grupo ud-propios">…</div>    controles de esa herramienta (si tiene)
+         <ud-ajustes></ud-ajustes>                   idioma, música y tema
+       </div>
+     </header>
+
+   flota      queda fija encima de la página; sin ella ocupa su renglón
+   difumina   suaviza el contenido que pasa por debajo */
+
+:root {
+  --ud-texto: #F2F4F9;
+  --ud-texto-2: #BBC5D8;
+  --ud-texto-3: #97A4BC;
+  --ud-vidrio: rgba(28, 38, 61, .82);
+  --ud-panel: #192237;
+  --ud-borde: #3A4869;
+  --ud-encima: rgba(134, 160, 214, .16);
+  --ud-oro: #EDBE5B;
+  --ud-oro-suave: rgba(237, 190, 91, .16);
+  --ud-sombra: 0 10px 30px -14px rgba(0, 0, 0, .55);
+  --ud-sombra-panel: 0 32px 80px -20px rgba(0, 0, 0, .8);
+  --ud-velo: rgba(14, 20, 33, .62);
+}
+
+:root[data-tema="claro"] {
+  --ud-texto: #141C2E;
+  --ud-texto-2: #435069;
+  --ud-texto-3: #5B6880;
+  --ud-vidrio: rgba(255, 255, 255, .88);
+  --ud-panel: #fff;
+  --ud-borde: #CBD5E6;
+  --ud-encima: rgba(60, 90, 150, .1);
+  --ud-oro: #855900;
+  --ud-oro-suave: #FFF3D6;
+  --ud-sombra: 0 10px 28px -16px rgba(30, 45, 80, .45);
+  --ud-sombra-panel: 0 32px 70px -24px rgba(30, 45, 80, .45);
+  --ud-velo: rgba(246, 248, 252, .66);
+}
+
+.ud-barra {
+  position: relative; z-index: 40;
+  display: grid; align-items: center; gap: 8px;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  box-sizing: border-box; width: 100%; padding: 12px 16px;
+  pointer-events: none;
+}
+.ud-barra.flota { position: fixed; top: 0; left: 0; }
+.ud-barra > *, .ud-derecha > * { pointer-events: auto; }
+.ud-barra [hidden] { display: none !important; }
+
+.ud-barra.difumina::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -14px;
+  background: linear-gradient(var(--ud-velo), transparent);
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent);
+}
+
+.ud-barra > ud-menu { grid-column: 1; justify-self: start; }
+.ud-barra > .ud-centro { grid-column: 2; }
+.ud-barra > .ud-derecha { grid-column: 3; justify-self: end; display: flex; gap: 8px; pointer-events: none; }
+
+/* ----------------------------------------------- grupos y botones --- */
+
+.ud-grupo, ud-ajustes {
+  position: relative;
+  display: flex; align-items: center; gap: 2px;
+  box-sizing: border-box; height: 44px; min-width: 0; padding: 4px;
+  border-radius: 14px;
+  background: var(--ud-vidrio);
+  box-shadow: 0 0 0 1px var(--ud-borde), var(--ud-sombra);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  font: 600 14px/1 Figtree, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -.005em;
+  color: var(--ud-texto-2);
+}
+
+.ud-propios, ud-ajustes { flex: none; min-width: max-content; }
+
+.ud-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none;
+  box-sizing: border-box; height: 36px; min-width: 36px; margin: 0; padding: 0 9px;
+  border: 0; border-radius: 10px;
+  background: none;
+  font: inherit; letter-spacing: inherit; white-space: nowrap; text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.ud-boton:hover:not(:disabled) { background: var(--ud-encima); color: var(--ud-texto); }
+.ud-boton:is([aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], .activo) { background: var(--ud-oro-suave); color: var(--ud-oro); }
+.ud-boton:focus-visible { outline: 2px solid var(--ud-oro); outline-offset: 1px; }
+.ud-boton:disabled { opacity: .4; cursor: default; }
+.ud-boton svg {
+  display: block; flex: none; width: 19px; height: 19px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Un centro con más opciones de las que caben se recorre hacia los lados. */
+.ud-centro.desliza { overflow-x: auto; scrollbar-width: none; }
+
+/* El nombre de lo que se está viendo. */
+.ud-barra .ud-titulo {
+  margin: 0; padding: 0 12px;
+  font: 600 15px/1.2 Figtree, "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ud-texto);
+}
+
+.ud-campo { display: inline-flex; align-items: center; gap: 4px; flex: none; padding-left: 10px; white-space: nowrap; color: var(--ud-texto-3); }
+.ud-campo select {
+  height: 36px; max-width: 190px; padding: 0 6px;
+  border: 0; border-radius: 10px;
+  background: none;
+  font: inherit; color: var(--ud-texto);
+  cursor: pointer;
+}
+.ud-campo select:hover { background: var(--ud-encima); }
+.ud-campo select:focus-visible { outline: 2px solid var(--ud-oro); outline-offset: 1px; }
+.ud-campo option { background: var(--ud-panel); color: var(--ud-texto); }
+
+/* ------------------------------------------- idioma, música y tema --- */
+
+.ud-idioma { gap: 4px; font-size: 13px; color: var(--ud-texto-3); }
+.ud-idioma b { font-weight: 700; color: var(--ud-texto); }
+.ud-idioma i { font-style: normal; opacity: .5; }
+
+.ud-musica { position: relative; display: flex; }
+.ud-volumen {
+  /* Alineado con el borde derecho del grupo, para que no se salga de la pantalla. */
+  position: absolute; z-index: 5; top: 100%; right: -42px;
+  /* El espacio de arriba une el botón con el control: sin él se cierra al bajar. */
+  padding: 12px 14px 0;
+  visibility: hidden; opacity: 0;
+  transition: opacity .15s, visibility .15s;
+}
+.ud-musica:hover .ud-volumen, .ud-musica:has(:focus-visible) .ud-volumen, .ud-volumen:active { visibility: visible; opacity: 1; }
+.ud-volumen::before {
+  content: ""; position: absolute; inset: 12px 0 0;
+  border-radius: 12px;
+  background: var(--ud-panel); box-shadow: 0 0 0 1px var(--ud-borde), var(--ud-sombra-panel);
+}
+.ud-volumen input {
+  position: relative; display: block; width: 120px; height: 40px; margin: 0;
+  accent-color: var(--ud-oro);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------ teléfono --- */
+
+/* Arriba, lo que comparten todas; abajo, lo propio de cada herramienta. */
+@media (max-width: 700px) {
+  .ud-barra {
+    grid-template-columns: auto 1fr auto;
+    padding: max(10px, env(safe-area-inset-top)) 10px 10px;
+  }
+  .ud-barra > .ud-derecha { display: contents; }
+  .ud-barra > ud-menu { grid-area: 1 / 1 / 2 / 3; }
+  .ud-barra ud-ajustes { grid-area: 1 / 3; }
+  .ud-barra > .ud-centro { grid-area: 2 / 1; justify-self: start; max-width: 100%; }
+  .ud-barra .ud-propios { grid-area: 2 / 2 / 3 / 4; justify-self: end; }
+  /* Sin controles propios, el centro ocupa todo el renglón. */
+  .ud-barra:not(:has(.ud-propios)) > .ud-centro { grid-column: 1 / 4; }
+  .ud-rotulo { display: none; }
+}
+/* En los más angostos, el nombre de la herramienta cede su lugar a los ajustes. */
+@media (max-width: 380px) { .ud-barra ud-menu { --menu-nombre: none; } }
+
+@media print { .ud-barra { display: none !important; } }
+
+/* Lo que solo leen los lectores de pantalla. */
+.ud-solo-lector {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}

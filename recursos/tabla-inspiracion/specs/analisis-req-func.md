@@ -106,7 +106,7 @@ Lista de lo que hace hoy la tabla, para confirmar qué se queda. **Se queda** si
 
 ## A.2 Criterios de aceptación
 
-- **(RF-A1 a RF-A5)** Las 200 celdas coinciden con las actuales, en los dos idiomas y en el mismo orden. El corte entre la octava y la novena postura se ve. Al corregir una celda cambia en la tabla y en la ficha.
+- **(RF-A1 a RF-A5)** Las 190 celdas coinciden con las actuales, en los dos idiomas y en el mismo orden. El corte entre la octava y la novena postura se ve. Al corregir una celda cambia en la tabla y en la ficha.
 - **(RF-A6)** La explicación se lee sin salir de la página.
 
 ---

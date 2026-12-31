@@ -1,0 +1,184 @@
+<app-barra actual="inicio" />
+
+<main>
+  <section class="entrada">
+    <div class="ancho">
+      <div class="lema">
+        <h1>{{ t().lema[0] }}<em>{{ t().lema[1] }}</em>{{ t().lema[2] }}</h1>
+        <p>{{ t().presentacion }}</p>
+        <div class="botones">
+          <button type="button" class="boton principal grande" (click)="bajarA(documentos)">{{ t().conocer }}</button>
+          <a class="boton borde grande" irA="biblia">{{ t().leerBiblia }}</a>
+        </div>
+      </div>
+
+      <nav class="accesos" [attr.aria-label]="t().abrirHerramienta">
+        <ul>
+          @for (herramienta of herramientas; track herramienta.id) {
+            <li>
+              <a [irA]="herramienta.id" [attr.data-herramienta]="herramienta.id">
+                <ud-icono [attr.nombre]="herramienta.id"></ud-icono><span>{{ herramienta.nombre[idioma()] }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <app-circulo [datos]="circulo()" />
+    </div>
+  </section>
+
+  <section class="verso">
+    <div class="ancho">
+      <blockquote>{{ t().verso }}</blockquote>
+      <p class="cita">{{ t().versoCita }}</p>
+      <p class="tras">{{ t().versoTras }}</p>
+    </div>
+  </section>
+
+  <section class="seccion" data-herramienta="docs" #documentos>
+    <div class="ancho doble">
+      <div class="resumen">
+        <ud-icono nombre="docs"></ud-icono>
+        <h2>{{ t().docs.titulo }}</h2>
+        <p>{{ t().docs.texto }}</p>
+        <ul class="preguntas">
+          @for (pregunta of t().docs.preguntas; track $index) {
+            <li>{{ pregunta }}</li>
+          }
+        </ul>
+        <a class="boton principal" irA="docs">{{ t().docs.abrir }}</a>
+        @if (t().docs.nota) {
+          <small>{{ t().docs.nota }}</small>
+        }
+      </div>
+      <figure class="pantalla sale-derecha">
+        <img [src]="imagen('docs')" width="1440" height="900" loading="lazy" [alt]="t().docs.imagen">
+      </figure>
+    </div>
+  </section>
+
+  <section class="seccion" data-herramienta="arbol">
+    <div class="ancho">
+      <div class="doble invertida">
+        <figure class="pantalla sale-izquierda">
+          <img [src]="imagen('arbol')" width="1440" height="900" loading="lazy" [alt]="t().arbol.imagen">
+        </figure>
+        <div class="resumen">
+          <ud-icono nombre="arbol"></ud-icono>
+          <h2>{{ t().arbol.titulo }}</h2>
+          <p>{{ t().arbol.texto }}</p>
+          <a class="boton principal" irA="arbol">{{ t().arbol.abrir }}</a>
+        </div>
+      </div>
+
+      <div class="tradiciones">
+        <h3>{{ t().arbol.tradiciones }}</h3>
+        <div class="circulos">
+          @for (tradicion of circulo()?.tradiciones; track tradicion.id) {
+            <figure>
+              <svg viewBox="-520 -520 1040 1040" aria-hidden="true">
+                <circle class="aro" r="508" />
+                <path class="halo" [attr.d]="tradicion.trazo" />
+                <path class="camino" [attr.d]="tradicion.trazo" />
+                <path class="puntas" [attr.d]="tradicion.finales" />
+                <circle class="centro" r="24" />
+              </svg>
+              <figcaption>{{ tradicion.corto[idioma()] }}</figcaption>
+            </figure>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" data-herramienta="tiempo">
+    <div class="ancho centrada">
+      <div class="resumen">
+        <ud-icono nombre="tiempo"></ud-icono>
+        <h2>{{ t().tiempo.titulo }}</h2>
+        <p>{{ t().tiempo.texto }}</p>
+        <a class="boton principal" irA="tiempo">{{ t().tiempo.abrir }}</a>
+      </div>
+    </div>
+    <figure class="pantalla completa">
+      <img [src]="imagen('tiempo')" width="1440" height="900" loading="lazy" [alt]="t().tiempo.imagen">
+    </figure>
+  </section>
+
+  <section class="seccion" data-herramienta="biblia">
+    <div class="ancho doble">
+      <div class="resumen">
+        <ud-icono nombre="biblia"></ud-icono>
+        <h2>{{ t().biblia.titulo }}</h2>
+        <p>{{ t().biblia.texto }}</p>
+        <a class="boton principal" irA="biblia">{{ t().biblia.abrir }}</a>
+      </div>
+      <figure class="pantalla sale-derecha">
+        <img [src]="imagen('biblia')" width="1440" height="900" loading="lazy" [alt]="t().biblia.imagen">
+      </figure>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="ancho pareja">
+      <article class="tarjeta" data-herramienta="libros">
+        <div class="resumen">
+          <ud-icono nombre="libros"></ud-icono>
+          <h2>{{ t().libros.titulo }}</h2>
+          <p>{{ t().libros.texto }}</p>
+          <a class="boton principal" irA="libros">{{ t().libros.abrir }}</a>
+        </div>
+        <figure class="pantalla">
+          <img [src]="imagen('libros')" width="1440" height="900" loading="lazy" [alt]="t().libros.imagen">
+        </figure>
+      </article>
+      <article class="tarjeta" data-herramienta="recursos">
+        <div class="resumen">
+          <ud-icono nombre="recursos"></ud-icono>
+          <h2>{{ t().recursos.titulo }}</h2>
+          <p>{{ t().recursos.texto }}</p>
+          <a class="boton principal" irA="recursos">{{ t().recursos.abrir }}</a>
+        </div>
+        <figure class="pantalla">
+          <img [src]="imagen('inspiracion')" width="1440" height="900" loading="lazy" [alt]="t().recursos.imagen">
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="proposito">
+    <div class="ancho">
+      <h2>{{ t().proposito }}</h2>
+      <ol>
+        @for (proposito of t().propositos; track $index) {
+          <li>
+            <h3>{{ proposito.titulo }}</h3>
+            <p>{{ proposito.texto }}</p>
+          </li>
+        }
+      </ol>
+      <div class="proponer">
+        <a class="boton borde grande" irA="arbol" dentro="?rec=edicion">{{ t().proponer.arbol }}</a>
+        <a class="boton borde grande" irA="tiempo" dentro="#/timeline?proponer=1">{{ t().proponer.tiempo }}</a>
+        <a class="otra" [href]="proponerMejora" target="_blank" rel="noopener">{{ t().proponer.otra }}</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="ancho">
+    <div>
+      <p class="nombre"><ud-marca></ud-marca><b>Unidad Doctrinal</b></p>
+      <p>{{ t().pie }}</p>
+    </div>
+    <ul>
+      @for (herramienta of herramientas; track herramienta.id) {
+        <li>
+          <a [irA]="herramienta.id"><ud-icono [attr.nombre]="herramienta.id"></ud-icono>{{ herramienta.nombre[idioma()] }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+</footer>

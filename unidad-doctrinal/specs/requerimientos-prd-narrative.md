@@ -49,7 +49,7 @@ La actualización también debe avisar al maintainer qué documentos necesitan a
 
 La puerta de entrada es el índice principal, «La Unidad Doctrinal». Desde ahí se llega a las secciones: Hermenéutica, Doctrinas, Compilados de Información para Estudios, Apologética, Evangelio y Primeros Pasos, Procesos y Recursos. Cada carpeta tiene su propio índice, y a todo documento publicado se debe poder llegar navegando, aunque su índice se haya quedado sin mencionarlo.
 
-Desde cualquier documento se puede **subir** al que lo contiene: primero al índice de su carpeta, luego al de la carpeta de arriba, y así hasta el principal. El botón dice a dónde lleva. En el índice principal ya no hay a dónde subir, así que ahí lleva al inicio de la plataforma.
+Desde cualquier documento se puede **subir** al que lo contiene: primero al índice de su carpeta, luego al de la carpeta de arriba, y así hasta el principal. El botón dice a dónde lleva. En el índice principal ya no hay a dónde subir, así que ahí no aparece. A la página de inicio se llega siempre con el logo del menú.
 
 Muchos documentos se enlazan entre sí. Si el documento enlazado está publicado, el enlace debe abrirlo en la plataforma, con otro enlace discreto al lado para ver el original en Google Docs. Si no está publicado, lleva al original. Los enlaces a otra parte del mismo documento también deben funcionar, y cada documento debe tener un enlace a su propio original.
 

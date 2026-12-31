@@ -147,7 +147,7 @@ Que una historia con varios momentos se pueda recorrer completa desde cualquiera
 
 # Parte L. Proponer, administrar y revisar
 
-El envío, la revisión y la publicación siguen lo que ya dicen [la parte H de la línea del tiempo](../analisis-req-func.md) y [el análisis compartido](../../../specs/analisis-req-func.md).
+El envío, la revisión y la publicación siguen lo que ya dicen [la parte H de la línea del tiempo](../analisis-req-func.md) y [el análisis compartido](../../../specs/analisis-req-func.md). También el modo de edición y su relación con el de revisión, que están en la parte L del análisis compartido. Los números RF-L de este documento son los suyos, no los de aquel.
 
 ## L.1 Requisitos
 
@@ -164,12 +164,25 @@ El envío, la revisión y la publicación siguen lo que ya dicen [la parte H de 
 
 - **RF-L7.** El Product Owner debe poder crear, corregir y borrar líneas internas, agregarles y quitarles eventos, y elegir en qué eventos aparecen.
 - **RF-L8.** Debe poder elegir, para cada evento, si está en la línea principal.
-- **RF-L9.** Al revisar una propuesta debe ver la línea interna completa, con lo que ya había y lo que cambiaría, y poder aprobar unos eventos y otros no.
+- **RF-L9.** Al revisar una propuesta debe ver la línea interna completa, con lo que ya había y lo que cambiaría, y poder aprobar unos eventos y otros no. Para eso la corrige, quitando los que no, y aprueba lo que queda.
 - **RF-L10.** Borrar una línea interna debe pedir confirmación, decir en qué eventos aparece y qué eventos internos se quedarían sin ninguna línea, y poder recuperarse.
 - **RF-L11.** Los textos, traducciones y datos dudosos de los eventos internos y los nombres de las líneas internas deben aparecer en la lista de pendientes.
 
+**En el modo de edición y en el de revisión**
+
+- **RF-L12.** Un evento interno debe agregarse con el «+» sobre la línea interna, o con «Evento dentro de este» en el evento principal desde el que se abre. Queda en esa línea interna sin preguntar a cuál pertenece.
+- **RF-L13.** Agregar un evento que ya existe debe hacerse desde el mismo lugar, buscándolo por su título. No se copia: es el mismo evento en otra línea.
+- **RF-L14.** El nombre de una línea interna debe cambiarse en su lugar, sobre su título. Los eventos principales con los que se relaciona se eligen en una ventana pequeña junto a él.
+- **RF-L15.** Si el evento desde el que se agrega uno todavía no tiene línea interna, debe crearse una, relacionada con él, y pedirse su nombre.
+- **RF-L16.** En la barra, en el resumen y al revisar debe contar como un cambio cada evento y cada línea interna que se agregó, se corrigió o se quitó. De una línea interna se dice qué cambió de su nombre, sus eventos y los eventos principales con los que se relaciona.
+- **RF-L17.** Si algo cambia dentro de una línea interna cerrada, debe notarse en los eventos principales desde los que se abre, sin marcarlos como si ellos hubieran cambiado.
+- **RF-L18.** Al revisar, «Ver» debe abrir la línea interna del cambio y llevar la vista hasta él. Si aparece en varios eventos principales, abre el primero en el tiempo y dice en cuáles más.
+- **RF-L19.** Lo que el visitante sugiere para la línea principal (RF-L4) debe verse al revisar como sugerencia. El Product Owner la acepta o la cambia al corregir la propuesta.
+
 ## L.2 Reglas y casos límite
 
+- Un evento que está en varias líneas se edita una sola vez: el cambio cuenta como uno y se ve marcado en todas.
+- Al quitar del borrador una línea interna nueva, se quitan también los eventos nuevos que solo estaban en ella. Los que ya existían se quedan como estaban.
 - Quitar de la línea principal, o borrar, el último evento relacionado con una línea interna no se permite hasta elegir otro o borrar la línea interna.
 - Al borrar una línea interna, sus eventos principales no se borran. Por cada evento interno que se queda sin ninguna se elige si pasa a la principal, a otra interna o se borra.
 - Quitar un evento de una línea interna no lo borra de las otras ni de la principal.
@@ -182,6 +195,8 @@ El envío, la revisión y la publicación siguen lo que ya dicen [la parte H de 
 - **(RF-L7 a RF-L9)** El Product Owner aprueba dos de los tres eventos, pone uno en la principal, y los visitantes ven eso.
 - **(RF-L10)** Se borra una línea interna, se decide qué pasa con sus eventos internos y después se recupera completa.
 - **(RF-L11)** Un evento interno con texto pendiente aparece en la lista, y se abre desde ahí en su lugar.
+- **(RF-L12 a RF-L15)** Sin salir de la gráfica se agrega un evento nuevo a una línea interna, se agrega otro que ya existía y se cambia el nombre de la línea. Desde un evento sin línea interna se crea la primera.
+- **(RF-L16 a RF-L19)** El resumen dice «3 cambios». Con la línea interna cerrada se nota que tiene cambios. Al revisar, «Ver» la abre en el lugar del cambio, y se distingue la sugerencia para la línea principal.
 
 ---
 
@@ -195,6 +210,7 @@ El envío, la revisión y la publicación siguen lo que ya dicen [la parte H de 
 - **RF-M4.** En la impresión, cada evento debe salir una sola vez, con los nombres de sus líneas internas. Los eventos internos salen en su orden por fecha, si en pantalla se puede llegar a ellos.
 - **RF-M5.** El enlace y el código QR de un evento interno deben abrirlo dentro de su línea interna. El enlace de la vista debe guardar además qué línea interna estaba abierta.
 - **RF-M6.** Los cinco eventos de Constantino deben pasar a una línea interna con sus identificadores, textos, traducciones y marcas de pendiente, y sus QR deben seguir funcionando.
+
 ## M.2 Reglas y casos límite
 
 - Un evento interno que está en varias líneas internas se abre, desde un enlace o una búsqueda, en la primera. La primera es la que tenga el evento relacionado más antiguo. *(Propuesta.)*

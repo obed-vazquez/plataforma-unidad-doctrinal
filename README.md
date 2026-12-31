@@ -14,9 +14,27 @@ También es la bóveda de conocimiento (**Vault**) del proyecto: aquí se guarda
 | Línea del tiempo de las Escrituras | Recorrer sus eventos, con guías y presentaciones | [linea-del-tiempo](linea-del-tiempo/) | `unidad.whiteweb.mx/timeline` |
 | Biblia (Truth and Bible) | Leerla y estudiarla con notas, resaltados y marcadores | [en su propio repositorio](https://github.com/obed-vazquez/truth-and-bible) | `unidad.whiteweb.mx/bible` |
 | Libros de la Biblia | Ver cómo cada tradición los cuenta, los nombra y los ordena | [libros-de-la-biblia](libros-de-la-biblia/) | `unidad.whiteweb.mx/bible-books` |
+| Recursos | Reunir las herramientas pequeñas | [recursos](recursos/) | `unidad.whiteweb.mx/resources` |
 | Tabla de inspiración | Comparar las posturas sobre la inspiración y el origen del texto bíblico | [recursos/tabla-inspiracion](recursos/tabla-inspiracion/) | `unidad.whiteweb.mx/inspiration` |
+| Revisión, solo para el Product Owner | Decidir qué propuestas al árbol y a la línea del tiempo pasan a ser contenido oficial | raíz | `unidad.whiteweb.mx/review` |
 
 Lo que debe hacer cada una está en la carpeta `specs/` dentro de la suya, y lo que comparten todas, en [`specs/`](specs/requerimientos-prd-narrative.md).
+
+## Cómo abrirla en tu computadora
+
+Hace falta [Node.js](https://nodejs.org/) 22 o más reciente. La primera vez se instala lo necesario:
+
+```
+npm install
+```
+
+Después, cada vez que se quiera abrir:
+
+```
+npm start
+```
+
+La plataforma completa queda en `http://localhost:4200`, con las mismas direcciones que en internet: `/tree`, `/timeline`, `/bible` y las demás. Los documentos se abren en `/doctrinal/`.
 
 ## Visión y propósito
 
