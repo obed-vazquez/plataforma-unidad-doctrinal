@@ -14,8 +14,7 @@
 :host-context([data-tema="claro"]) .entrada {
   background:
     radial-gradient(46% 62% at 74% 50%, rgba(134, 170, 246, .42), transparent 72%),
-    radial-gradient(40% 50% at 8% 8%, rgba(188, 163, 245, .32), transparent 70%),
-    var(--fondo);
+    radial-gradient(40% 50% at 8% 8%, rgba(188, 163, 245, .32), transparent 70%);
 }
 .entrada::after {
   content: ""; position: absolute; inset: auto 0 0;
@@ -23,6 +22,7 @@
   background: linear-gradient(transparent, var(--fondo));
   pointer-events: none;
 }
+:host-context([data-tema="claro"]) .entrada::after { content: none; }
 .entrada .ancho {
   position: relative; z-index: 1;
   display: grid; align-items: center; gap: 18px 32px;
@@ -174,6 +174,7 @@ footer ul { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 40px
 footer a { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 16px; font-weight: 500; color: var(--texto-2); }
 footer a:hover { color: var(--texto); }
 footer ud-icono { --tam: 28px; }
+footer .administradores { flex: 1 0 100%; min-height: 0; margin: -14px 0 -28px; font-size: 13px; font-weight: 400; color: var(--texto-3); }
 
 /* --------------------------------------------------------- tamaños --- */
 

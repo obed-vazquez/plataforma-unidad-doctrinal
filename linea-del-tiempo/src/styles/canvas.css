@@ -11,7 +11,7 @@ tl-stage { display: contents; }
   inset: 0;
   overflow: hidden;
   background-color: var(--bg);
-  background-image: radial-gradient(120% 95% at 50% 42%, var(--bg-hi) 0%, var(--bg) 52%, var(--bg-lo) 100%);
+  background-image: var(--sky);
   transition: background-color .4s ease;
   touch-action: none;
   user-select: none;
@@ -516,8 +516,9 @@ body.is-review .read-body mark.dudoso {
   color: var(--ink);
   cursor: zoom-in;
   transform-origin: 0 0;
-  will-change: transform;
+  contain: layout style;
 }
+.stage.is-moving .label { will-change: transform; }
 .lb-year {
   display: block;
   font-family: var(--f-display);

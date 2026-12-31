@@ -4,15 +4,15 @@ import { Idioma } from '../plataforma/idioma';
 import { Biblioteca } from './biblioteca';
 import { CLAVES_DE, COMUNIDAD } from './datos/comunidad';
 import { cuantosEnlaces } from './enlaces';
-import { Color, Estudio, Fragmento, ResaltadoParcial } from './estudio';
+import { Color, Estudio, Fragmento, Nota, ResaltadoParcial } from './estudio';
 import { FormatoDeCopia, componer } from './modelo/copiar';
-import { LIBROS, Lugar, Pasaje, citaDe, claveDe, direccionDe, libroDe, tituloDe } from './modelo/libros';
+import { LIBROS, Lugar, Pasaje, agregarPasaje, citaDe, claveDe, direccionDe, libroDe, tituloDe } from './modelo/libros';
 import { Capa, Trozo, leerMarcado, partir } from './modelo/marcado';
 import { LEGIBLES, POR_DEFECTO, Version, versionDe } from './modelo/versiones';
 import { TEXTOS } from './textos';
 
 export type Modo = 'leer' | 'paralelo' | 'comparar';
-export type Menu = 'pasaje' | 'version' | 'opciones' | 'historial' | 'marcadores';
+export type Menu = 'pasaje' | 'version' | 'agregar' | 'opciones' | 'historial' | 'marcadores';
 export type Panel = 'versiculo' | 'buscar' | 'texto' | 'mis-notas' | 'ia';
 export type Pestana = 'notas' | 'comunidad' | 'enlaces';
 
@@ -21,6 +21,10 @@ export type Dialogo =
   | { tipo: 'cuenta'; motivo?: string }
   | { tipo: 'lleno'; clave: string }
   | { tipo: 'confirmar'; titulo: string; texto: string; si: string; peligro?: boolean; hacer: () => void };
+
+/** Lo que miden, en pixeles, las columnas que acompañan al texto. */
+const RIEL = 240;
+const PANEL = 360;
 
 /** Un aviso junto a la palabra o la marca que lo abrió. */
 export type Globo = { ancla: HTMLElement } & (
@@ -33,6 +37,8 @@ export interface Celda {
   /** Vacío si esa versión no tiene el versículo. */
   trozos: Trozo[] | null;
   titulo: string;
+  /** Se lee con sus números de Strong. */
+  strong: boolean;
 }
 
 export interface Fila {
@@ -41,7 +47,9 @@ export interface Fila {
   parrafo: boolean;
   celdas: Celda[];
   entero: Color | null;
+  /** Las notas propias que son públicas y las que solo ve su dueño. */
   propias: number;
+  privadas: number;
   topicos: number;
   comunidad: number;
   referencias: string;
@@ -64,8 +72,11 @@ export class Lectura {
   private readonly t = inject(Idioma).textos(TEXTOS);
 
   readonly lugar = signal<Lugar>(this.estudio.datos().lectura);
-  readonly version = signal(this.legible(this.estudio.datos().lectura.version));
-  readonly modo = signal<Modo>('leer');
+  /** Las versiones que se leen: son las mismas en la barra, en paralelo y al comparar. */
+  readonly versiones = computed(() => this.estudio.datos().versiones);
+  readonly version = computed(() => this.versiones()[0]);
+  /** Con dos o más versiones se leen juntas; con una sola no hay nada que activar ni que cerrar. */
+  readonly modo = computed<Modo>(() => (this.versiones().length > 1 ? this.estudio.datos().vista : 'leer'));
 
   // Lo elegido: versículos completos, o una parte del texto.
   readonly enfocados = signal<number[]>([]);
@@ -76,8 +87,17 @@ export class Lectura {
   readonly menu = signal<Menu | null>(null);
   readonly panel = signal<Panel>('versiculo');
   readonly pestana = signal<Pestana>('notas');
-  /** En pantallas angostas el panel se abre encima del texto. */
+  /** El panel está abierto encima del texto, cuando no cabe a un lado. */
   readonly encima = signal(false);
+  /** Lo ancho de la ventana del navegador. */
+  readonly pantalla = signal(innerWidth);
+  /** A los lados del texto cabe lo que deja libre: primero se quita el riel y después el panel. */
+  private readonly libre = computed(() => {
+    const { ancho, pagina } = this.estudio.ajustes();
+    return ancho === null ? 0 : ((this.pantalla() - ancho) * 100) / pagina;
+  });
+  readonly conRiel = computed(() => this.pantalla() >= 1400 && this.libre() >= RIEL + PANEL);
+  readonly panelEncima = computed(() => this.pantalla() < 1100 || this.libre() < PANEL);
   readonly dialogo = signal<Dialogo | null>(null);
   readonly globo = signal<Globo | null>(null);
   readonly aviso = signal<{ texto: string; boton?: string; hacer?: () => void } | null>(null);
@@ -109,11 +129,8 @@ export class Lectura {
   });
 
   readonly columnas = computed<Version[]>(() => {
-    const { paralelo, comparar } = this.estudio.datos();
-    const modo = this.modo();
-    const ids = modo === 'paralelo' ? paralelo : modo === 'comparar' ? comparar : [this.version()];
-    const versiones = ids.flatMap((id) => versionDe(id) ?? []);
-    return modo === 'paralelo' && !this.ancha() ? versiones.slice(0, 2) : versiones;
+    const versiones = this.versiones().flatMap((id) => versionDe(id) ?? []);
+    return this.modo() === 'paralelo' && !this.ancha() ? versiones.slice(0, 2) : versiones;
   });
 
   /** Si el texto ya llegó, si viene en camino o si falló. */
@@ -124,13 +141,13 @@ export class Lectura {
   });
 
   private readonly notasPorVersiculo = computed(() => {
-    const cuenta: Record<string, { propias: number; topicos: number }> = {};
+    const cuenta: Record<string, { propias: number; privadas: number; topicos: number }> = {};
     for (const nota of this.estudio.notas()) {
       for (const { libro, capitulo, versiculos } of nota.pasajes) {
         // La nota de varios versículos se liga al primero; la de tópico, a todos.
         for (const numero of nota.titulo ? versiculos : versiculos.slice(0, 1)) {
-          const suma = (cuenta[claveDe(libro, capitulo, numero)] ??= { propias: 0, topicos: 0 });
-          suma[nota.titulo ? 'topicos' : 'propias']++;
+          const suma = (cuenta[claveDe(libro, capitulo, numero)] ??= { propias: 0, privadas: 0, topicos: 0 });
+          suma[nota.titulo ? 'topicos' : nota.publica ? 'propias' : 'privadas']++;
         }
       }
     }
@@ -155,6 +172,7 @@ export class Lectura {
       const leido = this.biblioteca.leer(version.id, lugar);
       return {
         version,
+        strong: this.strongEn(version.id),
         leido: typeof leido === 'object' ? leido : null,
         parciales: parciales.filter((parcial) => parcial.version === version.id && lugarDe(parcial) === lugarDe(lugar)),
       };
@@ -165,12 +183,12 @@ export class Lectura {
     return Array.from({ length: cuantos }, (_, i) => {
       const numero = i + 1;
       const clave = claveDe(lugar.libro, lugar.capitulo, numero);
-      const celdas = columnas.map(({ version, leido, parciales }): Celda & { parrafo: boolean } => {
+      const celdas = columnas.map(({ version, strong, leido, parciales }): Celda & { parrafo: boolean } => {
         const marcado = leido?.versiculos[i];
-        if (!marcado) return { version, trozos: null, titulo: '', parrafo: false };
+        if (!marcado) return { version, strong, trozos: null, titulo: '', parrafo: false };
         const verso = leerMarcado(marcado);
         const capas = [...parciales.flatMap((parcial) => capaDe(parcial, numero, verso.texto.length)), ...this.capasHalladas(version.id, numero)];
-        return { version, trozos: partir(verso, capas), titulo: leido.titulos[numero] ?? '', parrafo: verso.parrafo };
+        return { version, strong, trozos: partir(verso, capas), titulo: leido.titulos[numero] ?? '', parrafo: verso.parrafo };
       });
       return {
         numero,
@@ -179,6 +197,7 @@ export class Lectura {
         celdas,
         entero: enteros[clave] ?? null,
         propias: propias[clave]?.propias ?? 0,
+        privadas: propias[clave]?.privadas ?? 0,
         topicos: propias[clave]?.topicos ?? 0,
         comunidad: ajenas[clave] ?? 0,
         referencias: this.biblioteca.conReferencias(lugar, numero) ? letraDe(conReferencias++) : '',
@@ -207,7 +226,7 @@ export class Lectura {
 
   /** Abre un pasaje. Su dirección queda en la barra del navegador, y «atrás» regresa. */
   abrir(pasaje: Pasaje, version = this.version()): void {
-    this.version.set(version);
+    this.leerEn(version);
     this.menu.set(null);
     this.globo.set(null);
     this.encima.set(false);
@@ -236,15 +255,57 @@ export class Lectura {
     return { anterior, siguiente };
   });
 
-  private legible(version: string): string {
-    return versionDe(version) ? version : POR_DEFECTO[this.idioma()];
+  /** La que se abre por defecto en un idioma: la que eligió la persona o la de la plataforma. */
+  preferida(idioma: IdiomaPlataforma): string {
+    return versionDe(this.estudio.datos().porIdioma[idioma] ?? '')?.id ?? POR_DEFECTO[idioma];
+  }
+
+  // ---------------------------------------------------- versiones ---
+
+  /** Pone una versión en lugar de la principal, si no está ya entre las que se leen. */
+  leerEn(id: string): void {
+    if (!versionDe(id) || this.versiones().includes(id)) return;
+    this.ponVersiones([id, ...this.versiones().slice(1)]);
+  }
+
+  agregarVersion(id: string): void {
+    if (!this.versiones().includes(id)) this.ponVersiones([...this.versiones(), id]);
+  }
+
+  /** Siempre queda por lo menos una. */
+  quitarVersion(id: string): void {
+    if (this.versiones().length > 1) this.ponVersiones(this.versiones().filter((otra) => otra !== id));
+  }
+
+  cambiarVersion(id: string, por: string): void {
+    this.ponVersiones(this.versiones().map((otra) => (otra === id ? por : otra === por ? id : otra)));
+  }
+
+  /** El mismo pasaje, sin moverse de lugar. */
+  private ponVersiones(versiones: string[]): void {
+    const [enfocado] = this.enfocados();
+    this.globo.set(null);
+    this.estudio.cambiar(({ lectura }) => ({ versiones, lectura: { ...lectura, version: versiones[0] } }));
+    this.colocar.set({ versiculo: enfocado ?? this.estudio.datos().arriba, centro: !!enfocado });
+  }
+
+  /** Los números de Strong son de cada versión: se ven en unas y en otras no. */
+  strongEn(id: string): boolean {
+    return !!versionDe(id)?.strong && this.estudio.datos().conStrong.includes(id);
+  }
+
+  alternarStrong(id: string): void {
+    this.globo.set(null);
+    this.estudio.cambiar(({ conStrong }) => ({
+      conStrong: conStrong.includes(id) ? conStrong.filter((otra) => otra !== id) : [...conStrong, id],
+    }));
   }
 
   /** La versión de un enlace compartido, o la de por defecto si no se tiene. */
   reconocerVersion(sigla: string): { id: string; falta: string | null } {
     const version = LEGIBLES.find((v) => v.sigla.toLowerCase() === sigla.replace('+', '').toLowerCase());
     if (version) return { id: version.id, falta: null };
-    return { id: this.legible(this.estudio.datos().porIdioma[this.idioma()]), falta: sigla.toUpperCase().slice(0, 14) };
+    return { id: this.preferida(this.idioma()), falta: sigla.toUpperCase().slice(0, 14) };
   }
 
   // ------------------------------------------------------- elegir ---
@@ -328,13 +389,107 @@ export class Lectura {
     if (!this.estudio.marcar(clave)) this.dialogo.set({ tipo: 'lleno', clave });
   }
 
-  anotar(): void {
+  // -------------------------------------------------------- notas ---
+
+  /** Cómo estaban las notas que cambia la que se escribe; «null» si no existían. */
+  private readonly antes = new Map<string, { nota: Nota | null; dice: string }>();
+
+  private dice(id: string): string {
+    const nota = this.estudio.notas().find((otra) => otra.id === id);
+    return nota ? JSON.stringify([nota.titulo, nota.texto, nota.pasajes]) : '';
+  }
+
+  /** Empieza una nota de lo elegido. Si es solo una parte del texto, la nota empieza citándola. */
+  anotar(titulo = ''): void {
     if (!this.elegidos().length || !this.conCuenta(this.t().cuentaPara.anotar)) return;
+    if (this.estudio.datos().notasNuevas === 'ninguna') {
+      const t = this.t();
+      this.dialogo.set({
+        tipo: 'confirmar',
+        titulo: t.sinNotasNuevas,
+        texto: t.sinNotasNuevasTexto,
+        si: t.aceptoPublicarlas,
+        hacer: () => {
+          this.estudio.cambiar({ notasNuevas: 'publicas' });
+          this.anotar(titulo);
+        },
+      });
+      return;
+    }
+    this.cerrarNota();
     const pasaje = this.pasaje();
+    const parte = this.parte()?.texto;
     this.soltar();
     this.enfocados.set(pasaje.versiculos);
-    this.ver('notas');
-    this.editando.set(this.estudio.crearNota(pasaje));
+    const id = this.estudio.crearNota(pasaje, { titulo, texto: parte ? `> ${parte}` : '' });
+    this.antes.set(id, { nota: null, dice: this.dice(id) });
+    this.editando.set(id);
+  }
+
+  editarNota(id: string): void {
+    if (this.editando() === id) return;
+    this.cerrarNota();
+    this.antes.set(id, { nota: this.estudio.notas().find((nota) => nota.id === id) ?? null, dice: this.dice(id) });
+    this.editando.set(id);
+  }
+
+  /** Pasa a un tópico que ya existe los versículos y el texto de la nota que se escribe. */
+  juntarNota(topico: Nota): void {
+    const nota = this.estudio.notas().find(({ id }) => id === this.editando());
+    if (!nota) return;
+    this.antes.set(topico.id, { nota: topico, dice: this.dice(topico.id) });
+    this.estudio.cambiarNota(topico.id, {
+      texto: [topico.texto, nota.texto].filter((texto) => texto.trim()).join('\n\n'),
+      pasajes: nota.pasajes.reduce(agregarPasaje, topico.pasajes),
+    });
+    this.estudio.borrarNota(nota.id);
+    this.editando.set(topico.id);
+  }
+
+  /** Cierra la nota y conserva lo escrito. Una en la que no se escribió nada no se conserva. */
+  cerrarNota(): void {
+    const nota = this.estudio.notas().find(({ id }) => id === this.editando());
+    if (nota && !nota.texto.trim() && !nota.titulo.trim()) this.estudio.borrarNota(nota.id);
+    this.antes.clear();
+    this.editando.set(null);
+  }
+
+  /** Cierra la nota y deja todo como estaba. Pregunta antes de perder lo que se escribió. */
+  cancelarNota(): void {
+    if (![...this.antes].some(([id, { dice }]) => this.dice(id) !== dice)) return this.descartarNota();
+    const t = this.t();
+    this.dialogo.set({
+      tipo: 'confirmar',
+      titulo: t.descartar,
+      texto: t.descartarTexto,
+      si: t.descartarSi,
+      peligro: true,
+      hacer: () => this.descartarNota(),
+    });
+  }
+
+  private descartarNota(): void {
+    for (const [id, { nota }] of this.antes) {
+      if (nota) this.estudio.reponerNota(nota);
+      else this.estudio.borrarNota(id);
+    }
+    this.antes.clear();
+    this.editando.set(null);
+  }
+
+  /** Quien no está de acuerdo en publicar sus notas deja de escribirlas. */
+  noPublicar(): void {
+    const t = this.t();
+    this.dialogo.set({
+      tipo: 'confirmar',
+      titulo: t.noPublicar,
+      texto: t.noPublicarTexto,
+      si: t.noPublicarSi,
+      hacer: () => {
+        this.descartarNota();
+        this.estudio.cambiar({ notasNuevas: 'ninguna' });
+      },
+    });
   }
 
   /** Enseña una pestaña del panel. */
@@ -355,13 +510,14 @@ export class Lectura {
     if (!this.estudio.datos().panel) this.estudio.cambiar({ panel: true });
   }
 
-  /** Pone el mismo pasaje en varias versiones: lado a lado, o una debajo de otra. */
-  cambiarModo(modo: Modo): void {
+  /** Las mismas versiones, lado a lado o una debajo de otra. */
+  cambiarVista(vista: 'paralelo' | 'comparar'): void {
+    if (vista === this.modo()) return;
     this.menu.set(null);
     this.globo.set(null);
     const elegidos = this.elegidos();
     const [versiculo] = elegidos;
-    this.modo.update((actual) => (actual === modo ? 'leer' : modo));
+    this.estudio.cambiar({ vista });
     this.comparados.set(this.modo() === 'comparar' && elegidos.length ? elegidos : null);
     this.soltar();
     this.colocar.set({ versiculo: this.modo() === 'comparar' ? 0 : (versiculo ?? this.estudio.datos().arriba), centro: !!versiculo });

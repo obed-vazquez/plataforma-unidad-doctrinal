@@ -145,7 +145,7 @@ export class Resumen {
       @case ('mis-notas') { <app-mis-notas /> }
       @case ('ia') { <app-asistente /> }
       @default {
-        @if (l.elegidos().length || l.editando()) {
+        @if (l.elegidos().length) {
           <div class="pestanas" role="tablist" [attr.aria-label]="t().delVersiculo">
             @for (pestana of pestanas(); track pestana.id) {
               <button type="button" role="tab" [attr.aria-selected]="l.pestana() === pestana.id" (click)="l.pestana.set(pestana.id)">{{ pestana.nombre }}@if (pestana.cuantos) { <small>{{ pestana.cuantos }}</small> }</button>
@@ -170,7 +170,7 @@ export class Lateral {
 
   protected readonly titulo = computed(() => {
     const t = this.t();
-    const titulos = { buscar: t.buscar, texto: t.textoDeLaBiblia, 'mis-notas': t.misNotas, ia: t.preguntarAIa, versiculo: this.l.cita() };
+    const titulos = { buscar: t.buscar, texto: t.formatoDelTexto, 'mis-notas': t.misNotas, ia: t.preguntarAIa, versiculo: this.l.cita() };
     return titulos[this.l.panel()];
   });
 

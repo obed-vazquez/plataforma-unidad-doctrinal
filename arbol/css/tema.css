@@ -8,7 +8,7 @@
   --fondo: #0E1421;
   --fondo-alto: #18223B;
   --rejilla: #222D47;
-  --superficie: rgba(25, 34, 55, .88);
+  --superficie: rgba(25, 34, 55, .97);
   --superficie-solida: #192237;
   --superficie-alta: #232E47;
   --borde: #34415F;
@@ -49,10 +49,10 @@
 }
 
 :root[data-tema="claro"] {
-  --fondo: #F6F8FC;
-  --fondo-alto: #E9EEF8;
-  --rejilla: #D3DBE9;
-  --superficie: rgba(255, 255, 255, .92);
+  --fondo: #EEF2FA;
+  --fondo-alto: #E3EAF7;
+  --rejilla: #C9D3E6;
+  --superficie: rgba(255, 255, 255, .97);
   --superficie-solida: #fff;
   --superficie-alta: #EFF3FA;
   --borde: #CBD5E6;
@@ -93,12 +93,7 @@
     #0E1421;
   font-family: var(--pila-fuente);
 }
-:root[data-tema="claro"] #modo-cuestionario {
-  background:
-    radial-gradient(ellipse 70% 60% at 100% 0, rgba(237, 190, 91, .22), transparent 60%),
-    radial-gradient(ellipse 70% 60% at 0 20%, rgba(134, 183, 246, .22), transparent 60%),
-    #F6F8FC;
-}
+:root[data-tema="claro"] :is(#aplicacion, #modo-cuestionario) { background: var(--ud-lienzo); }
 
 #modo-cuestionario :is(.quiz-progreso, .quiz-paso, .quiz-origenes, .quiz-respuestas h3, .quiz-tarjeta h3,
   .quiz-opcion-etiqueta, .quiz-opcion-destino, .quiz-opcion-meta, .quiz-rama-indice, .quiz-rama-origen,
@@ -111,6 +106,7 @@
 #modo-cuestionario :is(.quiz-respuestas h3, .quiz-tarjeta h3) { font-size: 15px; font-weight: 700; color: var(--texto-medio); }
 
 .quiz-foco, .quiz-tarjeta, .quiz-prompt-simplificada, .quiz-rama { border-color: var(--borde); background: var(--nodo-fondo) !important; }
+:root[data-tema="claro"] :is(.quiz-foco, .quiz-tarjeta) { background: linear-gradient(170deg, #fff 30%, #F2F5FD) !important; }
 .quiz-foco { border-radius: 22px; }
 .quiz-coloquial { font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
 .quiz-formal { font-family: Literata, Georgia, serif; }

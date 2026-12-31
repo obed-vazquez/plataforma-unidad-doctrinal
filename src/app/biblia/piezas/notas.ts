@@ -3,11 +3,11 @@ import { Idioma } from '../../plataforma/idioma';
 import { CLAVES_DE, COMUNIDAD } from '../datos/comunidad';
 import { Estudio, Nota } from '../estudio';
 import { Lectura } from '../lectura';
-import { Pasaje, citaDe, claveDe } from '../modelo/libros';
+import { Pasaje, agregarPasaje, citaDe, claveDe, faltanEn } from '../modelo/libros';
 import { llana } from '../modelo/busqueda';
 import { aHtml, sinFormato } from '../modelo/markdown';
 import { TEXTOS } from '../textos';
-import { Editor } from './editor';
+import { Topicos } from './topicos';
 import { Trazo } from './trazo';
 
 const toca = (nota: Nota, claves: string[]) =>
@@ -16,13 +16,9 @@ const toca = (nota: Nota, claves: string[]) =>
 /** Las notas propias de lo que se enfocó. */
 @Component({
   selector: 'app-notas',
-  imports: [Editor, Trazo],
+  imports: [Topicos, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (l.editando(); as id) {
-      @if (existe(id)) { <app-editor [id]="id" /> }
-    }
-
     @for (nota of notas(); track nota.id) {
       @if (nota.id !== l.editando()) {
         <article class="nota" [class.de-topico]="nota.titulo">
@@ -30,12 +26,12 @@ const toca = (nota: Nota, claves: string[]) =>
             <app-trazo [n]="nota.titulo ? 'topico' : 'nota'" />
             <h3>{{ nota.titulo || nota.cita }}</h3>
             @if (!nota.publica) { <span class="privada" [title]="t().privada"><app-trazo n="candado" /></span> }
-            <button type="button" class="ud-boton" [title]="t().editar" [attr.aria-label]="t().editar" (click)="l.editando.set(nota.id)"><app-trazo n="editar" /></button>
+            <button type="button" class="ud-boton" [title]="t().editar" [attr.aria-label]="t().editar" (click)="l.editarNota(nota.id)"><app-trazo n="editar" /></button>
             <button type="button" class="ud-boton" [title]="t().mas" [attr.aria-label]="t().mas" [attr.aria-expanded]="abierta() === nota.id" (click)="abierta.set(abierta() === nota.id ? null : nota.id)"><app-trazo n="puntos" /></button>
           </header>
           @if (abierta() === nota.id) {
             <div class="submenu">
-              @if (!nota.titulo) { <button type="button" class="opcion" (click)="l.editando.set(nota.id); abierta.set(null)"><app-trazo n="topico" />{{ t().hacerTopico }}</button> }
+              @if (!nota.titulo) { <button type="button" class="opcion" (click)="l.editarNota(nota.id); abierta.set(null)"><app-trazo n="topico" />{{ t().hacerTopico }}</button> }
               @if (nota.publica) { <button type="button" class="opcion" (click)="hacerPrivada(nota)"><app-trazo n="candado" />{{ t().hacerPrivada }}</button> }
               @else { <button type="button" class="opcion" (click)="publicar(nota)"><app-trazo n="mundo" />{{ t().hacerPublica }}</button> }
               <button type="button" class="opcion" (click)="borrar(nota)"><app-trazo n="borrar" />{{ t().borrarNota }}</button>
@@ -52,23 +48,13 @@ const toca = (nota: Nota, claves: string[]) =>
         </article>
       }
     } @empty {
-      @if (!l.editando()) { <p class="tenue">{{ t().sinNotas(l.cita()) }}</p> }
+      <p class="tenue">{{ t().sinNotas(l.cita()) }}</p>
     }
 
-    @if (!l.editando()) {
-      <div class="botones">
-        <button type="button" class="boton borde chico" (click)="l.anotar()"><app-trazo n="mas" />{{ t().nuevaNota }}</button>
-        @if (topicos().length) {
-          <label class="escoger">
-            <app-trazo n="topico" />
-            <select [attr.aria-label]="t().ligarATopico" (change)="ligar($event)">
-              <option value="">{{ t().ligarATopico }}</option>
-              @for (topico of topicos(); track topico.id) { <option [value]="topico.id">{{ topico.titulo }}</option> }
-            </select>
-          </label>
-        }
-      </div>
-    }
+    <div class="botones">
+      <button type="button" class="boton borde chico" (click)="l.anotar()"><app-trazo n="mas" />{{ t().nuevaNota }}</button>
+    </div>
+    <app-topicos [menos]="conLoEnfocado()" (elige)="ligar($event)" (crea)="l.anotar($event)" />
   `,
 })
 export class Notas {
@@ -96,16 +82,15 @@ export class Notas {
       })),
   );
 
-  /** Los tópicos que todavía no incluyen lo que se enfocó. */
-  protected readonly topicos = computed(() => this.estudio.notas().filter((nota) => nota.titulo && !toca(nota, this.claves())));
+  /** Los tópicos que ya incluyen todo lo que se enfocó. */
+  protected readonly conLoEnfocado = computed(() =>
+    this.estudio.notas().filter(({ pasajes }) => !faltanEn(pasajes, this.l.pasaje())).map(({ id }) => id),
+  );
 
-  protected existe(id: string): boolean {
-    return this.estudio.notas().some((nota) => nota.id === id);
-  }
-
-  protected ligar(evento: Event): void {
-    const nota = this.estudio.notas().find(({ id }) => id === (evento.target as HTMLSelectElement).value);
-    if (nota) this.estudio.cambiarNota(nota.id, { pasajes: [...nota.pasajes, this.l.pasaje()] });
+  protected ligar({ id, titulo, pasajes }: Nota): void {
+    const pasaje = this.l.pasaje();
+    this.estudio.cambiarNota(id, { pasajes: agregarPasaje(pasajes, pasaje) });
+    this.l.aviso.set({ texto: this.t().agregadoAlTopico(citaDe(pasaje, this.idioma()), titulo) });
   }
 
   /** Dos pasos: encontrar la opción y confirmar, porque lo público ayuda a los demás. */

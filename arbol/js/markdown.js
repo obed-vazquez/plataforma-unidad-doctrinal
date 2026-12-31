@@ -240,7 +240,29 @@
     };
   }
 
+  /* Los textos de los documentos y sus diagramas pesan más que todo el árbol: se
+     cargan la primera vez que alguien abre uno, no al entrar. */
+  var ARCHIVOS_DE_TEXTOS = ['datos/notas.cache.js', 'datos/notas-en.cache.js', 'datos/argdown.cache.js'];
+  var cargaDeTextos = null;
+  var hayTextos = false;
+
+  function conTextos() {
+    cargaDeTextos = cargaDeTextos || Promise.all(ARCHIVOS_DE_TEXTOS.map(function (ruta) {
+      return new Promise(function (listo) {
+        var guion = document.createElement('script');
+        guion.onload = guion.onerror = listo;
+        guion.src = ruta + '?v=20261231a';
+        document.head.appendChild(guion);
+      });
+    })).then(function () { hayTextos = true; });
+    return cargaDeTextos;
+  }
+
   function cargar(enlace) {
+    return conTextos().then(function () { return buscarTexto(enlace); });
+  }
+
+  function buscarTexto(enlace) {
     var clave = claveCache(enlace);
     if (!clave) {
       return Promise.resolve({ estado: 'vacia', html: '', markdown: '' });
@@ -381,6 +403,8 @@
 
   Arbol.Markdown = {
     cargar: cargar,
+    conTextos: conTextos,
+    hayTextos: function () { return hayTextos; },
     externalizarEnlaces: externalizarEnlaces,
     externalizarEnlacesHtml: externalizarEnlacesHtml,
     renderizar: renderizar,

@@ -1,13 +1,15 @@
 /* Pruebas de lo que no necesita el navegador: citas, texto, búsqueda, notas y copiado. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buscarEn, llana } from './modelo/busqueda.ts';
+import { buscarEn, consultar, llana, sinAcentos } from './modelo/busqueda.ts';
 import { FORMATO_INICIAL, componer } from './modelo/copiar.ts';
 import { LIBROS, buscarLibro, citaDe, direccionDe, leerCita } from './modelo/libros.ts';
 import { leerMarcado, partir, soloTexto } from './modelo/marcado.ts';
 import { aHtml, aMarkdown, sinFormato } from './modelo/markdown.ts';
 
 const capitulos: Record<string, number[]> = JSON.parse(readFileSync(new URL('./datos/capitulos.json', import.meta.url), 'utf8'));
+const busca = (textos: string[], busqueda: string, exacta = false, mayusculas = false) =>
+  buscarEn(textos.map(sinAcentos), consultar(busqueda, { exacta, mayusculas }));
 const lee = (texto: string) => leerCita(texto, (libro) => capitulos[libro]);
 const pasaje = (texto: string) => {
   const { pasaje } = lee(texto);
@@ -79,15 +81,31 @@ const PRUEBAS: Record<string, () => void> = {
   'la búsqueda ignora acentos y mayúsculas, pero no la «ñ»'() {
     assert.equal(llana('JEHOVÁ'), 'jehova');
     assert.equal(llana('Año'), 'año');
-    assert.deepEqual(buscarEn(['Porque de tal manera amó Dios al mundo'], 'AMO dios', true)[0].partes, [[{ desde: 21, hasta: 29 }]]);
+    assert.deepEqual(busca(['Porque de tal manera amó Dios al mundo'], 'AMO dios', true)[0].partes, [[{ desde: 21, hasta: 29 }]]);
+    assert.equal(busca(['al año siguiente'], 'ano').length, 0);
   },
-  'exactas en ese orden; inexactas en uno o dos versículos seguidos'() {
+  'la frase exacta en ese orden; sin ella, en uno o dos versículos seguidos'() {
     const textos = ['En el principio era el Verbo', 'Este era en el principio con Dios', 'Todas las cosas', 'por él fueron hechas'];
-    assert.equal(buscarEn(textos, 'principio el', true).length, 0);
-    assert.deepEqual(buscarEn(textos, 'verbo principio', false).map((h) => h.versiculos), [[1]]);
-    assert.deepEqual(buscarEn(textos, 'cosas hechas', false).map((h) => h.versiculos), [[3, 4]]);
-    assert.deepEqual(buscarEn(textos, 'verbo hechas', false), []);
-    assert.deepEqual(buscarEn(textos, '  ', false), []);
+    assert.equal(busca(textos, 'principio el', true).length, 0);
+    assert.equal(busca(textos, 'princ', true).length, 0);
+    assert.deepEqual(busca(textos, 'verbo principio').map((h) => h.versiculos), [[1]]);
+    assert.deepEqual(busca(textos, 'cosas hechas').map((h) => h.versiculos), [[3, 4]]);
+    assert.deepEqual(busca(textos, 'verbo hechas'), []);
+    assert.deepEqual(busca(textos, '  '), []);
+    assert.deepEqual(busca(textos, 'a'), []);
+  },
+  'la frase exacta puede distinguir mayúsculas'() {
+    const textos = ['El Señor dijo', 'dijo el señor'];
+    assert.equal(busca(textos, 'señor', true).length, 2);
+    assert.deepEqual(busca(textos, 'Señor', true, true).map((h) => h.versiculos), [[1]]);
+  },
+  'sin la frase exacta se admiten expresiones regulares, aunque estén a medias'() {
+    const textos = ['Jesús lloró', 'Jesucristo hombre', 'gracia y paz', 'amar (así)'];
+    assert.deepEqual(busca(textos, 'jesu(s|cristo)').map((h) => h.versiculos), [[1], [2]]);
+    assert.deepEqual(busca(textos, '(gracia y paz|hombre)$').map((h) => h.versiculos), [[2], [3]]);
+    assert.deepEqual(busca(textos, '(asi').map((h) => h.versiculos), [[4]]);
+    assert.deepEqual(busca(textos, 'x*'), []);
+    assert.deepEqual(busca(textos, 'jesu.. sus')[0].partes, [[{ desde: 0, hasta: 6 }]]);
   },
   'una nota se ve con formato y nunca ejecuta nada'() {
     assert.equal(aHtml('**Dios** es *amor*'), '<p><strong>Dios</strong> es <em>amor</em></p>');
@@ -117,11 +135,12 @@ const PRUEBAS: Record<string, () => void> = {
     assert.equal(aHtml(markdown), '<p>Dios <strong>es</strong> <a href="https://a.com/" target="_blank" rel="noopener nofollow">amor</a></p><ul><li>uno</li><li>dos</li></ul><blockquote>cita</blockquote>');
   },
   'se copia en el orden y con las partes que se eligieron'() {
-    const partes = { texto: 'Porque de tal manera…', cita: 'Juan 3:16', version: 'RV1909' };
-    assert.equal(componer(FORMATO_INICIAL, partes), '«Porque de tal manera…» — Juan 3:16 (RV1909)');
-    assert.equal(componer({ ...FORMATO_INICIAL, orden: ['version', 'cita', 'texto'] }, partes), 'RV1909 — Juan 3:16 — «Porque de tal manera…»');
+    const partes = { texto: 'Porque de tal manera…', cita: 'Juan 3:16', version: 'RV1602P' };
+    assert.equal(componer(FORMATO_INICIAL, partes), 'Juan 3:16 (RV1602P) — «Porque de tal manera…»');
+    assert.equal(componer({ ...FORMATO_INICIAL, orden: ['texto', 'cita', 'version'] }, partes), '«Porque de tal manera…» — Juan 3:16 (RV1602P)');
+    assert.equal(componer({ ...FORMATO_INICIAL, orden: ['version', 'cita', 'texto'] }, partes), 'RV1602P — Juan 3:16 — «Porque de tal manera…»');
     assert.equal(componer({ ...FORMATO_INICIAL, cita: false, version: false }, partes), 'Porque de tal manera…');
-    assert.equal(componer({ ...FORMATO_INICIAL, texto: false }, partes), 'Juan 3:16 (RV1909)');
+    assert.equal(componer({ ...FORMATO_INICIAL, texto: false }, partes), 'Juan 3:16 (RV1602P)');
   },
 };
 

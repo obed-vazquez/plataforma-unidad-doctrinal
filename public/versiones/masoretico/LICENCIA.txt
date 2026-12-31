@@ -1,0 +1,10 @@
+Texto masorético del Antiguo Testamento en hebreo (Códice de Leningrado)
+
+El texto es de dominio público. Los números de Strong tienen licencia
+Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb
+(revisión db6c5c9)
+
+Cambios respecto a la fuente: se pasó al formato de la plataforma, con la numeración
+de versículos de la KJV. Donde lo escrito y lo leído difieren, se usa lo leído (qere).

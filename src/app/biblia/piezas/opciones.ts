@@ -16,22 +16,12 @@ const TAMANO = { menor: 90, mayor: 130, paso: 10 };
   template: `
     <ul>
       <li><button type="button" class="opcion" (click)="l.abrirPanel('buscar')"><app-trazo n="buscar" /><b>{{ t().buscar }}</b><kbd>Ctrl F</kbd></button></li>
-      <li><button type="button" class="opcion" [attr.aria-pressed]="l.modo() === 'paralelo'" (click)="l.cambiarModo('paralelo')"><app-trazo n="paralelo" /><b>{{ t().paralelo }}</b></button></li>
-      <li><button type="button" class="opcion" [attr.aria-pressed]="l.modo() === 'comparar'" (click)="l.cambiarModo('comparar')"><app-trazo n="comparar" /><b>{{ t().comparar }}</b></button></li>
       <li><button type="button" class="opcion" (click)="l.abrirPanel('mis-notas')"><app-trazo n="lista" /><b>{{ t().misNotas }}</b><small>{{ estudio.notas().length }}</small></button></li>
       <li><button type="button" class="opcion" (click)="l.abrirPanel('ia')"><app-trazo n="ia" /><b>{{ estudio.datos().ia ? t().preguntar : t().conectarIa }}</b></button></li>
     </ul>
 
     <ul>
-      <li><button type="button" class="opcion" (click)="l.abrirPanel('texto')"><app-trazo n="texto" /><b>{{ t().textoDeLaBiblia }}</b></button></li>
-      <li>
-        <label class="interruptor"><span>{{ t().verNotas }}</span>
-          <input type="checkbox" role="switch" [checked]="estudio.ajustes().verNotas" (change)="estudio.ajustar({ verNotas: !estudio.ajustes().verNotas })"></label>
-      </li>
-      <li>
-        <label class="interruptor"><span>{{ t().verReferencias }}</span>
-          <input type="checkbox" role="switch" [checked]="estudio.ajustes().verReferencias" (change)="estudio.ajustar({ verReferencias: !estudio.ajustes().verReferencias })"></label>
-      </li>
+      <li><button type="button" class="opcion" (click)="l.abrirPanel('texto')"><app-trazo n="texto" /><b>{{ t().formatoDelTexto }}</b></button></li>
       <li>
         <label class="interruptor"><span>{{ t().temaOscuro }}</span>
           <input type="checkbox" role="switch" [checked]="tema() === 'oscuro'" (change)="plataforma.alternarTema()"></label>

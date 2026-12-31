@@ -180,14 +180,11 @@
     return medidorCampo;
   }
 
-  var _perfAltoMs = 0, _perfAltoMiss = 0; // TEMP-PERF
-
   function altoDeTexto(valor, ancho) {
     var texto = (valor == null || String(valor) === '') ? ' ' : String(valor);
     var clave = ancho + '\0' + texto;
     var hit = cacheAltoCampo.get(clave);
     if (hit != null) return hit;
-    var _t0 = performance.now(); // TEMP-PERF
     var el = asegurarMedidorCampo();
     el.style.width = Math.max(40, ancho) + 'px';
     el.value = texto;
@@ -196,7 +193,6 @@
     el.style.height = 'auto';
     if (cacheAltoCampo.size > 4000) cacheAltoCampo.clear();
     cacheAltoCampo.set(clave, h);
-    _perfAltoMs += performance.now() - _t0; _perfAltoMiss++; // TEMP-PERF
     return h;
   }
 
@@ -1305,26 +1301,14 @@
     return medidorEtiqueta;
   }
 
-  var _perfEtiqMs = 0, _perfEtiqMiss = 0; // TEMP-PERF
-
   function altoBloqueEtiqueta(texto, ancho, glosa) {
-    var _t0 = performance.now(); // TEMP-PERF
     var el = asegurarMedidorEtiqueta();
     el.style.font = glosa ? ('400 10px ' + lay().PILA) : fuenteEtiqueta();
     el.style.lineHeight = glosa ? '13px' : '15px';
     el.style.padding = glosa ? '0 4px 2px' : '1px 4px';
     el.style.width = Math.max(20, Math.ceil(ancho)) + 'px';
     el.textContent = texto || ' ';
-    var _r = Math.max(glosa ? 13 : 17, el.scrollHeight);
-    _perfEtiqMs += performance.now() - _t0; _perfEtiqMiss++; // TEMP-PERF
-    return _r;
-  }
-
-  function _perfReset() { // TEMP-PERF
-    _perfAltoMs = 0; _perfAltoMiss = 0; _perfEtiqMs = 0; _perfEtiqMiss = 0;
-  }
-  function _perfGet() { // TEMP-PERF
-    return { altoMs: _perfAltoMs, altoMiss: _perfAltoMiss, etiqMs: _perfEtiqMs, etiqMiss: _perfEtiqMiss };
+    return Math.max(glosa ? 13 : 17, el.scrollHeight);
   }
 
   /* Respuestas muy cercanas se tapan la etiqueta entre sí: la que está bajo el
@@ -2085,6 +2069,10 @@
   function tooltipDeNodo(nodo, datos) {
     if (!nodo) return null;
     if (!nodo.esControl && Arbol.Propuestas) {
+      if (Arbol.Propuestas.revisando()) {
+        return '<h4>' + escapar(tUI('comparandoTitulo', 'Estás comparando')) + '</h4><p>'
+          + escapar(tUI('comparandoDesc', 'Cierra la revisión para seguir editando.')) + '</p>';
+      }
       if (Arbol.Propuestas.tarjetaFija(nodo)) {
         return '<h4>' + escapar(tUI('enEsperaTitulo', 'En espera de revisión')) + '</h4><p>'
           + escapar(tUI('enEsperaDesc', 'Por ahora no se edita.')) + '</p>';
@@ -2950,8 +2938,6 @@
     pintarParte: pintarParte,
     glifoDeOjo: glifoDeOjo,
     pintarEtiquetaArista: pintarEtiquetaArista,
-    _perfReset: _perfReset, // TEMP-PERF
-    _perfGet: _perfGet, // TEMP-PERF
     quitarEtiquetaArista: quitarEtiquetaArista,
     dibujarAsas: dibujarAsas,
     seguirProximidad: seguirProximidad,

@@ -85,6 +85,7 @@ const es = {
     otra: 'Proponer otra mejora',
   },
   pie: 'Con fines educativos, teológicos y de difusión abierta de la Verdad Revelada.',
+  administradores: 'Administradores',
 };
 
 const en: typeof es = {
@@ -173,6 +174,7 @@ const en: typeof es = {
     otra: 'Propose another improvement',
   },
   pie: 'For education, theology and the open sharing of the Revealed Truth.',
+  administradores: 'Administrators',
 };
 
 export const TEXTOS = { es, en };

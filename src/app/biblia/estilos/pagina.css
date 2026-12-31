@@ -50,6 +50,8 @@ app-biblia {
     zoom: var(--pagina);
   }
 
+  :root[data-tema="claro"] & aside { background: linear-gradient(var(--fondo-2), #EDEBF7 60%, #F3EEEA); }
+
   .al-pie { display: none; }
 
   /* -------------------------------------------------------- avisos --- */
@@ -69,12 +71,12 @@ app-biblia {
   /* -------------------------------------------------------- tamaños --- */
 
   /* Con el riel a la vista, los recientes y los marcadores no se repiten en la barra. */
-  @media (min-width: 1400px) { .ud-propios .sin-riel { display: none; } }
-  @media (max-width: 1399px) { .riel { display: none; } }
+  &.con-riel .ud-propios .sin-riel { display: none; }
+  &:not(.con-riel) .riel { display: none; }
   @media (max-width: 1240px) { .ud-propios .nombre { display: none; } }
 
-  /* Más angosto, el panel se abre encima del texto. */
-  @media (max-width: 1099px) {
+  /* Cuando no cabe junto al texto, el panel se abre encima. */
+  &.panel-encima {
     .ud-propios .con-panel { display: none; }
     aside {
       position: fixed; z-index: 45; top: 0; right: 0; bottom: 0;
@@ -107,7 +109,7 @@ app-biblia {
     .al-pie button:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--oro); }
     .al-pie app-trazo svg { width: 22px; height: 22px; }
 
-    aside {
+    &.panel-encima aside {
       top: auto; left: 0;
       width: auto; max-width: none; max-height: calc(64dvh / var(--pagina)); padding-bottom: max(24px, env(safe-area-inset-bottom));
       border: 0; border-radius: 18px 18px 0 0;

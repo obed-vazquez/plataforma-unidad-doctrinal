@@ -47,15 +47,6 @@ export const VERSIONES: Version[] = [
     licencia: { es: 'Con permiso de sus editores', en: 'With permission from its publishers' },
   },
   {
-    id: 'rv1909',
-    sigla: 'RV1909',
-    nombre: 'Reina-Valera 1909',
-    idioma: 'es',
-    strong: true,
-    licencia: { es: 'Dominio público', en: 'Public domain' },
-    credito: { nombre: 'eBible.org', direccion: 'https://ebible.org/details.php?id=spaRV1909' },
-  },
-  {
     id: 'kjv',
     sigla: 'KJV',
     nombre: 'King James Version',
@@ -71,8 +62,17 @@ export const VERSIONES: Version[] = [
 
 /** Las que ya tienen su texto; las demás se anuncian, pero todavía no se pueden abrir. */
 export const LEGIBLES = VERSIONES.filter(({ id }) => (CON_TEXTO as string[]).includes(id));
-const primera = (lengua: IdiomaPlataforma) => LEGIBLES.find(({ idioma }) => idioma === lengua)!.id;
-export const POR_DEFECTO: Record<IdiomaPlataforma, string> = { es: primera('es'), en: primera('en') };
+
+/**
+ * La versión por defecto de cada idioma. Es el único lugar donde se dice: al cambiarla aquí cambia
+ * en toda la plataforma, menos para quien ya eligió la suya.
+ */
+const PRINCIPAL: Record<IdiomaPlataforma, string> = { es: 'rv1602p', en: 'kjv' };
+
+/** Si a la principal le falta su texto, la primera que se pueda leer. */
+const abrible = (lengua: IdiomaPlataforma) =>
+  (LEGIBLES.find(({ id }) => id === PRINCIPAL[lengua]) ?? LEGIBLES.find(({ idioma }) => idioma === lengua) ?? LEGIBLES[0]).id;
+export const POR_DEFECTO: Record<IdiomaPlataforma, string> = { es: abrible('es'), en: abrible('en') };
 export const ESPACIO_MAXIMO = 100 * 1024 * 1024;
 
 export const versionDe = (id: string): Version | undefined => LEGIBLES.find((version) => version.id === id);

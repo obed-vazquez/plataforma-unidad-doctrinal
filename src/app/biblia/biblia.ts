@@ -22,6 +22,7 @@ import { Globo } from './piezas/globo';
 import { Lateral } from './piezas/lateral';
 import { Marcadores, Recientes } from './piezas/listas';
 import { MenuVersion } from './piezas/menu-version';
+import { NotaAbierta } from './piezas/nota-abierta';
 import { Opciones } from './piezas/opciones';
 import { Selector } from './piezas/selector';
 import { Texto } from './piezas/texto';
@@ -37,7 +38,8 @@ const SEGUNDOS_DE_AVISO = 6;
 @Component({
   selector: 'app-biblia',
   imports: [
-    Acciones, Barra, Dialogos, Globo, Lateral, Marcadores, MenuVersion, Opciones, Recientes, Selector, Texto, Trazo,
+    Acciones, Barra, Dialogos, Globo, Lateral, Marcadores, MenuVersion, NotaAbierta, Opciones, Recientes, Selector, Texto,
+    Trazo,
   ],
   providers: [Lectura, Busqueda],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +49,9 @@ const SEGUNDOS_DE_AVISO = 6;
   styleUrls: ['./estilos/pagina.css', './estilos/texto.css', './estilos/menus.css', './estilos/panel.css', './estilos/dialogos.css'],
   host: {
     '[style.--pagina]': 'estudio.ajustes().pagina / 100',
+    '[class.con-riel]': 'l.conRiel()',
+    '[class.panel-encima]': 'l.panelEncima()',
+    '(window:resize)': 'l.pantalla.set(pantalla())',
     '(document:keydown)': 'alTeclear($event)',
     '(document:pointerdown)': 'alTocarFuera($event)',
   },
@@ -63,6 +68,11 @@ export class Biblia {
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
 
   protected readonly version = computed(() => versionDe(this.l.version())!);
+  /** «KJV» o «RV1602P, KJV»; de tres en adelante, cuántas son. */
+  protected readonly siglas = computed(() => {
+    const siglas = this.l.versiones().map((id) => versionDe(id)!.sigla);
+    return siglas.length > 2 ? this.t().cuantasVersiones(siglas.length) : siglas.join(', ');
+  });
   protected readonly vecinos = computed(() => {
     const { anterior, siguiente } = this.l.vecinos();
     const conTitulo = (lugar: typeof anterior) => lugar && { ...lugar, versiculos: [], titulo: tituloDe(lugar, this.idioma()) };
@@ -136,7 +146,7 @@ export class Biblia {
       versiculos: pedidos.filter((n) => n <= hay[numero - 1]),
     };
     const pedida = queryParams['v'] ? this.l.reconocerVersion(String(queryParams['v'])) : null;
-    if (pedida) this.l.version.set(pedida.id);
+    if (pedida) this.l.leerEn(pedida.id);
 
     const [primero] = pasaje.versiculos;
     const sigue = this.retomar && !primero && lectura.libro === pasaje.libro && lectura.capitulo === numero;
@@ -185,6 +195,8 @@ export class Biblia {
     } else if (evento.key === 'Escape') this.cerrarLoDeEncima();
   }
 
+  protected readonly pantalla = () => innerWidth;
+
   /** Cierra una cosa a la vez, de la más reciente a la lectura. */
   private cerrarLoDeEncima(): void {
     if (this.l.menu()) {
@@ -195,7 +207,7 @@ export class Biblia {
     else if (this.l.panel() !== 'versiculo') {
       this.l.panel.set('versiculo');
       this.l.encima.set(false);
-    } else if (this.l.encima() && matchMedia('(max-width: 1099px)').matches) this.l.encima.set(false);
+    } else if (this.l.encima() && this.l.panelEncima()) this.l.encima.set(false);
     else this.l.soltar();
   }
 

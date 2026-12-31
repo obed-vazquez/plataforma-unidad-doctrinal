@@ -5,6 +5,7 @@ const CUADRO = 'M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 
 const TRAZOS = {
   buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   paralelo: `${CUADRO}M12 4v16`,
+  alLado: 'M4.5 5h6v14h-6zM17.5 8.5v7M14 12h7',
   panel: `${CUADRO}M15 4v16`,
   comparar: 'M4 5h16M4 9h10M4 15h16M4 19h10',
   opciones: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
@@ -17,6 +18,8 @@ const TRAZOS = {
   compartir: 'M12 15V4M8 7.5l4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7',
   cerrar: 'M6 6l12 12M18 6L6 18',
   abajo: 'M7 10l5 5 5-5',
+  arriba: 'M7 14l5-5 5 5',
+  google: 'M20 12h-8M20 12a8 8 0 1 1-2.6-5.9',
   izquierda: 'M14.5 6l-6 6 6 6',
   derecha: 'M9.5 6l6 6-6 6',
   mas: 'M12 5v14M5 12h14',

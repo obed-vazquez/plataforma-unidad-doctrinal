@@ -2,7 +2,7 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 import { SEMILLA } from './datos/semilla';
 import { FORMATO_INICIAL, FormatoDeCopia } from './modelo/copiar';
 import { Lugar, Pasaje } from './modelo/libros';
-import { LEGIBLES, POR_DEFECTO, VersionPropia } from './modelo/versiones';
+import { POR_DEFECTO, VersionPropia, versionDe } from './modelo/versiones';
 
 export const COLORES = ['amarillo', 'verde', 'azul', 'rosa', 'naranja', 'morado'] as const;
 export type Color = (typeof COLORES)[number];
@@ -43,17 +43,18 @@ export interface Visita extends Pasaje {
 }
 
 export interface Ajustes {
-  fuente: 'literata' | 'figtree' | 'georgia' | 'sistema';
+  fuente: 'literata' | 'figtree' | 'lora' | 'merriweather' | 'garamond' | 'source' | 'noto' | 'atkinson';
   letra: number;
-  cursiva: boolean;
-  peso: 400 | 500 | 600;
+  peso: 400 | 500 | 700;
+  /** Lo ancho del texto, en pixeles; sin él ocupa toda la pantalla. */
+  ancho: number | null;
   justificado: boolean;
   corrido: boolean;
   columnas: number;
   rojo: boolean;
   verNotas: boolean;
+  verTopicos: boolean;
   verReferencias: boolean;
-  strong: boolean;
   strongLetra: number;
   strongPeso: 400 | 600;
   strongFuente: 'figtree' | 'literata';
@@ -70,16 +71,20 @@ export interface Datos {
   historial: Visita[];
   votos: Partial<Record<string, 1 | -1>>;
   reportadas: string[];
-  /** Ya leyó que sus notas son públicas. */
-  sabeQueSonPublicas: boolean;
+  /** Las notas nuevas son públicas. Quien no está de acuerdo no escribe notas, o pide que sean privadas. */
+  notasNuevas: 'publicas' | 'privadas' | 'ninguna';
   /** El último día que se preguntó por los marcadores en desuso. */
   preguntado: string;
   lectura: Visita;
   /** El primer versículo que estaba a la vista en esa lectura. */
   arriba: number;
-  porIdioma: Record<IdiomaPlataforma, string>;
-  paralelo: string[];
-  comparar: string[];
+  /** La que eligió la persona por defecto en cada idioma; sin ella, la de la plataforma. */
+  porIdioma: Partial<Record<IdiomaPlataforma, string>>;
+  /** Las que se leen a la vez, con cualquiera de las dos vistas. La primera es la principal. */
+  versiones: string[];
+  vista: 'paralelo' | 'comparar';
+  /** Las que se leen con sus números de Strong. */
+  conStrong: string[];
   propias: VersionPropia[];
   copia: FormatoDeCopia;
   ajustes: Ajustes;
@@ -90,15 +95,15 @@ export interface Datos {
 export const AJUSTES_INICIALES: Ajustes = {
   fuente: 'literata',
   letra: 20,
-  cursiva: false,
   peso: 400,
+  ancho: 780,
   justificado: false,
   corrido: false,
   columnas: 1,
   rojo: true,
   verNotas: true,
+  verTopicos: true,
   verReferencias: true,
-  strong: false,
   strongLetra: 12,
   strongPeso: 600,
   strongFuente: 'figtree',
@@ -112,7 +117,7 @@ export const CUENTA_INICIAL = { nombre: '', correo: 'persona@ejemplo.com' };
 export const MAXIMO_DE_MARCADORES = 10;
 const VISITAS = 5;
 const DIAS_EN_DESUSO = 30;
-const LLAVE = 'unidad-doctrinal.biblia';
+const LLAVE = 'unidad-doctrinal.biblia/v2';
 
 const ahora = () => new Date().toISOString();
 const hoy = () => ahora().slice(0, 10);
@@ -124,13 +129,14 @@ function iniciales(): Datos {
     cuenta: CUENTA_INICIAL,
     votos: {},
     reportadas: [],
-    sabeQueSonPublicas: false,
+    notasNuevas: 'publicas',
     preguntado: hoy(),
     lectura: { libro: 'jn', capitulo: 1, versiculos: [], version: primera },
     arriba: 0,
-    porIdioma: POR_DEFECTO,
-    paralelo: [POR_DEFECTO.es, POR_DEFECTO.en],
-    comparar: LEGIBLES.map(({ id }) => id),
+    porIdioma: {},
+    versiones: [primera],
+    vista: 'paralelo',
+    conStrong: [],
     propias: [],
     copia: FORMATO_INICIAL,
     ajustes: AJUSTES_INICIALES,
@@ -144,7 +150,15 @@ function guardados(): Datos {
   const base = iniciales();
   try {
     const leidos = JSON.parse(localStorage.getItem(LLAVE) ?? 'null') as Partial<Datos> | null;
-    return leidos ? { ...base, ...leidos, ajustes: { ...base.ajustes, ...leidos.ajustes } } : base;
+    if (!leidos) return base;
+    // Una versión que ya no se ofrece deja su lugar a la que se abre por defecto.
+    const versiones = (leidos.versiones ?? []).filter(versionDe);
+    return {
+      ...base,
+      ...leidos,
+      versiones: versiones.length ? versiones : base.versiones,
+      ajustes: { ...base.ajustes, ...leidos.ajustes },
+    };
   } catch {
     return base;
   }
@@ -185,7 +199,7 @@ export class Estudio {
 
   /** Quita lo que guardó la persona y conserva cómo le gusta leer. */
   borrarCuenta(): void {
-    const { ajustes, lectura, porIdioma, copia, panel } = this.todo();
+    const { ajustes, lectura, porIdioma, versiones, vista, conStrong, copia, panel } = this.todo();
     this.todo.set({
       ...iniciales(),
       ...DE_LA_CUENTA,
@@ -193,6 +207,9 @@ export class Estudio {
       ajustes,
       lectura,
       porIdioma,
+      versiones,
+      vista,
+      conStrong,
       copia,
       panel,
     });
@@ -227,14 +244,14 @@ export class Estudio {
 
   // --------------------------------------------------------- notas ---
 
-  crearNota(pasaje: Pasaje): string {
+  crearNota(pasaje: Pasaje, { titulo = '', texto = '' } = {}): string {
     const id = nuevoId();
     const nota: Nota = {
       id,
-      titulo: '',
-      texto: '',
+      titulo,
+      texto,
       pasajes: [pasaje],
-      publica: true,
+      publica: this.todo().notasNuevas !== 'privadas',
       creada: ahora(),
       cambiada: ahora(),
     };
@@ -245,6 +262,13 @@ export class Estudio {
   cambiarNota(id: string, cambio: Partial<Nota>): void {
     this.cambiar(({ notas }) => ({
       notas: notas.map((nota) => (nota.id === id ? { ...nota, ...cambio, cambiada: ahora() } : nota)),
+    }));
+  }
+
+  /** Deja una nota como estaba, aunque se haya borrado. */
+  reponerNota(nota: Nota): void {
+    this.cambiar(({ notas }) => ({
+      notas: notas.some(({ id }) => id === nota.id) ? notas.map((otra) => (otra.id === nota.id ? nota : otra)) : [nota, ...notas],
     }));
   }
 

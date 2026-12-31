@@ -463,7 +463,6 @@
   }
 
   function refrescar() {
-    var _t0 = performance.now(); // TEMP-PERF
     if (Estado.divulgacion === 'edicion' && Estado.grafo) {
       var fusionado = false;
       Estado.grafo.nodos.forEach(function (nodo) {
@@ -503,8 +502,6 @@
       editCampos: Estado.editCampos,
       estado: Estado
     };
-    var _t1 = performance.now(); // TEMP-PERF
-    if (Arbol.EditMode && Arbol.EditMode._perfReset) Arbol.EditMode._perfReset(); // TEMP-PERF
     var tamanos = new Map();
     visibles.forEach(function (id) {
       var nodo = grafoVista.nodos.get(id);
@@ -513,10 +510,8 @@
       var compuesto = Layout.componer(nodo, respuesta == null ? null : respuesta, contextoMedida);
       tamanos.set(id, { ancho: compuesto.ancho, alto: compuesto.alto });
     });
-    var _t2 = performance.now(); // TEMP-PERF
 
     var disposicion = Layout.calcular(grafoVista, visibles, aristasIds, tamanos, Estado.fijados);
-    var _t3 = performance.now(); // TEMP-PERF
 
     var destacadas = new Set(Estado.tradiciones);
     var caminoUsuario = Estado.caminoElegido();
@@ -549,17 +544,6 @@
       editTamanos: Estado.editTamanos,
       editCampos: Estado.editCampos
     });
-    var _t4 = performance.now(); // TEMP-PERF
-    if (visibles.size > 40) { // TEMP-PERF
-      var _perfEM = (Arbol.EditMode && Arbol.EditMode._perfGet) ? Arbol.EditMode._perfGet() : null; // TEMP-PERF
-      console.log('[perf] refrescar total=' + (_t4 - _t0).toFixed(0) // TEMP-PERF
-        + 'ms setup=' + (_t1 - _t0).toFixed(0) // TEMP-PERF
-        + ' medida(' + visibles.size + ' nodos)=' + (_t2 - _t1).toFixed(0) // TEMP-PERF
-        + ' layout=' + (_t3 - _t2).toFixed(0) // TEMP-PERF
-        + ' render=' + (_t4 - _t3).toFixed(0) // TEMP-PERF
-        + (_perfEM ? (' | altoDeTexto=' + _perfEM.altoMs.toFixed(0) + 'ms/' + _perfEM.altoMiss + 'miss' // TEMP-PERF
-          + ' etiquetaArista=' + _perfEM.etiqMs.toFixed(0) + 'ms/' + _perfEM.etiqMiss + 'llamadas') : '')); // TEMP-PERF
-    } // TEMP-PERF
 
     if (Arbol.EditMode) {
       Arbol.EditMode.marcarModo(enEdicion);
@@ -600,7 +584,6 @@
     if (!dom.btnVolver) return;
     var visible = Estado.divulgacion !== 'cuestionario' && historialRecorridos.length > 0;
     dom.btnVolver.hidden = !visible;
-    sincronizarAltoBarra();
   }
 
   function actualizarBarra(visibles) {
@@ -642,7 +625,6 @@
       dom.pestanaAnalisis.hidden = !(!Estado.panelAbierto && Estado.analisisContraido
         && Estado.pestana === 'analisis' && Estado.divulgacion !== 'cuestionario');
     }
-    sincronizarAltoBarra();
     document.documentElement.style.setProperty('--panel-ancho', Estado.panelAncho + 'px');
     sincronizarMenuRecorrido();
     if (dom.btnCompacto) {
@@ -2005,6 +1987,7 @@
     dom.audio.addEventListener('play', actualizarBotonMusica);
     dom.audio.addEventListener('pause', actualizarBotonMusica);
     actualizarBotonMusica();
+    if (!Estado.musica) return;
     var p = dom.audio.play();
     if (p && p.catch) {
       p.catch(function () {
@@ -2331,6 +2314,7 @@
   }
 
   function parcharDatosVivos() {
+    Propuestas.alEscribir();
     var op = editsEstado.ops[editsEstado.ops.length - 1];
     // Solo lo que cambia un texto se puede aplicar dos veces sin repetir nada.
     if (!op || !Estado.datos || !/^(rename|set\w+)$/.test(op.op)) return;
@@ -3664,7 +3648,7 @@
       alRedimensionar: redimensionarNodoEdicion,
       alBorrarNodoEdicion: borrarNodoEdicion,
       alOcultar: alternarOculto,
-      alVerPublicada: Propuestas.abrirPublicada,
+      alTocarSello: Propuestas.abrirDeSello,
       alAgregarCampo: agregarCampoEdicion,
       tooltipHTML: tooltipDeNodo,
       tooltipControl: tooltipDeControl,

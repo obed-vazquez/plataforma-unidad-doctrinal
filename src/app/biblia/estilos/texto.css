@@ -8,15 +8,19 @@ app-biblia {
     overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
   }
 
-  .hoja { max-width: 780px; margin-inline: auto; }
-  .hoja.columnado { max-width: 1240px; }
-  .hoja.paralelo { max-width: calc(320px + var(--columnas) * 420px); }
+  /* Lo ancho lo elige cada quien; con varias columnas, cada una necesita su lugar. */
+  .hoja { max-width: var(--ancho); margin-inline: auto; }
+  .hoja.columnado { max-width: max(var(--ancho), 1240px); }
+  .hoja.paralelo { max-width: max(var(--ancho), calc(320px + var(--columnas) * 420px)); }
+  .hoja.sin-limite { max-width: none; }
 
-  .hoja h1 { margin: 0 0 18px 52px; font: 700 38px/1.2 Literata, Georgia, serif; }
+  .titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 0 0 18px 52px; }
+  .hoja h1 { font: 700 38px/1.2 var(--fuente); }
+  .titulo .segmentos { width: auto; }
   .apunte { margin: -6px 0 18px 52px; font-size: 15px; color: var(--texto-3); }
 
   .capitulo {
-    font: var(--inclinacion) var(--peso) var(--letra)/1.65 var(--fuente);
+    font: var(--peso) var(--letra)/1.65 var(--fuente);
     font-optical-sizing: auto;
   }
 
@@ -32,7 +36,7 @@ app-biblia {
     transition: opacity .15s;
   }
   .verso:hover { background: var(--fondo-2); }
-  .verso.enfocado { background: var(--seleccion); box-shadow: inset 0 0 0 1.5px var(--oro); }
+  .verso.enfocado { background: color-mix(in srgb, var(--eleccion) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--eleccion-filo); }
   .atenuado .verso:not(.enfocado, :hover) { opacity: .45; }
 
   .numero {
@@ -40,10 +44,10 @@ app-biblia {
     height: calc(var(--letra) * 1.65);
     font: 600 14px/1 Figtree, sans-serif; color: var(--texto-3);
   }
-  .enfocado .numero { color: var(--oro); }
+  .enfocado .numero { color: var(--texto); }
 
   .celda { min-width: 0; }
-  .palabras { padding-block: .12em; border-radius: 3px; background: var(--entero, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .palabras { padding-block: .05em; border-radius: 3px; background: var(--entero, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
   /* Al seleccionar letras no se llevan los números ni las marcas. */
   .numero, .senales, .strong, .referencia, .poner-marcador, .sigla, .titulo-del-texto, .cabezas, .sin-versiculo, .celda.quieta { -webkit-user-select: none; user-select: none; }
@@ -54,19 +58,20 @@ app-biblia {
   .sin-rojo .cristo { color: inherit; }
   .sin-rojo .cristo.anadida { color: var(--texto-2); }
 
-  /* El filo deja ver el resaltado de abajo cuando dos se enciman. */
+  /* Va parejo: cubre también los números de Strong de las palabras resaltadas.
+     El filo deja ver el resaltado de abajo cuando dos se enciman. */
   .pintado {
-    padding-block: .12em;
+    /* Sin llegar al renglón de abajo, que taparía el filo. */
+    padding-block: .05em;
     background: linear-gradient(var(--filo), var(--filo)) 0 100% / 100% var(--grueso) no-repeat, var(--capa);
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
   }
-  .pintado.elegido { outline: 1.5px solid var(--oro); outline-offset: 1px; border-radius: 2px; }
+  .pintado.elegido { outline: 1.5px solid var(--eleccion-filo); outline-offset: 1px; border-radius: 2px; }
   .hallada { text-decoration: underline 2px var(--oro); text-underline-offset: .22em; }
-  .hallada:not(.pintado) { background: color-mix(in srgb, var(--oro) 26%, transparent); }
 
   .t::selection { background: var(--eleccion); color: var(--texto); }
 
-  .titulo-del-texto { display: block; margin-bottom: 4px; font: italic 400 17px/1.45 Literata, Georgia, serif; color: var(--texto-2); }
+  .titulo-del-texto { display: block; margin-bottom: 4px; font: italic 400 .86em/1.45 var(--fuente); color: var(--texto-2); }
   .sin-versiculo { font: 400 15px/1.5 Figtree, sans-serif; color: var(--texto-3); }
 
   /* -------------------------------------------------------- marcas --- */
@@ -80,6 +85,7 @@ app-biblia {
   .senal:hover { background: var(--superficie-2); }
   .senal svg { width: 16px; height: 16px; }
   .senal:is(.propia, .topico) { color: var(--oro); }
+  .senal.privada { color: var(--morado-filo); }
   .senal.ajena { color: var(--texto-3); }
   .senal.enlaces { min-width: 18px; margin-right: 1px; }
   .senal.enlaces::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); }
@@ -119,11 +125,11 @@ app-biblia {
   .corrido :is(.verso, .celda) { display: inline; padding: 0; }
   .corrido .verso, .corrido .verso.enfocado { background: none; box-shadow: none; }
   .corrido .verso.parrafo:not(:first-child)::before { content: ""; display: block; height: .8em; }
-  .hoja.corrido :is(h1, .apunte, .vecinos, .licencias) { margin-left: 0; }
+  .hoja.corrido :is(.titulo, .apunte, .vecinos, .licencias) { margin-left: 0; }
   .corrido .numero { display: inline-flex; height: auto; margin: 0 .3em 0 .35em; font-size: 13px; vertical-align: super; }
   .corrido .titulo-del-texto { margin-top: 4px; }
   .corrido .verso:hover .palabras { text-decoration: underline 1px var(--linea-2); text-underline-offset: .3em; }
-  .corrido .enfocado .palabras { padding-block: 0; border-radius: 0; background: linear-gradient(var(--oro), var(--oro)) 0 100% / 100% 2px no-repeat, var(--entero, var(--seleccion)); }
+  .corrido .enfocado .palabras { padding-block: 0; border-radius: 0; background: linear-gradient(var(--eleccion-filo), var(--eleccion-filo)) 0 100% / 100% 2px no-repeat, var(--entero, color-mix(in srgb, var(--eleccion) 40%, transparent)); }
   .corrido .poner-marcador { position: static; display: none; width: 24px; height: 24px; vertical-align: middle; }
   .corrido :is(.enfocado .poner-marcador, .poner-marcador[aria-pressed="true"]) { display: inline-grid; }
 
@@ -140,8 +146,9 @@ app-biblia {
     display: grid; margin-bottom: 10px; padding: 6px 36px 6px 0;
     background: var(--fondo); box-shadow: 0 -16px 0 var(--fondo);
   }
-  .cabezas label { position: relative; display: flex; align-items: center; margin-right: 20px; }
-  .cabezas label:first-child { grid-column: 2; }
+  .cabeza { display: flex; align-items: center; gap: 4px; min-width: 0; margin-right: 12px; }
+  .cabeza:first-child { grid-column: 2; }
+  .cabezas label { position: relative; display: flex; flex: 1; align-items: center; min-width: 0; }
   .cabezas label app-trazo { position: absolute; right: 10px; pointer-events: none; color: var(--texto-3); }
   .cabezas select {
     appearance: none;
@@ -151,15 +158,24 @@ app-biblia {
     font: 600 16px/1.2 Figtree, sans-serif; color: var(--texto); text-overflow: ellipsis;
     cursor: pointer;
   }
-  .cabezas .boton { position: absolute; top: 5px; right: -4px; }
+  .cabezas .otra { position: absolute; top: 5px; right: -6px; }
 
-  .modo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 22px; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
-  .modo h2 { font-size: 18px; }
-  .modo .boton { margin-left: auto; }
-  .comparar .verso { padding-block: 10px; }
+  /* Al comparar, cada versión va en su propio renglón con el nombre en una columna aparte:
+     así no se confunde con los números de Strong. */
+  .comparar .cabezas { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 52px; }
+  .comparar .cabeza { margin-right: 4px; }
+  .comparar .cabezas .otra { position: static; }
+  .comparar .verso { padding-block: 12px; }
+  .comparar .verso + .verso { border-top: 1px solid var(--linea); border-radius: 0; }
   .comparar .numero { grid-row: 1 / span 6; }
-  .comparar .celda { grid-column: 2; padding-block: 3px; }
-  .comparar .sigla { display: inline-block; margin-right: 10px; font: 700 13px/1 Figtree, sans-serif; letter-spacing: .02em; color: var(--oro); }
+  .comparar .celda { position: relative; grid-column: 2; min-height: 30px; padding-left: 106px; }
+  .comparar .celda + .celda { margin-top: 8px; }
+  .comparar .sigla {
+    position: absolute; top: calc(var(--letra) * .825 - 14px); left: 0;
+    width: 92px; padding: 6px 0; border-radius: 7px;
+    background: var(--superficie-2);
+    font: 700 15px/1.1 Figtree, sans-serif; text-align: center; color: var(--oro);
+  }
 
   /* ------------------------------------- antes y después del texto --- */
 
@@ -203,19 +219,22 @@ app-biblia {
   .hacer .doble .ud-boton + .ud-boton { min-width: 28px; margin-left: -6px; padding: 0 4px; }
   .hacer .doble .ud-boton + .ud-boton svg { width: 16px; height: 16px; }
   /* Con el panel a un lado, lo que se elige ya se ve ahí. */
-  @media (min-width: 1100px) { main:not(.sin-panel) .detalles { display: none; } }
+  &:not(.panel-encima) main:not(.sin-panel) .detalles { display: none; }
 
   @media (min-width: 701px) {
     .acciones { grid-template-columns: auto auto; }
     .que, .partes { grid-column: 1 / -1; }
   }
 
-  @media (max-width: 1099px) and (min-width: 701px) { main.encima .acciones { left: calc((100% - 380px) / 2); max-width: calc(100% - 404px); } }
+  @media (min-width: 701px) { &.panel-encima main.encima .acciones { left: calc((100% - 380px) / 2); max-width: calc(100% - 404px); } }
 
   @media (max-width: 760px) {
     .rollo { padding: 134px 14px 60px; }
-    .hoja h1 { margin-left: 38px; font-size: 30px; }
-    .apunte, .vacio, .vecinos, .licencias { margin-left: 38px; }
+    .hoja h1 { font-size: 30px; }
+    .comparar .cabezas { padding-left: 0; }
+    .comparar .celda { padding-left: 0; }
+    .comparar .sigla { position: static; display: table; width: auto; margin-bottom: 2px; padding: 4px 9px; }
+    .titulo, .apunte, .vacio, .vecinos, .licencias { margin-left: 38px; }
     .esperando { padding-left: 38px; }
     .verso { grid-template-columns: 30px minmax(0, 1fr); padding-right: 6px; scroll-margin-top: 130px; }
     .verso .poner-marcador:not([aria-pressed="true"]) { display: none; }
@@ -224,7 +243,9 @@ app-biblia {
     .paralelo .numero { font-size: 12px; }
     .paralelo .celda { padding-right: 4px; font-size: .86em; }
     .cabezas { top: -24px; padding-right: 40px; }
-    .cabezas label { margin-right: 4px; }
+    .cabeza { gap: 0; margin-right: 2px; }
+    .cabezas select { padding: 0 22px 0 8px; font-size: 14px; }
+    .cabezas label app-trazo { right: 3px; }
   }
   @media (max-width: 700px) {
     .acciones { right: 0; bottom: 0; left: 0; translate: none; width: auto; max-width: none; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }

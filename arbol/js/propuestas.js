@@ -44,8 +44,22 @@
   function nombreDe(datos, pid) {
     var p = postura(datos, pid);
     if (!p) return igual('');
-    if (p.is_unnamed) return { es: '(sin nombre)', en: '(unnamed)' };
+    if (p.is_unnamed) return sinNombre(datos, pid);
     return dos(datos, 'p.' + pid + '.label', p.label);
+  }
+
+  // Una postura sin nombre se reconoce por la respuesta que lleva a ella.
+  function sinNombre(datos, pid) {
+    var r = null;
+    var de = Object.keys(datos.questions).filter(function (qid) {
+      return (datos.questions[qid].answers || []).some(function (una) {
+        if (una.target_posture_id === pid) r = r || una;
+        return una.target_posture_id === pid;
+      });
+    })[0];
+    if (!r || !r.label) return { es: '(sin nombre)', en: '(unnamed)' };
+    var texto = dos(datos, 'a.' + de + '.' + r.key + '.label', r.label);
+    return { es: 'Sin nombre, respuesta «' + texto.es + '»', en: 'Unnamed, answer “' + texto.en + '”' };
   }
 
   function preguntaCorta(datos, qid) {
@@ -342,21 +356,35 @@
   function conTodo(edits) {
     var actuales = calcularCapas();
     if (!revisada) return Edits.aplicar(actuales.base, edits);
+    // Lo propio que aún no se envía también se ve al revisar: quien edita y luego
+    // compara espera encontrar sus cambios junto a los demás.
     var antes = actuales.oficial;
     var despues = conOperaciones(antes, revisada.propuesta.cambios);
     var cambios = comparar(antes, despues);
+    var conLoPropio = edits.ops.length ? conOperaciones(despues, edits.ops) : despues;
+    var propios = edits.ops.length ? comparar(despues, conLoPropio) : [];
     if (revisada.vista === 'hoy') {
       antes = JSON.parse(JSON.stringify(antes));
-      marcar(antes, cambios.filter(function (c) { return c.tipo !== 'agregado'; }), { tipo: 'hoy' });
+      marcar(antes, cambios.concat(propios).filter(function (c) { return c.tipo !== 'agregado'; }), { tipo: 'hoy' });
       return antes;
     }
-    marcar(despues, cambios, { tipo: 'revision' });
-    return despues;
+    marcar(conLoPropio, cambios, { tipo: 'revision' });
+    marcar(conLoPropio, propios, { tipo: 'borrador' });
+    return conLoPropio;
   }
 
   function borrador() {
     if (!app.edits().ops.length) return [];
     return comparar(calcularCapas().base, Edits.aplicar(calcularCapas().base, app.edits()));
+  }
+
+  /* Mientras se escribe el árbol no se vuelve a dibujar, pero la barra ya cuenta
+     el cambio, también al pasar de un campo a otro sin salir de la edición. */
+  var esperaBarra = null;
+  function alEscribir() {
+    if (!barra) return;
+    global.clearTimeout(esperaBarra);
+    esperaBarra = global.setTimeout(function () { barra.refrescar(); }, 250);
   }
 
   /* Pone al día las marcas del borrador y la barra. */
@@ -412,8 +440,9 @@
     return {
       tipo: marca.tipo,
       cambio: marca.cambio,
-      // Al tocar el sello de lo publicado se compara con lo oficial.
-      propuesta: publicada ? marca.propuesta : null,
+      // Al tocar el sello se abre la lista donde está ese cambio: la de su propuesta
+      // o la del borrador.
+      propuesta: publicada || marca.tipo === 'enviada' ? marca.propuesta : marca.tipo === 'borrador' ? 'borrador' : null,
       de: suClave,
       // Lo propio que aún no se envía se reconoce por el borde y el sello.
       texto: marca.tipo === 'borrador' ? '' : t(clave),
@@ -459,6 +488,8 @@
      dentro hasta que se decida: así ninguna propuesta depende de otra que quizá
      no se apruebe. */
   function fijo(nodo) {
+    // Lo que se revisa no se edita: para cambiarlo está «Corregir».
+    if (revisada) return true;
     var marca = tienda && (calcularCapas().base.marcas || {})[nodo];
     return !!marca && marca.cambio === 'agregado' && (marca.tipo === 'enviada' || marca.tipo === 'publicada');
   }
@@ -692,7 +723,8 @@
       },
       mostrar: function (p, vista) {
         revisada = p ? { propuesta: p, vista: vista } : null;
-        if (p) app.explorar();
+        // Quien estaba editando compara sin salir de Edición.
+        if (p && !app.enEdicion()) app.explorar();
         app.rehacer();
       },
       irA: function (cambio) {
@@ -720,6 +752,7 @@
     iniciar: iniciar,
     datos: datos,
     alPintar: alPintar,
+    alEscribir: alEscribir,
     marcaDe: marcaDe,
     TRAZO_DE_SELLO: TRAZO_DE_SELLO,
     sello: sello,
@@ -766,7 +799,11 @@
     },
     // El árbol cambia al entrar a Edición o salir de ella.
     cambiaConEdicion: function () { return !!tienda && tienda.revisando() && hayOcultos(conTodo(app.edits())); },
-    abrirPublicada: function (id, nodo) { if (barra) barra.abrirPublicada(id, nodo); },
+    abrirDeSello: function (id, nodo) {
+      if (!barra) return;
+      if (id === 'borrador') barra.abrirEnvio(nodo);
+      else barra.abrirPublicada(id, nodo);
+    },
     abrirEnvio: function () { if (barra) barra.abrirEnvio(); },
     cerrarRevision: function () { if (barra && revisada) barra.cerrar(); }
   };

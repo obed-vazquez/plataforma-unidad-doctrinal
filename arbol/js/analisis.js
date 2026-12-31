@@ -645,6 +645,16 @@
       return;
     }
 
+    if (!Arbol.Markdown.hayTextos()) {
+      contenedor.innerHTML = html + '<p class="md-estado"><em>' + escapar(t('mdCargando')) + '</em></p></div>';
+      Arbol.Markdown.conTextos().then(function () {
+        if (contenedor.getAttribute('data-ap-firma') !== firma) return;
+        contenedor.removeAttribute('data-ap-firma');
+        pintar(contenedor, contenedor._apSujeto, contenedor._apCtx);
+      });
+      return;
+    }
+
     var argdown = argdownDe(doc);
     var forma = argdown ? vista.forma : 'markdown';
     html += invitacion;

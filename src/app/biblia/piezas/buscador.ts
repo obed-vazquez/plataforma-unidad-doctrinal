@@ -1,31 +1,35 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injectable, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injectable, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Idioma } from '../../plataforma/idioma';
 import { Biblioteca } from '../biblioteca';
 import { Lectura } from '../lectura';
-import { buscarEn } from '../modelo/busqueda';
+import { buscarEn, consultar, sinAcentos } from '../modelo/busqueda';
 import { LIBROS, Pasaje, citaDe, libroDe } from '../modelo/libros';
 import { soloTexto } from '../modelo/marcado';
 import { versionDe } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
 import { Trazo } from './trazo';
 
-type Alcance = 'capitulo' | 'libro' | 'biblia';
+/** De lo más cercano a lo que se lee a lo más lejano, que es el orden en que se busca. */
+type Cerca = 'capitulo' | 'libro' | 'biblia';
+type Parte = { desde: number; hasta: number };
 
 interface Resultado {
   pasaje: Pasaje;
-  /** El texto partido en lo que coincide y lo que no. */
-  renglones: { numero: number; trozos: { texto: string; hallado: boolean }[] }[];
-  partes: Record<number, { desde: number; hasta: number }[]>;
+  cerca: Cerca;
+  textos: string[];
+  partes: Parte[][];
 }
 
 const POR_TANDA = 60;
+/** Cuánto se espera después de la última letra, para no buscar cada palabra a medio escribir. */
+const ESPERA = 250;
 
 /** La búsqueda y sus resultados, que siguen ahí al volver de uno de ellos. */
 @Injectable()
 export class Busqueda {
   readonly texto = signal('');
-  readonly alcance = signal<Alcance>('capitulo');
-  readonly exactas = signal(false);
+  readonly exacta = signal(false);
+  readonly mayusculas = signal(false);
   readonly resultados = signal<Resultado[]>([]);
   readonly cuantos = signal(POR_TANDA);
   /** Qué libro va leyendo, si todavía busca. */
@@ -35,56 +39,82 @@ export class Busqueda {
 
   private readonly biblioteca = inject(Biblioteca);
   private readonly l = inject(Lectura);
+  /** El texto de cada libro sin marcas ni acentos, para no prepararlo con cada letra que se escribe. */
+  private readonly preparados = new WeakMap<object, { textos: string[]; llanos: string[] }[]>();
   private turno = 0;
+  private espera = 0;
 
-  async buscar(): Promise<void> {
+  /** Busca cuando se deja de escribir. Una búsqueda nueva cancela la anterior. */
+  pedir(): void {
+    this.turno++;
+    clearTimeout(this.espera);
+    this.espera = window.setTimeout(() => void this.buscar(), ESPERA);
+  }
+
+  private async buscar(): Promise<void> {
     const turno = ++this.turno;
     const texto = this.texto().trim();
     const version = this.l.version();
+    const consulta = consultar(texto, { exacta: this.exacta(), mayusculas: this.mayusculas() });
     this.abierto.set(-1);
     this.cuantos.set(POR_TANDA);
-    if (!texto) {
-      this.resultados.set([]);
-      this.hecha.set(null);
-      this.leyendo.set(null);
-      return;
-    }
+    this.resultados.set([]);
+    this.hecha.set(consulta.length ? { texto, version } : null);
+    this.leyendo.set(null);
+    if (!consulta.length) return;
+
     const lugar = this.l.lugar();
-    const alcance = this.alcance();
-    const libros = alcance === 'biblia' ? LIBROS.map(({ id }) => id) : [lugar.libro];
-    const todos: Resultado[] = [];
-    for (const libro of libros) {
+    // Primero el capítulo, luego lo demás del libro y al final los demás libros.
+    const vueltas: { libro: string; cerca: Cerca }[] = [
+      { libro: lugar.libro, cerca: 'capitulo' },
+      { libro: lugar.libro, cerca: 'libro' },
+      ...LIBROS.filter(({ id }) => id !== lugar.libro).map(({ id }) => ({ libro: id, cerca: 'biblia' as const })),
+    ];
+    for (const { libro, cerca } of vueltas) {
       this.leyendo.set(libro);
       const leido = await this.biblioteca.pedir(version, libro);
-      // Se cambió la búsqueda mientras tanto: esta ya no interesa.
+      // Entre un libro y otro se atiende lo que se escribe.
+      await new Promise((sigue) => setTimeout(sigue));
       if (turno !== this.turno) return;
-      (leido?.c ?? []).forEach((versiculos, i) => {
-        if (!versiculos || (alcance === 'capitulo' && i + 1 !== lugar.capitulo)) return;
-        const textos = versiculos.map(soloTexto);
-        for (const { versiculos: numeros, partes } of buscarEn(textos, texto, this.exactas())) {
-          todos.push({
-            pasaje: { libro, capitulo: i + 1, versiculos: numeros },
-            renglones: numeros.map((numero, n) => ({ numero, trozos: senalar(textos[numero - 1], partes[n]) })),
-            partes: Object.fromEntries(numeros.map((numero, n) => [numero, partes[n]])),
-          });
+      if (!leido) continue;
+      const nuevos: Resultado[] = [];
+      this.preparar(leido).forEach(({ textos, llanos }, i) => {
+        if (cerca !== 'biblia' && (i + 1 === lugar.capitulo) !== (cerca === 'capitulo')) return;
+        for (const { versiculos, partes } of buscarEn(llanos, consulta)) {
+          nuevos.push({ pasaje: { libro, capitulo: i + 1, versiculos }, cerca, textos: versiculos.map((n) => textos[n - 1]), partes });
         }
       });
+      if (nuevos.length) this.resultados.update((todos) => [...todos, ...nuevos]);
     }
-    this.resultados.set(todos);
     this.leyendo.set(null);
-    this.hecha.set({ texto, version });
+  }
+
+  private preparar(libro: { c: string[][] }): { textos: string[]; llanos: string[] }[] {
+    let listo = this.preparados.get(libro);
+    if (!listo) {
+      listo = libro.c.map((versiculos) => {
+        const textos = (versiculos ?? []).map(soloTexto);
+        return { textos, llanos: textos.map(sinAcentos) };
+      });
+      this.preparados.set(libro, listo);
+    }
+    return listo;
   }
 
   abrir(i: number): void {
     const { pasaje, partes } = this.resultados()[i];
     const version = this.hecha()!.version;
     this.abierto.set(i);
-    this.l.halladas.set({ lugar: `${pasaje.libro}.${pasaje.capitulo}`, version, partes });
+    this.l.halladas.set({
+      lugar: `${pasaje.libro}.${pasaje.capitulo}`,
+      version,
+      partes: Object.fromEntries(pasaje.versiculos.map((numero, n) => [numero, partes[n]])),
+    });
     this.l.abrir(pasaje, version);
   }
 }
 
-function senalar(texto: string, partes: { desde: number; hasta: number }[]): { texto: string; hallado: boolean }[] {
+function senalar(texto: string, partes: Parte[]): { texto: string; hallado: boolean }[] {
   const trozos: { texto: string; hallado: boolean }[] = [];
   let desde = 0;
   for (const parte of partes) {
@@ -96,45 +126,55 @@ function senalar(texto: string, partes: { desde: number; hasta: number }[]): { t
   return trozos;
 }
 
-/** Buscar palabras en el capítulo, en el libro o en toda la Biblia. */
+/** Buscar en toda la Biblia mientras se escribe, empezando por lo que se está leyendo. */
 @Component({
   selector: 'app-buscador',
   imports: [Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form class="buscar" (submit)="$event.preventDefault(); b.buscar()">
+    <div class="buscar" role="search">
       <label class="campo con-icono">
         <app-trazo n="buscar" />
-        <input #campo type="search" enterkeyhint="search" autocomplete="off" [value]="b.texto()" [placeholder]="t().palabras" [attr.aria-label]="t().palabras" (input)="b.texto.set(campo.value)">
+        <input #campo type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" [value]="b.texto()" [placeholder]="t().palabras" [attr.aria-label]="t().palabras" (input)="b.texto.set(campo.value); b.pedir()">
       </label>
-      <div class="segmentos" role="radiogroup" [attr.aria-label]="t().donde">
-        @for (alcance of alcances(); track alcance.id) {
-          <label><input type="radio" name="alcance" [checked]="b.alcance() === alcance.id" (change)="b.alcance.set(alcance.id); b.buscar()"><span>{{ alcance.nombre }}</span></label>
-        }
-      </div>
+      <p class="regex" [class.sin-usar]="b.exacta()"><code>.*</code><span>{{ t().conRegex }}</span></p>
       <label class="interruptor">
-        <span>{{ t().fraseExacta }}<small>{{ b.exactas() ? t().fraseExactaSi : t().fraseExactaNo }}</small></span>
-        <input type="checkbox" role="switch" [checked]="b.exactas()" (change)="b.exactas.set(!b.exactas()); b.buscar()">
+        <span>{{ t().fraseExacta }}<small>{{ b.exacta() ? t().fraseExactaSi : t().fraseExactaNo }}</small></span>
+        <input type="checkbox" role="switch" [checked]="b.exacta()" (change)="b.exacta.set(!b.exacta()); b.pedir()">
       </label>
-      <button type="submit" class="boton principal chico">{{ t().buscar }}</button>
-    </form>
+      @if (b.exacta()) {
+        <label class="interruptor">
+          <span>{{ t().mayusculas }}<small>{{ t().mayusculasAyuda }}</small></span>
+          <input type="checkbox" role="switch" [checked]="b.mayusculas()" (change)="b.mayusculas.set(!b.mayusculas()); b.pedir()">
+        </label>
+      }
+    </div>
 
-    @if (b.leyendo(); as libro) {
-      <p class="tenue" role="status">{{ t().buscandoEn(nombre(libro)) }}</p>
-    } @else if (b.hecha(); as hecha) {
-      <p class="tenue" role="status">{{ t().resultados(b.resultados().length, hecha.texto) }} {{ sigla(hecha.version) }}.</p>
-      <ol class="resultados">
-        @for (resultado of b.resultados().slice(0, b.cuantos()); track $index) {
-          <li>
-            <button type="button" [attr.aria-current]="b.abierto() === $index ? 'true' : null" (click)="b.abrir($index)">
-              <b>{{ cita(resultado.pasaje) }}</b>
-              @for (renglon of resultado.renglones; track renglon.numero) {
-                <span>@for (trozo of renglon.trozos; track $index) {@if (trozo.hallado) {<mark>{{ trozo.texto }}</mark>} @else {{{ trozo.texto }}}}</span>
-              }
-            </button>
-          </li>
+    @if (b.hecha(); as hecha) {
+      <p class="tenue" role="status">
+        @if (b.leyendo(); as libro) {
+          {{ t().buscandoEn(nombre(libro), b.resultados().length) }}
+        } @else {
+          {{ t().resultados(b.resultados().length, hecha.texto) }} {{ sigla(hecha.version) }}.
         }
-      </ol>
+      </p>
+      @for (grupo of grupos(); track grupo.cerca) {
+        <section class="hallados">
+          <h3>{{ grupo.titulo }} <small>{{ grupo.cuantos }}</small></h3>
+          <ol class="resultados">
+            @for (resultado of grupo.filas; track resultado.i) {
+              <li>
+                <button type="button" [attr.aria-current]="b.abierto() === resultado.i ? 'true' : null" (click)="b.abrir(resultado.i)">
+                  <b>{{ resultado.cita }}</b>
+                  @for (renglon of resultado.renglones; track $index) {
+                    <span>@for (trozo of renglon; track $index) {@if (trozo.hallado) {<mark>{{ trozo.texto }}</mark>} @else {{{ trozo.texto }}}}</span>
+                  }
+                </button>
+              </li>
+            }
+          </ol>
+        </section>
+      }
       @if (b.resultados().length > b.cuantos()) {
         <button type="button" class="boton borde chico" (click)="b.cuantos.set(b.cuantos() + 120)">{{ t().verMas }}</button>
       }
@@ -148,11 +188,24 @@ export class Buscador {
   private readonly idioma = inject(Idioma).actual;
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
 
-  protected readonly alcances = computed<{ id: Alcance; nombre: string }[]>(() => [
-    { id: 'capitulo', nombre: this.l.titulo() },
-    { id: 'libro', nombre: this.t().todoElLibro },
-    { id: 'biblia', nombre: this.t().todaLaBiblia },
-  ]);
+  /** Los resultados que se enseñan, separados por lo cerca que están de lo que se lee. */
+  protected readonly grupos = computed(() => {
+    const [todos, idioma, t] = [this.b.resultados(), this.idioma(), this.t()];
+    const filas = todos.slice(0, this.b.cuantos()).map(({ pasaje, cerca, textos, partes }, i) => ({
+      i,
+      cerca,
+      cita: citaDe(pasaje, idioma),
+      renglones: textos.map((texto, n) => senalar(texto, partes[n])),
+    }));
+    return (['capitulo', 'libro', 'biblia'] as const)
+      .map((cerca) => ({
+        cerca,
+        titulo: t.cerca[cerca],
+        cuantos: todos.filter((resultado) => resultado.cerca === cerca).length,
+        filas: filas.filter((fila) => fila.cerca === cerca),
+      }))
+      .filter((grupo) => grupo.filas.length);
+  });
 
   constructor() {
     afterNextRender(() => {
@@ -160,17 +213,19 @@ export class Buscador {
       campo.focus({ preventScroll: true });
       campo.select();
     });
+    // Al cambiar de versión se busca lo mismo en la nueva.
+    effect(() => {
+      const version = this.l.version();
+      const hecha = this.b.hecha();
+      if (hecha && hecha.version !== version) this.b.pedir();
+    });
   }
 
   protected nombre(libro: string): string {
     return libroDe(libro).nombre[this.idioma()];
   }
 
-  protected cita(pasaje: Pasaje): string {
-    return citaDe(pasaje, this.idioma());
-  }
-
   protected sigla(version: string): string {
-    return versionDe(version)!.sigla;
+    return versionDe(version)?.sigla ?? '';
   }
 }

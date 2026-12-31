@@ -52,7 +52,6 @@
     es: '¿El hombre puede entender lo que la Biblia expresa sobre al menos una cosa?',
     en: 'Can man understand what the Bible says about at least one thing?'
   };
-  var SIN_NOMBRE = { es: '(sin nombre)', en: '(unnamed)' };
   var MIGUEL = { es: '¿Jesús es el arcángel Miguel?', en: 'Is Jesus the archangel Michael?' };
   var ADOPCION = { es: '¿Dios adoptó a Jesús como hijo?', en: 'Did God adopt Jesus as his son?' };
   var SIN_TEXTO = { es: '', en: '' };
@@ -231,8 +230,8 @@
       cambios: [{ op: 'removeSubtree', postureIds: ['P114', 'P115'], questionIds: ['Q59'] }],
       resumen: [
         { tipo: 'quitado', que: 'pregunta', titulo: ENTENDER, nodo: 'q:Q59', campos: [] },
-        { tipo: 'quitado', que: 'postura', titulo: SIN_NOMBRE, nodo: 'p:P114', campos: [] },
-        { tipo: 'quitado', que: 'postura', titulo: SIN_NOMBRE, nodo: 'p:P115', campos: [] }
+        { tipo: 'quitado', que: 'postura', titulo: { es: 'Sin nombre, respuesta «Sí»', en: 'Unnamed, answer “Yes”' }, nodo: 'p:P114', campos: [] },
+        { tipo: 'quitado', que: 'postura', titulo: { es: 'Sin nombre, respuesta «No»', en: 'Unnamed, answer “No”' }, nodo: 'p:P115', campos: [] }
       ]
     },
     {

@@ -28,9 +28,20 @@ app-biblia {
   /* ----------------------------------------------- formato y versión --- */
 
   .ordenar { display: grid; gap: 6px; }
-  .ordenar li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px 0 10px; border-radius: 12px; background: var(--superficie-2); cursor: grab; }
-  .ordenar li.arrastrada { opacity: .5; }
-  .ordenar li > app-trazo { color: var(--texto-3); }
+  .ordenar li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px 0 10px; border-radius: 12px; background: var(--superficie-2); }
+  .ordenar li.arrastrada { box-shadow: 0 0 0 1.5px var(--oro), var(--ud-sombra-panel); }
+  .asa { display: grid; place-items: center; align-self: stretch; width: 30px; margin-left: -6px; color: var(--texto-3); cursor: grab; touch-action: none; }
+  .asa:hover { color: var(--texto); }
+  .arrastrada .asa { cursor: grabbing; }
+  /* Un solo control: cada flecha ocupa la mitad del alto del renglón. */
+  .flechas { display: grid; grid-template-rows: 1fr 1fr; align-self: stretch; width: 34px; margin-block: 4px; }
+  .flechas button { display: grid; place-items: center; min-height: 0; padding: 0; border-radius: 6px; color: var(--texto-2); }
+  .flechas button:hover { background: var(--superficie); color: var(--texto); }
+  .flechas button:disabled { opacity: .3; cursor: default; }
+  .flechas svg { width: 17px; height: 17px; }
+  .con-google svg { width: 20px; height: 20px; }
+  .o-bien { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--texto-3); }
+  .o-bien::before, .o-bien::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
   .ordenar label { display: flex; flex: 1; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
   .ordenar input { margin: 0; }
   .cuadro figure { display: grid; gap: 6px; }

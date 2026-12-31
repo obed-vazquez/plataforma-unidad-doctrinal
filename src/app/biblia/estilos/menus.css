@@ -125,6 +125,18 @@ app-biblia {
   .versiones { display: grid; gap: 8px; margin: 12px 0; }
   .versiones li { padding: 4px 4px 8px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--linea); }
   .versiones li.elegida { box-shadow: inset 0 0 0 1.5px var(--oro); }
+  .de-version { display: flex; align-items: center; gap: 4px; }
+  .de-version .opcion { flex: 1; min-width: 0; }
+  .al-lado[aria-pressed="true"] { color: var(--oro); }
+  /* El «+» de Strong: se ve encendido cuando la versión se lee con sus números. */
+  .mas-strong {
+    display: grid; flex: none; place-items: center;
+    width: 30px; min-width: 30px; height: 30px; padding: 0;
+    border-radius: 8px;
+    font: 700 19px/1 Figtree, sans-serif; color: var(--texto-3);
+  }
+  .mas-strong:hover { background: var(--superficie-2); color: var(--texto); }
+  .mas-strong[aria-pressed="true"] { background: var(--oro); color: var(--fondo); }
   .versiones .opcion { align-items: baseline; gap: 14px; }
   .versiones .opcion b { flex: none; width: 74px; }
   .versiones .opcion span { font-weight: 500; color: var(--texto); }

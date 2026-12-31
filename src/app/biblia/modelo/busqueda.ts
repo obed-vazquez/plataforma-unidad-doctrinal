@@ -27,44 +27,96 @@ export function palabrasDe(texto: string): Palabra[] {
   }));
 }
 
-/**
- * Exactas: las palabras juntas y en ese orden, dentro de un versículo.
- * Inexactas: todas, en cualquier orden, en un versículo o repartidas en dos seguidos.
- */
-export function buscarEn(versiculos: string[], busqueda: string, exactas: boolean): Hallazgo[] {
-  const buscadas = palabrasDe(busqueda).map((p) => p.llana);
-  if (!buscadas.length) return [];
-  // Descarta de prisa lo que no tiene ninguna de las palabras.
-  const llanos = versiculos.map((texto) => llana(texto).replaceAll('’', "'"));
-  const candidato = (i: number) => (exactas ? buscadas.every((b) => llanos[i].includes(b)) : buscadas.some((b) => llanos[i].includes(b)));
+/** Igual que «llana», pero conserva las mayúsculas. Cada letra queda en el mismo lugar. */
+export const sinAcentos = (texto: string): string =>
+  texto.normalize('NFD').replace(MARCAS, '').normalize('NFC').replaceAll('’', "'");
 
-  if (exactas) {
-    return versiculos.flatMap((texto, i) => {
-      if (!candidato(i)) return [];
-      const palabras = palabrasDe(texto);
-      const partes = palabras.flatMap((palabra, p) =>
-        buscadas.every((b, k) => palabras[p + k]?.llana === b)
-          ? [{ desde: palabra.desde, hasta: palabras[p + buscadas.length - 1].hasta }]
-          : [],
-      );
-      return partes.length ? [{ versiculos: [i + 1], partes: [partes] }] : [];
-    });
+export interface Modo {
+  /** Las palabras completas, juntas y en ese orden, dentro de un versículo. */
+  exacta: boolean;
+  /** Distingue mayúsculas de minúsculas. Solo cuenta con la frase exacta. */
+  mayusculas: boolean;
+}
+
+/** Lo que se busca, ya preparado: cada expresión tiene que estar para que haya un hallazgo. */
+export type Consulta = RegExp[];
+
+const literal = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Separa por los espacios que no están dentro de un paréntesis o de unos corchetes. */
+function separar(busqueda: string): string[] {
+  const partes = [''];
+  let dentro = 0;
+  for (let i = 0; i < busqueda.length; i++) {
+    const letra = busqueda[i];
+    if (letra === '\\') {
+      partes[partes.length - 1] += letra + (busqueda[++i] ?? '');
+      continue;
+    }
+    if (letra === '(' || letra === '[') dentro++;
+    else if (letra === ')' || letra === ']') dentro = Math.max(0, dentro - 1);
+    if (/\s/.test(letra) && !dentro) partes.push('');
+    else partes[partes.length - 1] += letra;
   }
+  return [...new Set(partes.filter(Boolean))];
+}
 
-  const unicas = [...new Set(buscadas)];
-  const encontradas = versiculos.map((texto, i) =>
-    candidato(i) ? palabrasDe(texto).filter((palabra) => unicas.includes(palabra.llana)) : [],
-  );
-  const completo = (...indices: number[]) => {
-    const hay = new Set(indices.flatMap((i) => encontradas[i].map((p) => p.llana)));
-    return hay.size === unicas.length;
-  };
-  const partes = (i: number) => encontradas[i].map(({ desde, hasta }) => ({ desde, hasta }));
+/**
+ * Sin la frase exacta, cada palabra es una expresión regular y todas tienen que estar, en cualquier
+ * orden. Lo que no es una expresión válida, como un paréntesis a medio escribir, se busca tal cual.
+ */
+export function consultar(busqueda: string, { exacta, mayusculas }: Modo): Consulta {
+  const texto = sinAcentos(busqueda.trim());
+  if (exacta) {
+    const palabras = palabrasDe(texto).map(({ desde, hasta }) => literal(texto.slice(desde, hasta)));
+    if (!palabras.length) return [];
+    return [new RegExp(`(?<![\\p{L}\\p{N}])${palabras.join('[^\\p{L}\\p{N}]+')}(?![\\p{L}\\p{N}])`, mayusculas ? 'gu' : 'giu')];
+  }
+  const partes = separar(texto);
+  // Una sola letra está en casi todos los versículos.
+  if (!partes.some((parte) => parte.length > 1)) return [];
+  return partes.map((parte) => {
+    try {
+      return new RegExp(parte, 'giu');
+    } catch {
+      return new RegExp(literal(parte), 'giu');
+    }
+  });
+}
+
+function partesDe(texto: string, expresion: RegExp): { desde: number; hasta: number }[] {
+  const partes = [];
+  for (const { index, 0: hallado } of texto.matchAll(expresion)) {
+    if (hallado) partes.push({ desde: index, hasta: index + hallado.length });
+  }
+  return partes;
+}
+
+/** Junta las que se enciman, para señalarlas una sola vez. */
+function unir(partes: { desde: number; hasta: number }[]): { desde: number; hasta: number }[] {
+  const juntas: { desde: number; hasta: number }[] = [];
+  for (const parte of [...partes].sort((a, b) => a.desde - b.desde)) {
+    const ultima = juntas.at(-1);
+    if (ultima && parte.desde < ultima.hasta) ultima.hasta = Math.max(ultima.hasta, parte.hasta);
+    else juntas.push({ ...parte });
+  }
+  return juntas;
+}
+
+/**
+ * Busca en los versículos de un capítulo, que se reciben ya sin acentos. Varias palabras pueden
+ * estar en un versículo o repartidas en dos seguidos.
+ */
+export function buscarEn(llanos: string[], consulta: Consulta): Hallazgo[] {
+  if (!consulta.length) return [];
+  const encontradas = llanos.map((texto) => consulta.map((expresion) => partesDe(texto, expresion)));
+  const completo = (...indices: number[]) => consulta.every((_, k) => indices.some((i) => encontradas[i][k].length));
+  const partes = (i: number) => unir(encontradas[i].flat());
 
   const hallazgos: Hallazgo[] = [];
-  versiculos.forEach((_, i) => {
+  llanos.forEach((_, i) => {
     if (completo(i)) hallazgos.push({ versiculos: [i + 1], partes: [partes(i)] });
-    else if (i + 1 < versiculos.length && !completo(i + 1) && completo(i, i + 1)) {
+    else if (consulta.length > 1 && i + 1 < llanos.length && !completo(i + 1) && completo(i, i + 1)) {
       hallazgos.push({ versiculos: [i + 1, i + 2], partes: [partes(i), partes(i + 1)] });
     }
   });

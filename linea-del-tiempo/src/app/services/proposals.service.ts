@@ -127,9 +127,12 @@ export class ProposalsService {
 
   /** Turns edit mode on or off. What was being reviewed or compared is put away: it is edited over the visitor's own view. */
   toggleEditing(): void {
-    if (!this.editing() && this.reviewing()) this.bar?.cerrar();
-    this.editing.set(!this.editing());
+    const on = !this.editing();
+    if (on && this.reviewing()) this.bar?.cerrar();
+    this.editing.set(on);
   }
+  /** Whoever was editing goes back to it when the review is closed. */
+  private backToEditing = false;
 
   /** Puts the draft bar and the panels of the platform on the page. */
   mount(): void {
@@ -166,7 +169,13 @@ export class ProposalsService {
       reservado,
       mostrar: (proposal, view) => {
         this.form.set(null);
-        if (proposal) this.editing.set(false);
+        if (proposal && this.editing()) {
+          this.backToEditing = true;
+          this.editing.set(false);
+        } else if (!proposal && this.backToEditing) {
+          this.backToEditing = false;
+          this.editing.set(true);
+        }
         this.reviewing.set(proposal && { proposal, today: view === 'hoy' });
         this.refresh();
       },
@@ -194,9 +203,10 @@ export class ProposalsService {
     return host ? host.id : null;
   }
 
-  /** Compares something published under review with what is official: opens its panel. */
-  compare(proposal: string, id: string): void {
-    this.bar?.abrirPublicada(proposal, id);
+  /** Opens the list where a change is: the one of its proposal, or the visitor's own changes. */
+  openList(mark: ItemMark, id: string): void {
+    if (mark.kind === 'draft') this.bar?.abrirEnvio(id);
+    else this.bar?.abrirPublicada(mark.proposal, id);
   }
 
   // ── layers ────────────────────────────────────────────────
@@ -208,6 +218,8 @@ export class ProposalsService {
     if (review) {
       const { proposal, today } = review;
       out.push({ changes: safe(proposal.cambios), mark: { kind: 'review', author: proposal.nombre, proposal: proposal.id }, onlyMark: today });
+      // one's own changes are seen next to the ones being compared
+      if (withDraft && this.draft().length) out.push({ changes: safe(this.draft()), mark: { kind: 'draft', author: '', proposal: '' }, onlyMark: today });
       return out;
     }
     for (const p of marcadas) {

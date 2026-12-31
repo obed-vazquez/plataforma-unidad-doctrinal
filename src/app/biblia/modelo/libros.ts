@@ -206,6 +206,18 @@ export function direccionDe({ libro, capitulo, versiculos }: Pasaje): string {
 
 export const claveDe = (libro: string, capitulo: number, versiculo: number): string => `${libro}.${capitulo}.${versiculo}`;
 
+/** Los versículos de un pasaje que todavía no están entre otros, o «null» si ya están todos. */
+export function faltanEn(pasajes: Pasaje[], { libro, capitulo, versiculos }: Pasaje): Pasaje | null {
+  const nuevos = versiculos.filter((n) => !pasajes.some((p) => p.libro === libro && p.capitulo === capitulo && p.versiculos.includes(n)));
+  return nuevos.length ? { libro, capitulo, versiculos: nuevos } : null;
+}
+
+/** Agrega un pasaje a otros sin repetir versículos. */
+export function agregarPasaje(pasajes: Pasaje[], pasaje: Pasaje): Pasaje[] {
+  const nuevo = faltanEn(pasajes, pasaje);
+  return nuevo ? [...pasajes, nuevo] : pasajes;
+}
+
 export function deClave(clave: string): Pasaje {
   const [libro, capitulo, versiculo] = clave.split('.');
   return { libro, capitulo: +capitulo, versiculos: [+versiculo] };

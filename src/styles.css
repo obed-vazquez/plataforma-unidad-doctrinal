@@ -29,7 +29,9 @@
 
   /* Texto de la Biblia: las palabras de Cristo y lo que se selecciona */
   --cristo: #FF9189;
-  --eleccion: #80641F;
+  /* Gris, que no está entre los colores para resaltar: así nunca se confunden. */
+  --eleccion: #5C6781;
+  --eleccion-filo: #C3CCDF;
   --peligro: #FF9A8F;
 
   /* Círculo del árbol */
@@ -42,11 +44,11 @@
 }
 
 :root[data-tema="claro"] {
-  --fondo: #F6F8FC;
-  --fondo-2: #EBEFF7;
+  --fondo: #EEF2FA;
+  --fondo-2: #E3EAF7;
   --superficie: #FFFFFF;
-  --superficie-2: #E6EBF5;
-  --linea: #D3DBE9;
+  --superficie-2: #E1E8F5;
+  --linea: #CAD4E6;
   --linea-2: #A9B5CB;
   --texto: #141C2E;
   --texto-2: #435069;
@@ -56,7 +58,7 @@
 
   --amarillo: #FFE7A8;
   --verde: #C6EFD8;
-  --azul: #CFE1FF;
+  --azul: #BDD5FF;
   --rosa: #FBD3E3;
   --naranja: #FFD9BD;
   --morado: #E3DAFC;
@@ -68,7 +70,8 @@
   --morado-filo: #8460DB;
 
   --cristo: #BF0B0B;
-  --eleccion: #FFDC82;
+  --eleccion: #C3CAD8;
+  --eleccion-filo: #56617A;
   --peligro: #B3261E;
 
   --circulo-oro: #C58A12;
@@ -89,7 +92,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-body { margin: 0; background: var(--fondo); }
+html { background: var(--fondo); }
+body { margin: 0; }
+
+/* En el tema claro, los tonos quedan fijos detrás de lo que se recorre. */
+:root[data-tema="claro"] body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--ud-lienzo); }
 
 app-root {
   container: pagina / inline-size;
@@ -97,7 +104,6 @@ app-root {
   position: relative;
   min-height: 100vh;
   overflow-x: clip;
-  background: var(--fondo);
   color: var(--texto);
   font: 400 17px/1.55 Figtree, "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;

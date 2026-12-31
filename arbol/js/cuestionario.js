@@ -394,6 +394,13 @@
     if (Arbol.Markdown && Arbol.Markdown.pintarCola) {
       Arbol.Markdown.pintarCola(raiz);
     }
+    // Los documentos que tienen diagrama se saben hasta que cargan los textos.
+    var insignias = raiz.querySelectorAll('.quiz-analisis-insignia');
+    if (insignias.length) Arbol.Markdown.conTextos().then(function () {
+      insignias.forEach(function (insignia) {
+        insignia.hidden = !Arbol.Analisis.argdownDe({ vault_path: insignia.dataset.ruta });
+      });
+    });
   }
 
   function preguntasPendientes(estado) {
@@ -644,9 +651,9 @@
       }
     } else {
       html += '<ul class="quiz-analisis-docs">' + docs.analisis.map(function (enlace) {
-        var conDiagrama = A && A.argdownDe(enlace);
         return '<li>' + escapar(enlace.label || String(enlace.vault_path || '').split('/').pop().replace(/\.md$/i, ''))
-          + (conDiagrama ? ' <span class="quiz-analisis-insignia">' + escapar(t('apFormaDiagrama')) + '</span>' : '')
+          + ' <span class="quiz-analisis-insignia" data-ruta="' + escapar(enlace.vault_path || '') + '" hidden>'
+          + escapar(t('apFormaDiagrama')) + '</span>'
           + '</li>';
       }).join('') + '</ul>';
     }

@@ -88,7 +88,7 @@ const versiones = readdirSync(join(RAIZ, 'public/versiones'));
 writeFileSync(join(RAIZ, 'dist/datos/versiones.json'), JSON.stringify(versiones));
 if (!versiones.includes('rv1602p')) {
   console.warn('Falta el texto de la RV1602P en public/versiones/rv1602p, que no se guarda en el repositorio. '
-    + 'La Biblia se abrirá en español con la RV1909.');
+    + 'Sin él, la Biblia no tiene ninguna versión en español y se abre con la KJV.');
 }
 const documentos = prepararDocumentos(join(RAIZ, 'dist/documentos'));
 writeFileSync(join(RAIZ, 'dist/datos/documentos.json'), JSON.stringify(documentos));

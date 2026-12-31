@@ -9,16 +9,9 @@ import { Lugar, tituloDe } from '../modelo/libros';
 import { Trozo } from '../modelo/marcado';
 import { LEGIBLES } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
+import { FUENTES, traerFuentes } from './fuentes';
 import { leerSeleccion } from './seleccion';
 import { Trazo } from './trazo';
-
-/** Los estilos de letra que se pueden elegir, con lo que ya está cargado o tiene el dispositivo. */
-export const FUENTES = {
-  literata: 'Literata, Georgia, serif',
-  figtree: 'Figtree, "Segoe UI", sans-serif',
-  georgia: 'Georgia, "Times New Roman", serif',
-  sistema: 'system-ui, sans-serif',
-};
 
 /** El capítulo: en una versión, en columnas paralelas o una versión debajo de otra. */
 @Component({
@@ -41,7 +34,6 @@ export class Texto {
 
   protected readonly legibles = LEGIBLES;
   protected readonly renglones = Array.from({ length: 9 }, (_, i) => 62 + ((i * 37) % 36));
-  protected readonly fuentes = FUENTES;
 
   protected readonly enfocados = computed(() => new Set(this.l.enfocados()));
 
@@ -65,6 +57,8 @@ export class Texto {
   private rodando = 0;
 
   constructor() {
+    effect(() => traerFuentes([this.estudio.ajustes().fuente]));
+
     // Al llegar a un pasaje, se coloca en cuanto está su texto.
     effect(() => {
       const meta = this.l.colocar();
@@ -107,13 +101,13 @@ export class Texto {
   protected estilo(): Record<string, string | number> {
     const a = this.estudio.ajustes();
     return {
-      '--fuente': FUENTES[a.fuente],
+      '--fuente': (FUENTES[a.fuente] ?? FUENTES.literata).familia,
+      '--ancho': `${a.ancho ?? 0}px`,
       '--letra': `${a.letra}px`,
       '--peso': a.peso,
-      '--inclinacion': a.cursiva ? 'italic' : 'normal',
       '--strong-letra': `${a.strongLetra}px`,
       '--strong-peso': a.strongPeso,
-      '--strong-fuente': FUENTES[a.strongFuente],
+      '--strong-fuente': FUENTES[a.strongFuente].familia,
       '--columnas': this.l.modo() === 'leer' ? a.columnas : this.l.columnas().length,
     };
   }
@@ -150,16 +144,8 @@ export class Texto {
 
   // ------------------------------------------- versiones a la vez ---
 
-  protected cambiarColumna(i: number, evento: Event): void {
-    const id = (evento.target as HTMLSelectElement).value;
-    this.estudio.cambiar(({ paralelo }) => ({ paralelo: paralelo.map((anterior, n) => (n === i ? id : anterior === id ? paralelo[i] : anterior)) }));
-  }
-
-  protected alternarVersion(id: string): void {
-    this.estudio.cambiar(({ comparar }) => {
-      const quedan = comparar.includes(id) ? comparar.filter((otra) => otra !== id) : [...comparar, id];
-      return { comparar: quedan.length ? quedan : comparar };
-    });
+  protected cambiarColumna(id: string, evento: Event): void {
+    this.l.cambiarVersion(id, (evento.target as HTMLSelectElement).value);
   }
 
   // --------------------------------------------- elegir del texto ---

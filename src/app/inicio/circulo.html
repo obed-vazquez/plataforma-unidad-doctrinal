@@ -1,4 +1,7 @@
-<svg class="circulo" viewBox="-520 -520 1040 1040" role="img" [attr.aria-label]="t().imagen">
+<!-- El árbol quieto y el camino van en capas separadas: al trazar el camino no se
+     vuelven a pintar los cientos de ramas. -->
+<div class="circulo" role="img" [attr.aria-label]="t().imagen">
+<svg viewBox="-520 -520 1040 1040">
   <defs>
     <radialGradient id="nucleo">
       <stop offset="0" stop-color="#EDBE5B" stop-opacity=".5" />
@@ -14,7 +17,8 @@
     <path class="rama" [attr.stroke]="rama.color" [attr.d]="rama.trazo" />
     <path class="finales" [attr.stroke]="rama.color" [attr.d]="rama.finales" />
   }
-
+</svg>
+<svg class="encendido" viewBox="-520 -520 1040 1040">
   <!-- Al cambiar de tradición se crean de nuevo, para que el camino se vuelva a trazar. -->
   @for (tradicion of tradicion() ? [tradicion()!] : []; track tradicion.id) {
     @for (paso of tradicion.pasos; track $index) {
@@ -31,6 +35,7 @@
   <circle class="brillo" r="30" />
   <circle class="centro" r="16" />
 </svg>
+</div>
 
 <div class="cual">
   @if (tradicion(); as tradicion) {

@@ -5,9 +5,10 @@ import {
 import { Idioma } from '../../plataforma/idioma';
 import { Estudio } from '../estudio';
 import { Lectura } from '../lectura';
-import { Pasaje, citaDe } from '../modelo/libros';
+import { Pasaje, citaDe, faltanEn } from '../modelo/libros';
 import { aHtml, aMarkdown, direccionWeb } from '../modelo/markdown';
 import { TEXTOS } from '../textos';
+import { Topicos } from './topicos';
 import { Trazo } from './trazo';
 
 /** Con cuánto escrito se puede sugerir un tópico. */
@@ -22,32 +23,30 @@ const TOPICOS: Record<string, Record<IdiomaPlataforma, string>> = {
 };
 
 /**
- * Escribir una nota viéndola con su formato. Se guarda sola. Con un tópico, la misma
- * nota se liga a varios versículos.
+ * Escribir una nota viéndola con su formato. Se guarda sola. Puede tener versículos de varios
+ * capítulos y libros, y un tópico que la reúne con otras.
  */
 @Component({
   selector: 'app-editor',
-  imports: [Trazo],
+  imports: [Topicos, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (nota(); as nota) {
       <section class="editor" (keydown)="alTeclear($event)">
-        <header>
-          <h3>{{ nota.titulo ? t().notaDeTopico : t().notaDeVersiculo }}</h3>
-          <span class="tenue" role="status">{{ estudio.datos().cuenta ? t().guardada : '' }}</span>
-        </header>
-
-        @if (!estudio.datos().sabeQueSonPublicas) {
-          <div class="aviso-publicas">
-            <p>{{ t().sonPublicas }}</p>
-            <button type="button" class="boton borde chico" (click)="estudio.cambiar({ sabeQueSonPublicas: true })">{{ t().entendido }}</button>
-          </div>
+        @if (nota.publica) {
+          <p class="quien-la-lee">{{ t().sonPublicas }} <button type="button" class="enlace-chico" (click)="l.noPublicar()">{{ t().noDeAcuerdo }}</button></p>
+        } @else {
+          <p class="quien-la-lee">{{ t().soloTuLaLees }}</p>
         }
 
-        <label class="campo">
-          <span>{{ t().topico }}</span>
-          <input type="text" maxlength="80" [value]="nota.titulo" [placeholder]="t().topicoOpcional" (input)="titular($event)">
-        </label>
+        @if (nota.titulo) {
+          <label class="campo">
+            <span>{{ t().topico }}</span>
+            <input type="text" maxlength="80" [value]="nota.titulo" (input)="titular($event)">
+          </label>
+        } @else {
+          <app-topicos (elige)="l.juntarNota($event)" (crea)="estudio.cambiarNota(nota.id, { titulo: $event })" />
+        }
         @if (sugerencia(); as titulo) {
           <p class="sugerencia"><app-trazo n="ia" /><span>{{ t().topicoSugerido }} <b>{{ titulo }}</b></span>
             <button type="button" class="enlace-chico" (click)="estudio.cambiarNota(nota.id, { titulo })">{{ t().usarlo }}</button>
@@ -62,11 +61,12 @@ const TOPICOS: Record<string, Record<IdiomaPlataforma, string>> = {
               }
             </span>
           }
-          @if (nota.titulo && porLigar(); as pasaje) {
-            <button type="button" class="ficha" (click)="ligar(pasaje)"><app-trazo n="mas" />{{ cita(pasaje) }}</button>
+          @if (porLigar(); as pasaje) {
+            <button type="button" class="ficha" [title]="t().agregarANota(cita(pasaje))" (click)="ligar(pasaje)"><app-trazo n="mas" />{{ cita(pasaje) }}</button>
+          } @else {
+            <span class="tenue">{{ t().comoLigar }}</span>
           }
         </div>
-        @if (nota.titulo && !porLigar()) { <p class="tenue">{{ t().comoLigar }}</p> }
 
         <div class="escribir">
           @if (codigo()) {
@@ -96,7 +96,9 @@ const TOPICOS: Record<string, Record<IdiomaPlataforma, string>> = {
         </div>
 
         <footer>
-          <button type="button" class="boton principal chico" (click)="terminar()">{{ t().listo }}</button>
+          <span class="tenue" role="status">{{ t().guardada }}</span>
+          <button type="button" class="boton chico" (click)="l.cancelarNota()">{{ t().cancelar }}</button>
+          <button type="button" class="boton principal chico" (click)="l.cerrarNota()">{{ t().listo }}</button>
         </footer>
       </section>
     }
@@ -109,6 +111,7 @@ export class Editor {
   protected readonly estudio = inject(Estudio);
   protected readonly t = inject(Idioma).textos(TEXTOS);
   private readonly idioma = inject(Idioma).actual;
+  private readonly elemento: HTMLElement = inject(ElementRef).nativeElement;
   private readonly hoja = viewChild<ElementRef<HTMLElement>>('hoja');
 
   protected readonly nota = computed(() => this.estudio.notas().find(({ id }) => id === this.id()));
@@ -117,14 +120,7 @@ export class Editor {
   protected readonly enlazando = signal<{ rango: Range | null; elegido: boolean } | null>(null);
 
   /** Los versículos enfocados que todavía no están en la nota. */
-  protected readonly porLigar = computed<Pasaje | null>(() => {
-    const pasaje = this.l.pasaje();
-    const ligados = this.nota()?.pasajes ?? [];
-    const nuevos = pasaje.versiculos.filter(
-      (n) => !ligados.some((p) => p.libro === pasaje.libro && p.capitulo === pasaje.capitulo && p.versiculos.includes(n)),
-    );
-    return nuevos.length ? { ...pasaje, versiculos: nuevos } : null;
-  });
+  protected readonly porLigar = computed<Pasaje | null>(() => faltanEn(this.nota()?.pasajes ?? [], this.l.pasaje()));
 
   /** Con una inteligencia artificial conectada, a qué tópico se parece lo que se escribe. */
   protected readonly sugerencia = computed(() => {
@@ -139,7 +135,7 @@ export class Editor {
       this.id();
       untracked(() => {
         this.ponerTexto();
-        this.hoja()?.nativeElement.focus({ preventScroll: true });
+        this.escribirAlFinal();
       });
     });
   }
@@ -151,11 +147,28 @@ export class Editor {
   private ponerTexto(): void {
     const hoja = this.hoja()?.nativeElement;
     // «aHtml» solo produce las etiquetas del formato; lo demás queda como texto.
-    if (hoja) hoja.innerHTML = aHtml(this.nota()?.texto ?? '') || '<p><br></p>';
+    if (!hoja) return;
+    hoja.innerHTML = aHtml(this.nota()?.texto ?? '');
+    // Después de una cita se sigue en un renglón aparte.
+    if (!hoja.lastElementChild || hoja.lastElementChild.nodeName === 'BLOCKQUOTE') {
+      hoja.append(Object.assign(document.createElement('p'), { innerHTML: '<br>' }));
+    }
+  }
+
+  private escribirAlFinal(): void {
+    const hoja = this.hoja()?.nativeElement;
+    if (!hoja) return;
+    hoja.focus({ preventScroll: true });
+    const seleccion = getSelection();
+    seleccion?.selectAllChildren(hoja.lastElementChild!);
+    seleccion?.collapseToEnd();
   }
 
   protected titular(evento: Event): void {
-    this.estudio.cambiarNota(this.id(), { titulo: (evento.target as HTMLInputElement).value });
+    const titulo = (evento.target as HTMLInputElement).value;
+    this.estudio.cambiarNota(this.id(), { titulo });
+    // Sin tópico se vuelve a ofrecer la lista, y se sigue escribiendo ahí.
+    if (!titulo) setTimeout(() => this.elemento.querySelector<HTMLElement>('.topicos input')?.focus());
   }
 
   protected guardar(): void {
@@ -230,17 +243,10 @@ export class Editor {
     if (!this.codigo()) setTimeout(() => this.ponerTexto());
   }
 
-  /** Una nota en la que no se escribió nada no se conserva. */
-  protected terminar(): void {
-    const nota = this.nota();
-    if (nota && !nota.texto.trim() && !nota.titulo.trim()) this.estudio.borrarNota(nota.id);
-    this.l.editando.set(null);
-  }
-
   protected alTeclear(evento: KeyboardEvent): void {
     if (evento.key !== 'Escape') return;
     evento.stopPropagation();
     if (this.enlazando()) this.enlazando.set(null);
-    else this.terminar();
+    else this.l.cancelarNota();
   }
 }

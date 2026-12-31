@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Idioma } from '../../plataforma/idioma';
-import { Biblioteca } from '../biblioteca';
 import { Estudio } from '../estudio';
 import { Lectura } from '../lectura';
 import { ESPACIO_MAXIMO, LEGIBLES, VERSIONES, Version, VersionPropia, versionDe } from '../modelo/versiones';
@@ -24,31 +23,35 @@ export const enMegas = (bytes: number): string => `${(bytes / 1048576).toFixed(b
     <ul class="versiones">
       @for (version of versiones(); track version.id) {
         @let legible = legibles.includes(version);
-        <li [class.elegida]="version.id === l.version()" [class.pendiente]="!legible">
-          <button type="button" class="opcion" [disabled]="!legible" [attr.aria-pressed]="version.id === l.version()" (click)="leer(version)">
-            <b>{{ version.sigla }}</b>
-            <span>{{ version.nombre }}
-              <small>{{ version.licencia[idioma()] }}.@if (!legible) { {{ t().todaviaNo }}}</small>
-            </span>
-          </button>
+        @let abierta = l.versiones().includes(version.id);
+        @let principal = l.preferida(version.idioma) === version.id;
+        <li [class.elegida]="abierta" [class.pendiente]="!legible">
+          <div class="de-version">
+            <button type="button" class="opcion" [disabled]="!legible" [attr.aria-pressed]="abierta" (click)="elegir(version)">
+              <b>{{ version.sigla }}</b>
+              <span>{{ version.nombre }}
+                <small>{{ version.licencia[idioma()] }}.@if (!legible) { {{ t().todaviaNo }}}</small>
+              </span>
+            </button>
+            @if (legible && version.strong) {
+              <button type="button" class="mas-strong" [attr.aria-pressed]="l.strongEn(version.id)" [title]="t().conStrong(l.strongEn(version.id))"
+                      [attr.aria-label]="t().conStrong(l.strongEn(version.id))" (click)="conStrong(version)">+</button>
+            }
+            @if (legible) {
+              <button type="button" class="ud-boton al-lado" [attr.aria-pressed]="abierta" [disabled]="abierta && !varias()"
+                      [title]="abierta ? t().quitarDelParalelo(version.sigla) : t().agregarAlLado(version.sigla)"
+                      [attr.aria-label]="abierta ? t().quitarDelParalelo(version.sigla) : t().agregarAlLado(version.sigla)" (click)="alternar(version)"><app-trazo [n]="abierta ? 'bien' : 'alLado'" /></button>
+            }
+          </div>
           @if (version.credito; as credito) {
             <a [href]="credito.direccion" target="_blank" rel="noopener">{{ credito.nombre }}</a>
           }
           @if (legible) {
-            <button type="button" class="siempre" [attr.aria-pressed]="porIdioma()[version.idioma] === version.id" (click)="preferir(version)">
-              <app-trazo n="bien" />{{ porIdioma()[version.idioma] === version.id ? t().esLaDeSiempre : t().leerSiempre }}
-            </button>
+            <button type="button" class="siempre" [attr.aria-pressed]="principal" (click)="preferir(version)"><app-trazo n="bien" />{{ t().porDefecto }}</button>
           }
         </li>
       }
     </ul>
-
-    @if (conStrong()) {
-      <label class="interruptor">
-        <span>{{ t().numerosDeStrong }}<small>{{ t().numerosDeStrongAyuda }}</small></span>
-        <input type="checkbox" role="switch" [checked]="estudio.ajustes().strong" (change)="estudio.ajustar({ strong: !estudio.ajustes().strong })">
-      </label>
-    }
 
     <section class="propias">
       <h3>{{ t().tusVersiones }}</h3>
@@ -71,7 +74,6 @@ export class MenuVersion {
   protected readonly estudio = inject(Estudio);
   protected readonly idioma = inject(Idioma).actual;
   protected readonly t = inject(Idioma).textos(TEXTOS);
-  private readonly biblioteca = inject(Biblioteca);
 
   protected readonly idiomas: IdiomaPlataforma[] = ['es', 'en'];
   protected readonly legibles = LEGIBLES;
@@ -80,20 +82,32 @@ export class MenuVersion {
 
   protected readonly viendo = signal<IdiomaPlataforma>(versionDe(this.l.version())!.idioma);
   protected readonly versiones = computed(() => VERSIONES.filter(({ idioma }) => idioma === this.viendo()));
-  protected readonly porIdioma = computed(() => this.estudio.datos().porIdioma);
+  protected readonly varias = computed(() => this.l.versiones().length > 1);
   protected readonly propias = computed(() => this.estudio.datos().propias);
   protected readonly usado = computed(() => this.propias().reduce((suma, { bytes }) => suma + bytes, 0));
-  /** Sin una pareja con números de Strong no se ofrece nada. */
-  protected readonly conStrong = computed(() => !!versionDe(this.l.version())?.strong);
 
-  /** El mismo pasaje en otra versión, sin moverse de lugar. */
-  protected leer(version: Version): void {
-    const arriba = this.estudio.datos().arriba;
-    this.l.version.set(version.id);
-    this.estudio.cambiar(({ lectura }) => ({ lectura: { ...lectura, version: version.id } }));
-    this.l.colocar.set({ versiculo: this.l.enfocados()[0] ?? arriba, centro: !!this.l.enfocados().length });
-    this.l.menu.set(null);
-    void this.biblioteca.pedir(version.id, this.l.lugar().libro);
+  /** Con una sola versión, elegir otra la sustituye; con varias, se agrega a ellas o se quita. */
+  protected elegir(version: Version): void {
+    if (this.varias() || this.l.menu() === 'agregar') this.alternar(version);
+    else {
+      this.l.leerEn(version.id);
+      this.l.menu.set(null);
+    }
+  }
+
+  /** La lista sigue abierta para poder agregar más; en un teléfono tapa el texto, así que se cierra. */
+  protected alternar({ id }: Version): void {
+    if (this.l.versiones().includes(id)) this.l.quitarVersion(id);
+    else {
+      this.l.agregarVersion(id);
+      if (matchMedia('(max-width: 700px)').matches) this.l.menu.set(null);
+    }
+  }
+
+  /** El «+» elige la versión con sus números de Strong o sin ellos. */
+  protected conStrong(version: Version): void {
+    this.l.alternarStrong(version.id);
+    if (!this.l.versiones().includes(version.id)) this.elegir(version);
   }
 
   protected preferir(version: Version): void {

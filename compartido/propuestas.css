@@ -157,6 +157,7 @@
 /* -------------------------------------------------------- los cambios --- */
 
 .udp-cambios { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.udp-cambios + h3 { margin-top: 18px; }
 .udp-cambio { --tono: var(--ud-oro); min-width: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--ud-encima); }
 .udp-cambio.agregado { --tono: var(--udp-verde); }
 .udp-cambio.quitado { --tono: var(--udp-rojo); }
@@ -203,6 +204,15 @@
 .udp-sello svg { width: 32px; height: 32px; stroke-width: 2.2; }
 
 /* --------------------------------------------------------- escribir --- */
+
+/* el apodo: una leyenda bajo el título, que al tocarla se vuelve un campo */
+.udp-apodo { display: flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; margin: -8px 20px 8px; padding: 0; border: 0; background: none; font: 400 14px/1.3 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--ud-texto-3); text-align: left; }
+button.udp-apodo { cursor: pointer; }
+.udp-apodo b { font-weight: 600; color: var(--ud-texto-2); }
+.udp-apodo svg { width: 14px; height: 14px; opacity: .6; }
+button.udp-apodo:is(:hover, :focus-visible) b { text-decoration: underline; text-underline-offset: .2em; color: var(--ud-texto); }
+button.udp-apodo:is(:hover, :focus-visible) svg { opacity: 1; }
+.udp-apodo input { width: 200px; height: 30px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--ud-oro); background: none; font: inherit; font-weight: 600; color: var(--ud-texto); outline: none; }
 
 .udp-campo { display: grid; gap: 6px; margin-top: 18px; }
 .udp-campo > span { font-size: 14px; font-weight: 600; color: var(--ud-texto-2); }

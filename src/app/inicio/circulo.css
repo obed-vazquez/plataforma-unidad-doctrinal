@@ -1,7 +1,9 @@
 :host { display: grid; justify-items: center; }
 
 /* Cede altura para que los accesos de abajo se asomen sin tener que bajar. */
-.circulo { width: min(100%, max(340px, 100vh - 372px)); height: auto; overflow: visible; }
+.circulo { display: grid; width: min(100%, max(340px, 100vh - 372px)); }
+.circulo svg { grid-area: 1 / 1; width: 100%; height: auto; overflow: visible; }
+.encendido { will-change: transform; }
 
 .anillos circle { fill: none; stroke: var(--texto-3); stroke-opacity: .16; stroke-width: 1.6; }
 .aro { fill: none; stroke: var(--linea-2); stroke-width: 1.5; }

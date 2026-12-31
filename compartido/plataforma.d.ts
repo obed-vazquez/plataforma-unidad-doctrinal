@@ -96,7 +96,7 @@ interface PropuestasPlataforma {
   /** Solo donde se carga propuestas-vista.js. */
   montar<C>(herramienta: HerramientaConPropuestas<C>): {
     refrescar(): void;
-    abrirEnvio(): void;
+    abrirEnvio(nodo?: string): void;
     /** El panel para comparar algo publicado bajo revisión con lo oficial, a partir del cambio de `nodo`. */
     abrirPublicada(id: string, nodo?: string): void;
     cerrar(): void;

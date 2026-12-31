@@ -16,17 +16,19 @@ import { Trazo } from './trazo';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="tenue">{{ t().formatoAyuda }}</p>
-    <ol class="ordenar">
+    <ol #lista class="ordenar">
       @for (parte of formato().orden; track parte) {
-        <li draggable="true" [class.arrastrada]="llevada() === parte" (dragstart)="llevada.set(parte)" (dragend)="llevada.set(null)" (dragover)="$event.preventDefault(); pasar(parte)" (drop)="$event.preventDefault()">
-          <app-trazo n="mover" />
+        <li [class.arrastrada]="llevada() === parte">
+          <span class="asa" [title]="t().arrastrar" (pointerdown)="tomar(parte, $event)"><app-trazo n="mover" /></span>
           <label><input type="checkbox" [checked]="formato()[parte]" (change)="alternar(parte)"><span>{{ t().partes[parte] }}</span></label>
           @if (parte !== 'texto') {
             @let corto = parte === 'cita' ? 'libroCorto' : 'versionCorta';
             <button type="button" class="enlace-chico" (click)="alternar(corto)">{{ formato()[corto] ? t().abreviado : t().sinAbreviar }}</button>
           }
-          <button type="button" class="ud-boton" [disabled]="$first" [title]="t().subir" [attr.aria-label]="t().subirParte(t().partes[parte])" (click)="mover($index, -1)"><app-trazo n="subir" /></button>
-          <button type="button" class="ud-boton" [disabled]="$last" [title]="t().bajar" [attr.aria-label]="t().bajarParte(t().partes[parte])" (click)="mover($index, 1)"><app-trazo n="bajar" /></button>
+          <span class="flechas">
+            <button type="button" [disabled]="$first" [title]="t().subir" [attr.aria-label]="t().subirParte(t().partes[parte])" (click)="mover($index, -1)"><app-trazo n="arriba" /></button>
+            <button type="button" [disabled]="$last" [title]="t().bajar" [attr.aria-label]="t().bajarParte(t().partes[parte])" (click)="mover($index, 1)"><app-trazo n="abajo" /></button>
+          </span>
         </li>
       }
     </ol>
@@ -40,6 +42,7 @@ export class FormatoCopia {
 
   protected readonly formato = computed(() => this.estudio.datos().copia);
   protected readonly llevada = signal<ParteDeCopia | null>(null);
+  private readonly lista = viewChild.required<ElementRef<HTMLElement>>('lista');
   protected readonly ejemplo = computed(() => {
     const elegidos = this.l.elegidos().length;
     const texto = this.l.paraCopiar(this.formato());
@@ -60,11 +63,31 @@ export class FormatoCopia {
     this.cambiar({ orden });
   }
 
-  protected pasar(sobre: ParteDeCopia): void {
-    const llevada = this.llevada();
-    if (!llevada || llevada === sobre) return;
-    const orden = this.formato().orden.filter((parte) => parte !== llevada);
-    orden.splice(this.formato().orden.indexOf(sobre), 0, llevada);
+  /** Se arrastra con el ratón o con el dedo; el renglón cambia de lugar al pasar sobre otro. */
+  protected tomar(parte: ParteDeCopia, evento: PointerEvent): void {
+    evento.preventDefault();
+    this.llevada.set(parte);
+    const seguir = ({ clientY }: PointerEvent) => {
+      const renglones = [...this.lista().nativeElement.children].map((li) => li.getBoundingClientRect());
+      const debajo = renglones.findIndex(({ bottom }) => clientY < bottom);
+      this.poner(parte, debajo < 0 ? renglones.length - 1 : debajo);
+    };
+    const soltar = () => {
+      this.llevada.set(null);
+      document.removeEventListener('pointermove', seguir);
+      document.removeEventListener('pointerup', soltar);
+      document.removeEventListener('pointercancel', soltar);
+    };
+    // En el documento, porque el renglón se mueve de lugar mientras se arrastra.
+    document.addEventListener('pointermove', seguir);
+    document.addEventListener('pointerup', soltar);
+    document.addEventListener('pointercancel', soltar);
+  }
+
+  private poner(parte: ParteDeCopia, lugar: number): void {
+    if (this.formato().orden[lugar] === parte) return;
+    const orden = this.formato().orden.filter((otra) => otra !== parte);
+    orden.splice(lugar, 0, parte);
     this.cambiar({ orden });
   }
 }
@@ -154,12 +177,18 @@ export class CargarVersion {
 /** Entrar, crear una cuenta y administrarla. Sin servidor, la contraseña no se comprueba, no se guarda ni se envía. */
 @Component({
   selector: 'app-cuenta',
+  imports: [Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (estudio.datos().cuenta; as cuenta) {
       <label class="campo"><span>{{ t().comoFirmas }}</span>
         <input #nombre type="text" maxlength="40" [value]="cuenta.nombre" [placeholder]="t().anonimo" (input)="estudio.cambiar({ cuenta: { correo: cuenta.correo, nombre: nombre.value } })">
         <small>{{ t().comoFirmasAyuda }}</small></label>
+      <label class="campo"><span>{{ t().notasNuevas }}</span>
+        <select #nuevas (change)="ponNotasNuevas(nuevas.value)">
+          @for (modo of MODOS_DE_NOTAS; track modo) { <option [value]="modo" [selected]="modo === estudio.datos().notasNuevas">{{ t().notasNuevasSon[modo] }}</option> }
+        </select>
+        <small>{{ t().notasNuevasAyuda[estudio.datos().notasNuevas] }}</small></label>
       <p><b>{{ t().correo }}</b> {{ cuenta.correo }}</p>
       <p class="tenue">{{ t().queSeGuarda }}</p>
       <div class="botones">
@@ -170,6 +199,8 @@ export class CargarVersion {
     } @else {
       @if (motivo()) { <p><b>{{ motivo() }}</b></p> }
       <p class="tenue">{{ t().sinCuentaPuedes }}</p>
+      <button type="button" class="boton principal ancho-completo con-google" [disabled]="creando() && !acepta()" (click)="entrar()"><app-trazo n="google" />{{ t().conGoogle }}</button>
+      <p class="o-bien"><span>{{ t().oConTuCorreo }}</span></p>
       <div class="pestanas" role="tablist">
         <button type="button" role="tab" [attr.aria-selected]="!creando()" (click)="creando.set(false)">{{ t().entrar }}</button>
         <button type="button" role="tab" [attr.aria-selected]="creando()" (click)="creando.set(true)">{{ t().crearCuenta }}</button>
@@ -181,8 +212,7 @@ export class CargarVersion {
         @if (creando()) {
           <label class="aceptar"><input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())"><span>{{ t().aceptoTerminos }} <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'terminos' })">{{ t().leerlos }}</button></span></label>
         }
-        <button type="submit" class="boton principal chico ancho-completo" [disabled]="creando() && !acepta()">{{ creando() ? t().crearCuenta : t().entrar }}</button>
-        <button type="button" class="boton borde chico ancho-completo" [disabled]="creando() && !acepta()" (click)="entrar()">{{ t().conGoogle }}</button>
+        <button type="submit" class="boton borde chico ancho-completo" [disabled]="creando() && !acepta()">{{ creando() ? t().crearCuenta : t().entrar }}</button>
       </form>
     }
   `,
@@ -205,8 +235,15 @@ export class Cuenta {
     this.l.dialogo.set(null);
   }
 
+  protected readonly MODOS_DE_NOTAS = ['publicas', 'ninguna', 'privadas'] as const;
+
+  protected ponNotasNuevas(elegido: string): void {
+    const notasNuevas = this.MODOS_DE_NOTAS.find((modo) => modo === elegido);
+    if (notasNuevas) this.estudio.cambiar({ notasNuevas });
+  }
+
   protected salir(): void {
-    this.l.editando.set(null);
+    this.l.cerrarNota();
     this.estudio.cambiar({ cuenta: null });
     this.l.dialogo.set(null);
     this.l.aviso.set({ texto: this.t().saliste });
@@ -234,7 +271,7 @@ export class Cuenta {
       si: this.t().borrarCuenta,
       peligro: true,
       hacer: () => {
-        this.l.editando.set(null);
+        this.l.cerrarNota();
         this.estudio.borrarCuenta();
       },
     });

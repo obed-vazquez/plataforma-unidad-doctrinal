@@ -27,8 +27,8 @@
        alAbrirPanel(abierto)           el panel se abrió o se cerró (opcional)
      })
 
-   Devuelve { refrescar(), abrirEnvio(), abrirPublicada(id, nodo), cerrar() }: el
-   primero, para cuando cambia el borrador.
+   Devuelve { refrescar(), abrirEnvio(nodo), abrirPublicada(id, nodo), cerrar() }:
+   el primero, para cuando cambia el borrador; los que abren señalan ese cambio.
    Los estilos están en propuestas.css. */
 (function (global) {
   'use strict';
@@ -58,9 +58,11 @@
       cambios: 'Lo que cambia',
       ver: 'Ver',
       quitar: 'Quitar',
-      tuNombre: 'Tu nombre (opcional)',
+      propones: 'Propones como',
+      cambiarApodo: 'Cambiar tu apodo. Se guarda con la propuesta y se muestra si se publica.',
       anonimo: 'Anónimo',
-      paraQueNombre: 'Se guarda con la propuesta y se muestra si se publica. Vale un apodo.',
+      tuyosSinEnviar: 'Tus cambios sin enviar',
+      tuyosSinGuardar: 'Tus cambios sin guardar',
       comentario: 'Comentario para quien revisa (opcional)',
       comentarioEjemplo: 'Por qué conviene este cambio, o de dónde sale el dato',
       enviada: 'Propuesta enviada',
@@ -110,9 +112,9 @@
         vacia: 'Todavía no hay ningún cambio que enviar.',
         enorme: 'La propuesta es demasiado grande. Divídela en varias.',
         repetida: 'Ya enviaste esta misma propuesta y está en espera de revisión.',
-        limite: 'Ese nombre ya tiene dos propuestas en espera. Usa otro nombre o espera a que se revisen. Tus cambios se conservan.',
-        'limite-anonimo': 'Ya tienes dos propuestas anónimas en espera. Escribe tu nombre para enviar esta. Tus cambios se conservan.',
-        'muchos-nombres': 'Hoy ya se usaron tres nombres distintos. Usa uno de ellos o envíala mañana. Tus cambios se conservan.',
+        limite: 'Ese apodo ya tiene dos propuestas en espera. Usa otro o espera a que se revisen. Tus cambios se conservan.',
+        'limite-anonimo': 'Ya tienes dos propuestas anónimas en espera. Escribe un apodo para enviar esta. Tus cambios se conservan.',
+        'muchos-nombres': 'Hoy ya se usaron tres apodos distintos. Usa uno de ellos o envíala mañana. Tus cambios se conservan.',
         reservado: 'Hay cambios que solo puede hacer quien administra. Entra con esa cuenta para guardarlos, o quítalos para enviar los demás.'
       },
       tipos: {
@@ -156,9 +158,11 @@
       cambios: 'What changes',
       ver: 'Show',
       quitar: 'Remove',
-      tuNombre: 'Your name (optional)',
+      propones: 'You propose as',
+      cambiarApodo: 'Change your nickname. It is saved with the proposal and shown if it is published.',
+      tuyosSinEnviar: 'Your changes, not sent yet',
+      tuyosSinGuardar: 'Your changes, not saved yet',
       anonimo: 'Anonymous',
-      paraQueNombre: 'It is saved with the proposal and shown if it is published. A nickname is fine.',
       comentario: 'Comment for the reviewer (optional)',
       comentarioEjemplo: 'Why this change helps, or where the information comes from',
       enviada: 'Proposal sent',
@@ -208,9 +212,9 @@
         vacia: 'There is no change to send yet.',
         enorme: 'The proposal is too big. Split it into several.',
         repetida: 'You already sent this same proposal and it is waiting for review.',
-        limite: 'That name already has two proposals waiting. Use another name or wait until they are reviewed. Your changes are kept.',
-        'limite-anonimo': 'You already have two anonymous proposals waiting. Enter your name to send this one. Your changes are kept.',
-        'muchos-nombres': 'Three different names were already used today. Use one of them or send it tomorrow. Your changes are kept.',
+        limite: 'That nickname already has two proposals waiting. Use another one or wait until they are reviewed. Your changes are kept.',
+        'limite-anonimo': 'You already have two anonymous proposals waiting. Enter a nickname to send this one. Your changes are kept.',
+        'muchos-nombres': 'Three different nicknames were already used today. Use one of them or send it tomorrow. Your changes are kept.',
         reservado: 'Some changes can only be made by the administrator. Sign in with that account to save them, or remove them to send the rest.'
       },
       tipos: {
@@ -418,6 +422,7 @@
     var actual = -1;          // el cambio al que se llevó la vista
     var elecciones = {};
     var pintado = '';         // lo que muestra el panel
+    var cambiandoApodo = false;
     var hecho = null;        // aviso de lo último que se hizo
 
     // Quien revisa recorre todas; los demás, solo las publicadas.
@@ -527,15 +532,34 @@
       }).join('') + '</ul>';
     }
 
+    /* El apodo se lee como una leyenda, para que nadie lo cambie sin querer; al
+       tocarlo se vuelve un campo. */
+    function htmlDeApodo() {
+      if (cambiandoApodo) {
+        return '<label class="udp-apodo"><span>' + t().propones + '</span>'
+          + '<input type="text" name="nombre" maxlength="60" autocomplete="nickname" value="' + esc(P.nombre())
+          + '" placeholder="' + t().anonimo + '"></label>';
+      }
+      return '<button type="button" class="udp-apodo" data-hacer="cambiar-apodo" title="' + t().cambiarApodo + '">'
+        + '<span>' + t().propones + '</span> <b>' + esc(P.nombre() || t().anonimo) + '</b>' + LAPIZ + '</button>';
+    }
+
+    // Solo se repinta la leyenda: quien toca «Enviar» con el campo abierto no pierde su clic.
+    function guardarApodo() {
+      if (!cambiandoApodo) return;
+      P.ponNombre(valor('nombre'));
+      cambiandoApodo = false;
+      motivo = null;
+      panel.querySelector('.udp-apodo').outerHTML = htmlDeApodo();
+      pintado = htmlDeEnvio();
+    }
+
     function htmlDeEnvio() {
       var b = borrador();
       var directo = P.revisando();
-      return encabezado(directo ? t().guardar : t().enviar)
+      return encabezado(directo ? t().guardar : t().enviar) + (directo ? '' : htmlDeApodo())
         + '<div class="udp-cuerpo">' + listaDeCambios(b ? b.resumen : [], { quitar: !!h.quitar })
-        + (directo ? '' : '<label class="udp-campo"><span>' + t().tuNombre + '</span>'
-          + '<input type="text" name="nombre" maxlength="60" autocomplete="nickname" placeholder="' + t().anonimo + '">'
-          + '<small>' + t().paraQueNombre + '</small></label>'
-          + '<label class="udp-campo"><span>' + t().comentario + '</span>'
+        + (directo ? '' : '<label class="udp-campo"><span>' + t().comentario + '</span>'
           + '<textarea name="comentario" rows="3" maxlength="1000" placeholder="' + t().comentarioEjemplo + '"></textarea></label>')
         + '</div><footer class="udp-pie">'
         + (motivo ? '<p class="udp-error" role="alert">' + t().motivos[motivo] + '</p>' : '')
@@ -592,6 +616,20 @@
       };
     }
 
+    // Lo propio que aún no se envía se ve en la gráfica junto con la propuesta, así
+    // que también se dice aquí.
+    function htmlDeLoPropio() {
+      var b = borrador();
+      if (!b) return '';
+      return '<h3>' + (P.revisando() ? t().tuyosSinGuardar : t().tuyosSinEnviar) + '</h3><ul class="udp-cambios">'
+        + b.resumen.map(function (cambio, i) {
+          return '<li class="udp-cambio ' + cambio.tipo + '"><div class="udp-cabeza"><span class="udp-tipo">'
+            + esc(rotuloDeTipo(cambio)) + '</span><b>' + esc(enIdioma(cambio.titulo)) + '</b>'
+            + '<button type="button" class="ud-boton" data-hacer="ir-a-lo-propio" data-propio="' + i + '">' + t().ver + '</button></div><dl>'
+            + htmlDeCampos(cambio) + '</dl></li>';
+        }).join('') + '</ul>';
+    }
+
     // Lo que se está leyendo: la propuesta, o cómo venía antes de corregirla.
     function leida() {
       if (!original || !revisada.original) return revisada;
@@ -630,10 +668,11 @@
        corregirla son para quien revisa. */
     function htmlDeComparacion() {
       var p = leida();
-      return encabezado(t().enRevision, pendientes().length > 1 ? htmlDePaso(p) : '')
-        + '<div class="udp-cuerpo">' + htmlDeAutor(p, p.original ? [t().corregida] : [])
+      var enLista = p.estado === 'publicada' && pendientes().length > 1;
+      return encabezado(t().enRevision, enLista ? htmlDePaso(p) : '')
+        + '<div class="udp-cuerpo">' + htmlDeAutor(p, p.original && p.estado === 'publicada' ? [t().corregida] : [])
         + '<p class="udp-nota">' + t().noOficial + '</p>'
-        + htmlDeVistas() + listaDeCambios(p.resumen) + '</div>';
+        + htmlDeVistas() + listaDeCambios(p.resumen) + htmlDeLoPropio() + '</div>';
     }
 
     function htmlDeRevision() {
@@ -652,7 +691,7 @@
         + '<div class="udp-cuerpo">' + htmlDeAutor(p, marcas)
         + (p.comentario ? '<blockquote>' + esc(enIdioma(p.comentario)) + '</blockquote>' : '')
         + htmlDeVistas() + botonDeCriterios()
-        + listaDeCambios(p.resumen, { campos: camposConChoque(conflictos) }) + '</div>'
+        + listaDeCambios(p.resumen, { campos: camposConChoque(conflictos) }) + htmlDeLoPropio() + '</div>'
         + '<footer class="udp-pie udp-decidir">'
         + (motivo || (sinElegir && !falta) ? '<p class="udp-error">' + (motivo ? t()[motivo] : t().eligeAntes) + '</p>' : '')
         + boton('aprobar', t().aprobar, 'udp-oro', falta || sinElegir || original)
@@ -680,7 +719,8 @@
       cuerpo = panel.querySelector('.udp-cuerpo');
       if (cuerpo) cuerpo.scrollTop = alto;
       if (modo === 'enviar' && !P.revisando()) {
-        panel.querySelector('[name="nombre"]').value = previo.nombre == null ? P.nombre() : previo.nombre;
+        var campo = panel.querySelector('[name="nombre"]');
+        if (campo && previo.nombre != null) campo.value = previo.nombre;
         panel.querySelector('[name="comentario"]').value = previo.comentario || '';
       }
     }
@@ -708,6 +748,9 @@
 
     /* ---------------------------------------------- revisar y comparar --- */
 
+    // Lo publicado lo compara cualquiera; lo que sigue en espera, solo quien lo envió.
+    function comparable(p) { return p.estado === 'publicada' || (p.estado === 'espera' && p.mia); }
+
     // `nodo`: de cuál de sus cambios se parte; sin él, del primero.
     function abrirRevision(p, nodo) {
       if (!p) return;
@@ -734,6 +777,20 @@
         if (vista !== necesaria) ponVista(necesaria);
       }
       h.irA(cambio, leyendo() ? vista : 'propuesta');
+    }
+
+    // La lista de lo propio, desde el sello de uno de sus cambios o desde la barra.
+    function abrirEnvio(nodo) {
+      var b = borrador();
+      if (corrigiendo || (leyendo() && !b)) return;
+      if (leyendo()) cerrar();
+      modo = 'enviar';
+      motivo = null;
+      cambiandoApodo = false;
+      actual = nodo && b ? b.resumen.findIndex(function (cambio) { return cambio.nodo === nodo; }) : -1;
+      pintar();
+      var senalado = panel.querySelector('.udp-cambio.actual');
+      if (senalado) senalado.scrollIntoView({ block: 'nearest' });
     }
 
     function ponVista(nueva) {
@@ -795,7 +852,13 @@
       'confirmar': function () { confirmando = true; pintarBarra(); },
       'no-descartar': function () { confirmando = false; pintarBarra(); },
       'descartar': function () { confirmando = false; h.vaciar(); pintar(); },
-      'abrir-envio': function () { modo = 'enviar'; motivo = null; actual = -1; pintar(); },
+      'abrir-envio': function () { abrirEnvio(); },
+      'ir-a-lo-propio': function (el) {
+        var cambio = borrador().resumen[Number(el.getAttribute('data-propio'))];
+        var necesaria = cambio.tipo === 'quitado' ? 'hoy' : cambio.tipo === 'agregado' ? 'propuesta' : vista;
+        if (vista !== necesaria) ponVista(necesaria);
+        h.irA(cambio, vista);
+      },
       'cerrar': cerrar,
       'cerrar-aviso': function () { hecho = null; pintarAvisos(); },
       'revisar': function () { abrirRevision(pendientes()[0]); },
@@ -809,13 +872,19 @@
         actual = -1;
         if (borrador()) pintar(); else cerrar();
       },
+      'cambiar-apodo': function () {
+        cambiandoApodo = true;
+        pintarPanel();
+        panel.querySelector('[name="nombre"]').select();
+      },
       'enviar': function () {
         var b = borrador();
         if (!b) return;
+        guardarApodo();
         // Quien administra pudo salir de su cuenta con el borrador a medias.
         motivo = h.reservado && b.resumen.some(h.reservado) ? 'reservado' : P.enviar({
           herramienta: h.herramienta, cambios: b.cambios, resumen: b.resumen,
-          nombre: valor('nombre'), comentario: valor('comentario')
+          nombre: P.nombre(), comentario: valor('comentario')
         }).motivo || null;
         if (motivo) { pintarPanel(); return; }
         modo = 'enviada';
@@ -856,9 +925,17 @@
       motivo = null;
       pintarPanel();
     });
+    raiz.addEventListener('focusout', function (evento) {
+      if (evento.target.name === 'nombre' && panel.contains(evento.target)) guardarApodo();
+    });
     // Los atajos de la herramienta no funcionan mientras se escribe aquí.
     raiz.addEventListener('keydown', function (evento) {
       evento.stopPropagation();
+      if (evento.target.name === 'nombre') {
+        if (evento.key === 'Escape') evento.target.value = P.nombre();
+        if (evento.key === 'Escape' || evento.key === 'Enter') evento.target.blur();
+        return;
+      }
       if (evento.key === 'Escape' && modo) cerrar();
     });
 
@@ -868,7 +945,7 @@
       if (corrigiendo && !P.revisando()) { corrigiendo = null; h.vaciar(); }
       // Quien revisaba salió de su cuenta, o lo que se comparaba ya se decidió.
       if ((modo === 'revisar' && !P.revisando())
-        || (modo === 'comparar' && (P.revisando() || revisada.estado !== 'publicada'))) { cerrar(); return; }
+        || (modo === 'comparar' && (P.revisando() || !comparable(revisada)))) { cerrar(); return; }
       pintar();
     });
     UD.alCambiarIdioma(pintar);
@@ -884,7 +961,7 @@
         pintarBarra();
         if (modo === 'enviar') pintarPanel();
       },
-      abrirEnvio: ACCIONES['abrir-envio'],
+      abrirEnvio: abrirEnvio,
       abrirPublicada: function (id, nodo) { if (!corrigiendo) abrirRevision(P.una(id), nodo); },
       cerrar: cerrar
     };

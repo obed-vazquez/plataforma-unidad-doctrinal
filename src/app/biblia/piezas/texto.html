@@ -4,39 +4,42 @@
        [class.columnado]="l.modo() === 'leer' && estudio.ajustes().columnas > 1"
        [class.justificado]="estudio.ajustes().justificado"
        [class.sin-rojo]="!estudio.ajustes().rojo"
+       [class.sin-limite]="!estudio.ajustes().ancho"
        [class.atenuado]="enfocados().size">
-    @if (l.modo() === 'comparar') {
-      <div class="modo">
-        <h2>{{ t().comparando }}</h2>
-        <div class="fichas" role="group" [attr.aria-label]="t().versiones">
-          @for (version of legibles; track version.id) {
-            <button type="button" class="ficha" [attr.aria-pressed]="estudio.datos().comparar.includes(version.id)" (click)="alternarVersion(version.id)">
-              {{ version.sigla }}
-            </button>
-          }
-          @if (l.comparados()) {
-            <button type="button" class="ficha" (click)="l.comparados.set(null)">{{ t().todoElCapitulo }}</button>
-          }
+    <div class="titulo">
+      <h1>{{ l.titulo() }}</h1>
+      @if (l.modo() !== 'leer') {
+        <div class="segmentos" role="radiogroup" [attr.aria-label]="t().comoSeVen">
+          <label><input type="radio" name="vista" [checked]="l.modo() === 'paralelo'" (change)="l.cambiarVista('paralelo')"><span>{{ t().paralelo }}</span></label>
+          <label><input type="radio" name="vista" [checked]="l.modo() === 'comparar'" (change)="l.cambiarVista('comparar')"><span>{{ t().comparar }}</span></label>
         </div>
-        <button type="button" class="boton icono" [title]="t().cerrarComparacion" [attr.aria-label]="t().cerrarComparacion" (click)="l.modo.set('leer')"><app-trazo n="cerrar" /></button>
-      </div>
-    }
-
-    <h1>{{ l.titulo() }}</h1>
-
-    @if (l.modo() === 'paralelo') {
-      <div class="cabezas">
-        @for (version of l.columnas(); track $index) {
-          <label>
-            <select [attr.aria-label]="t().versionDeColumna($index + 1)" (change)="cambiarColumna($index, $event)">
-              @for (opcion of legibles; track opcion.id) {
-                <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.ancha() ? opcion.nombre : opcion.sigla }}</option>
-              }
-            </select>
-            <app-trazo n="abajo" />
-          </label>
+        @if (l.modo() === 'comparar' && l.comparados()) {
+          <button type="button" class="enlace-chico" (click)="l.comparados.set(null)">{{ t().todoElCapitulo }}</button>
         }
-        <button type="button" class="boton icono" [title]="t().cerrarParalelo" [attr.aria-label]="t().cerrarParalelo" (click)="l.modo.set('leer')"><app-trazo n="cerrar" /></button>
+      }
+    </div>
+
+    <!-- En las dos vistas cada versión lleva su «+» de Strong y su «×», y al final está el «+» que agrega otra. -->
+    @if (l.modo() !== 'leer') {
+      <div class="cabezas">
+        @for (version of l.columnas(); track version.id) {
+          <div class="cabeza">
+            <label>
+              <select [attr.aria-label]="t().versionDeColumna($index + 1)" (change)="cambiarColumna(version.id, $event)">
+                @for (opcion of legibles; track opcion.id) {
+                  <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.ancha() && l.modo() === 'paralelo' ? opcion.nombre : opcion.sigla }}</option>
+                }
+              </select>
+              <app-trazo n="abajo" />
+            </label>
+            @if (version.strong) {
+              @let activo = l.strongEn(version.id);
+              <button type="button" class="mas-strong" [attr.aria-pressed]="activo" [title]="t().conStrong(activo)" [attr.aria-label]="t().conStrong(activo)" (click)="l.alternarStrong(version.id)">+</button>
+            }
+            <button type="button" class="ud-boton" [title]="t().quitarDelParalelo(version.sigla)" [attr.aria-label]="t().quitarDelParalelo(version.sigla)" (click)="l.quitarVersion(version.id)"><app-trazo n="cerrar" /></button>
+          </div>
+        }
+        <button type="button" class="boton icono otra" data-menu="agregar" aria-haspopup="dialog" [attr.aria-expanded]="l.menu() === 'agregar'" [title]="t().agregarVersion" [attr.aria-label]="t().agregarVersion" (click)="l.alternarMenu('agregar')"><app-trazo n="mas" /></button>
       </div>
     }
 
@@ -73,20 +76,24 @@
                         <button type="button" class="senal enlaces" data-abre="enlaces" [title]="t().enlaces(fila.enlaces)" [attr.aria-label]="t().enlaces(fila.enlaces)"></button>
                       }
                       @if (estudio.ajustes().verNotas) {
+                        <!-- Un mismo ícono para las notas; el color dice de quién son y quién las lee. -->
                         @if (fila.propias) {
                           <button type="button" class="senal propia" data-abre="notas" [title]="t().notasTuyas(fila.propias)" [attr.aria-label]="t().notasTuyas(fila.propias)"><app-trazo n="nota" /></button>
                         }
-                        @if (fila.topicos) {
-                          <button type="button" class="senal topico" data-abre="notas" [title]="t().topicosTuyos(fila.topicos)" [attr.aria-label]="t().topicosTuyos(fila.topicos)"><app-trazo n="topico" />@if (fila.topicos > 1) {{{ fila.topicos }}}</button>
+                        @if (fila.privadas) {
+                          <button type="button" class="senal privada" data-abre="notas" [title]="t().notasPrivadas(fila.privadas)" [attr.aria-label]="t().notasPrivadas(fila.privadas)"><app-trazo n="nota" /></button>
                         }
                         @if (fila.comunidad) {
-                          <button type="button" class="senal ajena" data-abre="comunidad" [title]="t().notasAjenas(fila.comunidad)" [attr.aria-label]="t().notasAjenas(fila.comunidad)"><app-trazo n="comunidad" />{{ fila.comunidad }}</button>
+                          <button type="button" class="senal ajena" data-abre="comunidad" [title]="t().notasAjenas(fila.comunidad)" [attr.aria-label]="t().notasAjenas(fila.comunidad)"><app-trazo n="nota" />{{ fila.comunidad }}</button>
                         }
+                      }
+                      @if (fila.topicos && estudio.ajustes().verTopicos) {
+                        <button type="button" class="senal topico" data-abre="notas" [title]="t().topicosTuyos(fila.topicos)" [attr.aria-label]="t().topicosTuyos(fila.topicos)"><app-trazo n="topico" />@if (fila.topicos > 1) {{{ fila.topicos }}}</button>
                       }
                     </span>
                   }
                   @if (celda.trozos; as trozos) {
-                    <span class="palabras">@for (trozo of trozos; track trozo.desde) {<span [class.junto]="estudio.ajustes().strong && trozo.strong.length && trozo.texto.length < (l.ancha() ? 24 : 14)"><span class="t" [attr.data-i]="trozo.desde" [class.anadida]="trozo.anadida" [class.cristo]="trozo.cristo" [class.pintado]="capaDe(trozo)" [class.elegido]="capaDe(trozo) && capaDe(trozo) === l.objetivo()" [class.hallada]="esHallada(trozo)" [attr.data-capa]="capaDe(trozo)" [style]="pintura(trozo)">{{ trozo.texto }}</span>@if (estudio.ajustes().strong && celda.version.strong && trozo.strong.length) {<button type="button" class="strong" data-abre="strong" [attr.data-strong]="numerosDe(trozo).join(' ')" [attr.data-palabra]="trozo.texto" [attr.aria-label]="t().verOriginal(trozo.texto)">{{ trozo.strong.join(' ') }}</button>}</span>}</span>
+                    <span class="palabras">@for (trozo of trozos; track trozo.desde) {<span [class.junto]="celda.strong && trozo.strong.length && trozo.texto.length < (l.ancha() ? 24 : 14)" [class.pintado]="capaDe(trozo)" [class.elegido]="capaDe(trozo) && capaDe(trozo) === l.objetivo()" [attr.data-capa]="capaDe(trozo)" [style]="pintura(trozo)"><span class="t" [attr.data-i]="trozo.desde" [class.anadida]="trozo.anadida" [class.cristo]="trozo.cristo" [class.hallada]="esHallada(trozo)">{{ trozo.texto }}</span>@if (celda.strong && trozo.strong.length) {<button type="button" class="strong" data-abre="strong" [attr.data-strong]="numerosDe(trozo).join(' ')" [attr.data-palabra]="trozo.texto" [attr.aria-label]="t().verOriginal(trozo.texto)">{{ trozo.strong.join(' ') }}</button>}</span>}</span>
                   } @else if (celda.version) {
                     <span class="sin-versiculo">{{ t().sinVersiculo(celda.version.sigla) }}</span>
                   }

@@ -31,6 +31,7 @@ import {
   VideoBlockComponent,
 } from '../nodes/blocks.component';
 import { themed } from '../../utils/color.util';
+import { lazyImages } from '../../utils/lazy-images.util';
 import { LINE_PART, readPlace, withPart, within } from '../../utils/place.util';
 
 /** Edit mode: a place on an axis where an event can be added. */
@@ -359,6 +360,7 @@ export class StageComponent implements AfterViewInit, OnDestroy {
     stage.removeEventListener('contextmenu', this.onContextMenu);
     this.nav.register(null);
     cancelAnimationFrame(this.raf);
+    this.measuring++;
   }
 
   labelColor(n: SceneNode): string {
@@ -395,8 +397,11 @@ export class StageComponent implements AfterViewInit, OnDestroy {
         this.home(true);
         if (start) this.nav.missing.set(true);
       }
+      // (the sizes taken above are only wrong when the type was still on its way)
+      const late = document.fonts?.status === 'loading';
       document.fonts?.ready.then(() => {
         this.measureSoon(this.i18n.lang());
+        if (!late) return;
         this.measureLabels();
         this.measureHub(this.scene());
         this.requestRender();
@@ -462,6 +467,7 @@ export class StageComponent implements AfterViewInit, OnDestroy {
   }
 
   private measureReading(): void {
+    this.measuring++;
     if (this.orient() === 'h') this.measureDetail();
     else this.measurePanels();
   }
@@ -488,7 +494,7 @@ export class StageComponent implements AfterViewInit, OnDestroy {
       head.append(year, title);
       const body = document.createElement('div');
       body.className = 'read-body';
-      body.innerHTML = this.i18n.text(`${it.id}.fullDesc`, it.fullDesc);
+      body.innerHTML = lazyImages(this.i18n.text(`${it.id}.fullDesc`, it.fullDesc));
       art.append(head, body);
       host.appendChild(art);
       out.set(it.id, { w: g.col + 2 * g.padX, h: art.offsetHeight + 10, cols: 1 });
@@ -500,12 +506,28 @@ export class StageComponent implements AfterViewInit, OnDestroy {
   /**
    * Wide screens: the largest type, in the fewest columns, that lets each full text fit in its
    * card's detail view (binary search over the type size; two columns first, then three).
+   * It is done a few texts at a time, starting with the one on screen, so the canvas never freezes.
    */
+  private measuring = 0;
   private measureDetail(): void {
-    const fit = this.detailFitter();
-    const out = new Map(this.data.events.map((it) => [it.id, fit(it, this.i18n.text(`${it.id}.fullDesc`, it.fullDesc))]));
-    this.measureRef().nativeElement.innerHTML = '';
-    this.zone.run(() => this.reading.detail.set(out));
+    const run = ++this.measuring;
+    const fitter = this.detailFitter();
+    const out = new Map<string, DetailFit>();
+    const first = readPlace(this.lastTarget).event;
+    const left = [...this.data.events].sort((a, b) => Number(b.id === first) - Number(a.id === first));
+    const step = () => {
+      if (run !== this.measuring) return fitter.remove();
+      const until = performance.now() + 8;
+      while (left.length && performance.now() < until) {
+        const it = left.shift()!;
+        out.set(it.id, fitter.fit(it, this.i18n.text(`${it.id}.fullDesc`, it.fullDesc)));
+        if (it.id === first) this.zone.run(() => this.reading.detail.set(new Map(this.reading.detail()).set(it.id, out.get(it.id)!)));
+      }
+      if (left.length) return void setTimeout(step);
+      fitter.remove();
+      this.zone.run(() => this.reading.detail.set(out));
+    };
+    this.zone.runOutsideAngular(step);
   }
 
   /** Fits the type of one card again while its text is written on it. */
@@ -515,17 +537,17 @@ export class StageComponent implements AfterViewInit, OnDestroy {
     this.refitTimer = setTimeout(() => {
       const it = this.data.get(id);
       if (!it || this.orient() !== 'h') return;
-      const fit = this.detailFitter()(it, html);
-      this.measureRef().nativeElement.innerHTML = '';
+      const fitter = this.detailFitter();
+      const fit = fitter.fit(it, html);
+      fitter.remove();
       const now = this.reading.detail().get(id);
       if (now && now.font === fit.font && now.cols === fit.cols && now.h === fit.h && now.w === fit.w) return;
       this.zone.run(() => this.reading.detail.set(new Map(this.reading.detail()).set(id, fit)));
     }, 160);
   }
 
-  private detailFitter(): (it: TimelineItem, html: string) => DetailFit {
+  private detailFitter(): { fit: (it: TimelineItem, html: string) => DetailFit; remove: () => void } {
     const host = this.measureRef().nativeElement;
-    host.innerHTML = '';
     const body = document.createElement('div');
     body.className = 'cd-body read-body';
     Object.assign(body.style, {
@@ -551,8 +573,8 @@ export class StageComponent implements AfterViewInit, OnDestroy {
       }
       return lo;
     };
-    return (it, html) => {
-      content.innerHTML = html;
+    const fit = (it: TimelineItem, html: string): DetailFit => {
+      content.innerHTML = lazyImages(html);
       const fig = coverLayout(it, 'h', this.data.custom.events[it.id]).figure;
       // 1. a short text takes one column across the whole card (above the figure, if any):
       //    lists keep each point on one line instead of filling half the card
@@ -582,6 +604,7 @@ export class StageComponent implements AfterViewInit, OnDestroy {
       if (!three && isDevMode()) console.warn(`[timeline] El texto de "${it.id}" no cabe en su tarjeta ni a 14 px.`);
       return { cols: 3, font: three || 14 };
     };
+    return { fit, remove: () => body.remove() };
   }
 
   /** Authored size of every label (it is drawn at the cover's own type sizes, then scaled). */

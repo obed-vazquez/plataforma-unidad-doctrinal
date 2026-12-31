@@ -13,7 +13,7 @@ export interface FormatoDeCopia {
 }
 
 export const FORMATO_INICIAL: FormatoDeCopia = {
-  orden: ['texto', 'cita', 'version'],
+  orden: ['cita', 'version', 'texto'],
   texto: true,
   cita: true,
   version: true,
@@ -24,7 +24,7 @@ export const FORMATO_INICIAL: FormatoDeCopia = {
 /** Las comillas de cada idioma. */
 export const COMILLAS = { es: ['«', '»'], en: ['“', '”'] } as const;
 
-/** «Porque de tal manera…» — Juan 3:16 (RV1909) */
+/** Juan 3:16 (RV1602P) — «Porque de tal manera…» */
 export function componer(formato: FormatoDeCopia, partes: Record<ParteDeCopia, string>, idioma: keyof typeof COMILLAS = 'es'): string {
   const [abre, cierra] = COMILLAS[idioma];
   const van = formato.orden.filter((parte) => formato[parte] && partes[parte]);

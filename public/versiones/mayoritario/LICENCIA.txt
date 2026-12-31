@@ -1,0 +1,7 @@
+Texto mayoritario del Nuevo Testamento en griego (Robinson-Pierpont, edición de 2018)
+
+Dominio público.
+Fuente: https://github.com/byztxt/byzantine-majority-text (revisión ec71074)
+
+Cambios respecto a la fuente: se unió el texto acentuado con los números de Strong
+y se pasó al formato de la plataforma, con la numeración de versículos de la KJV.

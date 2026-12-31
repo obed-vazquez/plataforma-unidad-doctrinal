@@ -128,7 +128,6 @@ body.quiz-panel-creencias .quiz-opcion {
   border-radius: 22px;
   padding: 28px 28px 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(10px);
 }
 
 :root[data-tema="claro"] .quiz-foco {
@@ -1512,9 +1511,7 @@ button.quiz-trad-enlace:hover { text-decoration: underline; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at center, rgba(10, 14, 21, 0.35), rgba(10, 14, 21, 0.72));
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
-  backdrop-filter: blur(8px) saturate(120%);
+  background: radial-gradient(ellipse at center, rgba(10, 14, 21, 0.62), rgba(10, 14, 21, 0.82));
   animation: quiz-nombre-aparecer 220ms ease both;
 }
 

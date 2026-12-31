@@ -35,7 +35,7 @@
 }
 
 :root[data-tema="claro"] {
-  --fondo: #F6F8FC;
+  --fondo: #EEF2FA;
   --superficie-1: #fff;
   --superficie-2: #fff;
   --superficie-3: #EFF3FA;
@@ -59,9 +59,14 @@
   --ambar: #855900;
 }
 
+html[data-tema="claro"] { background: var(--ud-lienzo); background-attachment: fixed; }
+html[data-tema="claro"] body { background: none; }
+html[data-tema="claro"] #grafica > .base { fill: transparent; }
+
 .boton { min-height: 40px; border-radius: 11px; font-size: 14px; font-weight: 600; }
 .boton.primario { color: #1B1405; }
 
 /* En la tabla, la barra y los filtros de abajo son una sola franja. */
 .ud-barra:has(+ #controles) { background: var(--superficie-1); }
+html[data-tema="claro"] .ud-barra:has(+ #controles), html[data-tema="claro"] #controles { background: rgba(255, 255, 255, .5); }
 .ud-barra + #controles { padding-top: 6px; }

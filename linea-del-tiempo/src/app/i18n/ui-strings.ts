@@ -251,6 +251,7 @@ const ES = {
   markRemoved: 'Se borraría',
   markToDelete: 'Se propone borrar',
   compareTap: 'toca para comparar',
+  listTap: 'toca para verlo en la lista de tus cambios',
 };
 
 export type UiKey = keyof typeof ES;
@@ -505,6 +506,7 @@ const EN: Record<UiKey, string> = {
   markRemoved: 'Would be deleted',
   markToDelete: 'Proposed for deletion',
   compareTap: 'tap to compare',
+  listTap: 'tap to see it in the list of your changes',
 };
 
 export const UI_STRINGS: Record<Lang, Record<UiKey, string>> = { es: ES, en: EN };

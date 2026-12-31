@@ -136,9 +136,9 @@
      la esquina y subrayadas las palabras que cambian. */
   function selloDeMarca(marca, anchoTarjeta) {
     var R = 11.5;
-    // El de lo publicado bajo revisión se toca, para comparar con lo oficial.
+    // El sello se toca: abre la lista donde está ese cambio.
     var grupo = crear('g', marca.propuesta
-      ? { 'data-publicada': marca.propuesta, 'data-cambio': marca.de, role: 'button', tabindex: 0, 'aria-label': marca.detalle } : {},
+      ? { 'data-sello': marca.propuesta, 'data-cambio': marca.de, role: 'button', tabindex: 0, 'aria-label': marca.detalle } : {},
       'nodo-marca' + (marca.tipo === 'enviada' ? ' enviado' : '') + (marca.propuesta ? ' tocable' : ''));
     var cx = anchoTarjeta - 4;
     if (marca.texto) {
@@ -157,7 +157,7 @@
       d: Arbol.Propuestas.TRAZO_DE_SELLO[marca.cambio], transform: 'translate(' + (cx - 7.8) + ',-11.8) scale(.65)'
     }, 'nodo-marca-trazo'));
     var detalle = crear('title', {});
-    detalle.textContent = marca.detalle + (marca.propuesta ? ' ' + Arbol.I18n.t('marcaComparar') : '');
+    detalle.textContent = marca.detalle + (marca.propuesta ? ' ' + Arbol.I18n.t(marca.tipo === 'borrador' ? 'marcaVerLista' : 'marcaComparar') : '');
     grupo.appendChild(detalle);
     return grupo;
   }
@@ -295,30 +295,64 @@
       this.minimapaNodos = document.getElementById('minimapa-nodos');
       this.minimapaVista = document.getElementById('minimapa-vista');
       this.minimapaEscala = document.getElementById('minimapa-escala');
+      /* Lo que mide el lienzo se guarda: preguntarlo en cada movimiento obligaría al
+         navegador a acomodar de nuevo todos los textos del árbol. */
+      var self = this;
+      this.medidas = { width: this.svg.clientWidth, height: this.svg.clientHeight };
+      new ResizeObserver(function (entradas) {
+        self.medidas = entradas[0].contentRect;
+        self.actualizarMinimapaVista();
+      }).observe(this.svg);
       this.registrarEventos();
     },
 
     /* ------------------------------------------------------- coordenadas - */
 
     aMundo: function (clienteX, clienteY) {
-      var caja = this.svg.getBoundingClientRect();
+      var caja = this.cajaLienzo();
       return {
         x: (clienteX - caja.left - this.camara.x) / this.camara.k,
         y: (clienteY - caja.top - this.camara.y) / this.camara.k
       };
     },
 
+    /* El lienzo llena a su contenedor. Se le pregunta a él porque durante un
+       acercamiento el propio lienzo está escalado. */
+    cajaLienzo: function () {
+      return this.svg.parentNode.getBoundingClientRect();
+    },
+
+    /* Cambiar la escala del dibujo obliga al navegador a acomodar otra vez todos
+       los textos. Mientras se acerca o se aleja se escala la imagen ya dibujada, y
+       se dibuja nítida al detenerse, o antes si ya se nota. */
     aplicarCamara: function () {
+      var self = this;
       var camara = this.camara;
-      var matriz = 'translate(' + camara.x + ',' + camara.y + ') scale(' + camara.k + ')';
-      this.mundo.setAttribute('transform', matriz);
-      if (this.patron) this.patron.setAttribute('patternTransform', matriz);
+      var hecha = this.dibujada;
+      var r = hecha ? camara.k / hecha.k : 1;
+      clearTimeout(this.esperaNitidez);
+      if (!hecha || r === 1 || r < 0.72 || r > 1.7) {
+        this.dibujarCamara();
+      } else {
+        this.svg.style.transform = 'translate(' + (camara.x - hecha.x * r) + 'px,'
+          + (camara.y - hecha.y * r) + 'px) scale(' + r + ')';
+        this.esperaNitidez = setTimeout(function () { self.dibujarCamara(); }, 110);
+      }
       if (this.minimapaEscala) {
         this.minimapaEscala.textContent = Math.round(camara.k * 100) + ' %';
       }
       this.actualizarMinimapaVista();
       if (Arbol.EditMode) Arbol.EditMode.aplicarLod(camara.k);
       if (this.opciones.alCambiarCamara) this.opciones.alCambiarCamara(camara);
+    },
+
+    dibujarCamara: function () {
+      var camara = this.camara;
+      var matriz = 'translate(' + camara.x + ',' + camara.y + ') scale(' + camara.k + ')';
+      this.mundo.setAttribute('transform', matriz);
+      if (this.patron) this.patron.setAttribute('patternTransform', matriz);
+      this.svg.style.transform = '';
+      this.dibujada = { x: camara.x, y: camara.y, k: camara.k };
     },
 
     fijarCamara: function (camara) {
@@ -351,7 +385,7 @@
 
     /* Márgenes del lienzo que tapizan barra, panel y minimapa. */
     margenesLienzo: function () {
-      var rect = this.svg.getBoundingClientRect();
+      var rect = this.cajaLienzo();
       var barra = document.getElementById('barra');
       var panel = document.getElementById('panel');
       var minimapa = document.getElementById('minimapa');
@@ -399,7 +433,7 @@
         maxY = Math.max(maxY, caja.y + caja.alto);
       });
 
-      var rect = this.svg.getBoundingClientRect();
+      var rect = this.cajaLienzo();
       var m = this.margenesLienzo();
       var disponibleX = Math.max(120, rect.width - m.margenIzq - m.margenDer);
       var disponibleY = Math.max(120, rect.height - m.margenArr - m.margenAba);
@@ -433,7 +467,7 @@
         maxY = Math.max(maxY, caja.y + caja.alto);
       });
 
-      var rect = this.svg.getBoundingClientRect();
+      var rect = this.cajaLienzo();
       var m = this.margenesLienzo();
       var k = Math.max(this.camara.k, zoomMinimo || 0);
       var disponibleX = Math.max(120, rect.width - m.margenIzq - m.margenDer);
@@ -452,7 +486,7 @@
     debeCentrarEnIds: function (ids) {
       var disposicion = this.contexto && this.contexto.disposicion;
       if (!disposicion) return false;
-      var rect = this.svg.getBoundingClientRect();
+      var rect = this.cajaLienzo();
       if (rect.width <= 860) return true;
       var m = this.margenesLienzo();
       var limiteIzq = m.margenIzq;
@@ -1391,8 +1425,6 @@
     },
 
     dibujarMinimapa: function () {
-      var cajaMin = document.getElementById('minimapa');
-      if (cajaMin && cajaMin.offsetParent === null) return;
       if (!this.minimapaNodos) return;
       var limites = this.limitesMundo();
       var ancho = limites.maxX - limites.minX || 1;
@@ -1441,7 +1473,7 @@
 
     actualizarMinimapaVista: function () {
       if (!this.minimapaVista || !this.minimapaCaja) return;
-      var rect = this.svg.getBoundingClientRect();
+      var rect = this.medidas;
       var k = this.camara.k;
       this.minimapaVista.setAttribute('x', -this.camara.x / k);
       this.minimapaVista.setAttribute('y', -this.camara.y / k);
@@ -1458,7 +1490,7 @@
       var offsetY = (caja.height - this.minimapaCaja.alto * escala) / 2;
       var mundoX = (evento.clientX - caja.left - offsetX) / escala + this.minimapaCaja.x;
       var mundoY = (evento.clientY - caja.top - offsetY) / escala + this.minimapaCaja.y;
-      var lienzo = this.svg.getBoundingClientRect();
+      var lienzo = this.cajaLienzo();
       this.fijarCamara({
         k: this.camara.k,
         x: lienzo.width / 2 - mundoX * this.camara.k,
@@ -1619,7 +1651,7 @@
     iniciarPellizco: function () {
       if (!this.punteros || this.punteros.size < 2) return;
       var pts = Array.from(this.punteros.values());
-      var caja = this.svg.getBoundingClientRect();
+      var caja = this.cajaLienzo();
       this.pellizco = {
         dist: Math.max(1, distanciaPuntos(pts[0], pts[1])),
         camara: { x: this.camara.x, y: this.camara.y, k: this.camara.k },
@@ -1638,7 +1670,7 @@
     actualizarPellizco: function () {
       if (!this.pellizco || this.punteros.size < 2) return;
       var pts = Array.from(this.punteros.values());
-      var caja = this.svg.getBoundingClientRect();
+      var caja = this.cajaLienzo();
       var mid = {
         x: (pts[0].x + pts[1].x) / 2 - caja.left,
         y: (pts[0].y + pts[1].y) / 2 - caja.top
@@ -1674,7 +1706,7 @@
 
       this.svg.addEventListener('wheel', function (evento) {
         evento.preventDefault();
-        var caja = self.svg.getBoundingClientRect();
+        var caja = self.cajaLienzo();
         var cx = evento.clientX - caja.left;
         var cy = evento.clientY - caja.top;
         var factor = Math.pow(1.0016, -evento.deltaY * (evento.deltaMode === 1 ? 16 : 1));
@@ -1724,7 +1756,7 @@
         }
         var nodoDOM = ancestro(bajo, '.nodo');
         if (ancestro(bajo, '.opcion') || ancestro(bajo, '.papelera')
-          || ancestro(bajo, '[data-publicada]')
+          || ancestro(bajo, '[data-sello]')
           || ancestro(bajo, '.edit-papelera') || ancestro(bajo, '.tipo-control-mas')
           || ancestro(bajo, '.tipo-control-eje')) {
           return;
@@ -1906,7 +1938,7 @@
           || ancestro(bajo, '.edit-fo') || ancestro(bajo, '.reenganche-asa')
           || ancestro(bajo, '.edit-resize') || ancestro(bajo, '.edit-converger')
           || ancestro(bajo, '.edit-quitar-eje') || ancestro(bajo, '.edit-liga-mas')
-          || ancestro(bajo, '[data-edit-ocultar]') || ancestro(bajo, '[data-publicada]'));
+          || ancestro(bajo, '[data-edit-ocultar]') || ancestro(bajo, '[data-sello]'));
         var asaNodo = ancestro(bajo, '.asa-nodo');
         if (asaNodo) {
           if (self.ignorarSiguienteClic || Date.now() < (self._ignorarClicHasta || 0)) {
@@ -1927,11 +1959,11 @@
         if (!esControl && Date.now() < (self._ignorarClicHasta || 0)) return;
         var nodoBajoCursor = ancestro(bajo, '.nodo') || self._ultimoNodoPuntero;
 
-        var publicada = ancestro(bajo, '[data-publicada]');
+        var publicada = ancestro(bajo, '[data-sello]');
         if (publicada) {
           evento.stopPropagation();
           self.ocultarTooltip(true);
-          self.opciones.alVerPublicada(publicada.getAttribute('data-publicada'), publicada.getAttribute('data-cambio'));
+          self.opciones.alTocarSello(publicada.getAttribute('data-sello'), publicada.getAttribute('data-cambio'));
           return;
         }
         var ocultar = ancestro(bajo, '[data-edit-ocultar]');
@@ -2062,15 +2094,15 @@
       });
 
       this.svg.addEventListener('keydown', function (evento) {
-        var publicada = ancestro(evento.target, '[data-publicada]');
+        var publicada = ancestro(evento.target, '[data-sello]');
         if (!publicada || (evento.key !== 'Enter' && evento.key !== ' ')) return;
         evento.preventDefault();
         evento.stopPropagation();
-        self.opciones.alVerPublicada(publicada.getAttribute('data-publicada'), publicada.getAttribute('data-cambio'));
+        self.opciones.alTocarSello(publicada.getAttribute('data-sello'), publicada.getAttribute('data-cambio'));
       });
 
       this.svg.addEventListener('dblclick', function (evento) {
-        if (ancestro(elementoBajoPuntero(evento), '[data-publicada]')) return;
+        if (ancestro(elementoBajoPuntero(evento), '[data-sello]')) return;
         if (Arbol.EditMode && Arbol.EditMode.esEventoDeEdicion(evento)) return;
         evento.preventDefault();
         evento.stopPropagation();
@@ -2208,7 +2240,6 @@
         });
       }
 
-      global.addEventListener('resize', function () { self.actualizarMinimapaVista(); });
     }
   };
 

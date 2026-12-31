@@ -17,6 +17,7 @@ import { NavigationService } from '../../services/navigation.service';
 import { ProposalsService } from '../../services/proposals.service';
 import { READ_GEOMETRY, ReadingLayoutService } from '../../services/reading-layout.service';
 import { themed } from '../../utils/color.util';
+import { lazyImages } from '../../utils/lazy-images.util';
 import { LINE_PART, inside, withPart } from '../../utils/place.util';
 import { WordMarks } from '../../utils/word-marks.util';
 import { Rect } from '../../engine/geometry';
@@ -177,7 +178,7 @@ export class CoverComponent implements OnDestroy {
   /** Type size and columns that make the full text fit the detail view. */
   readonly fit = computed(() => this.reading.detail().get(this.item().id) ?? { font: 20, cols: 3 });
   private readonly text = computed(() => this.i18n.text(`${this.item().id}.fullDesc`, this.item().fullDesc));
-  readonly html = computed<SafeHtml>(() => this.sanitizer.bypassSecurityTrustHtml(this.text()));
+  readonly html = computed<SafeHtml>(() => this.sanitizer.bypassSecurityTrustHtml(lazyImages(this.text())));
   readonly reviewNote = computed(() => {
     const it = this.item();
     if (this.i18n.lang() === 'es') return it.pendingReview ? this.i18n.t('pending') : '';
@@ -375,7 +376,7 @@ export class ReadPanelComponent implements OnDestroy {
   readonly year = computed(() => this.i18n.year(this.node().item!.yearLabel));
   readonly title = computed(() => this.i18n.text(`${this.node().item!.id}.title`, this.node().item!.title));
   private readonly text = computed(() => this.i18n.text(`${this.node().item!.id}.fullDesc`, this.node().item!.fullDesc));
-  readonly html = computed<SafeHtml>(() => this.sanitizer.bypassSecurityTrustHtml(this.text()));
+  readonly html = computed<SafeHtml>(() => this.sanitizer.bypassSecurityTrustHtml(lazyImages(this.text())));
   readonly note = computed(() => {
     const it = this.node().item!;
     if (this.i18n.lang() === 'es') return it.pendingReview ? this.i18n.t('pending') : '';

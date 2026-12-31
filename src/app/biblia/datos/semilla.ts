@@ -1,6 +1,7 @@
 /* Lo que ya tiene marcado y escrito la cuenta de muestra la primera vez que se abre la Biblia. */
 
 import type { Datos } from '../estudio';
+import { POR_DEFECTO } from '../modelo/versiones';
 
 const haceDias = (dias: number) => new Date(Date.now() - dias * 864e5).toISOString();
 
@@ -25,8 +26,6 @@ export function SEMILLA(): Pick<Datos, 'enteros' | 'parciales' | 'notas' | 'marc
     parciales: [
       { ...enJuan1, id: 'm5', version: 'rv1602p', color: 'azul', desde: { versiculo: 1, letra: 61 }, hasta: { versiculo: 1, letra: 80 } },
       { ...enJuan1, id: 'm6', version: 'rv1602p', color: 'verde', desde: { versiculo: 4, letra: 21 }, hasta: { versiculo: 5, letra: 37 } },
-      { ...enJuan1, id: 'm1', version: 'rv1909', color: 'azul', desde: { versiculo: 1, letra: 57 }, hasta: { versiculo: 1, letra: 74 } },
-      { ...enJuan1, id: 'm2', version: 'rv1909', color: 'verde', desde: { versiculo: 4, letra: 24 }, hasta: { versiculo: 5, letra: 37 } },
       { ...enJuan1, id: 'm3', version: 'kjv', color: 'azul', desde: { versiculo: 1, letra: 62 }, hasta: { versiculo: 1, letra: 78 } },
       { ...enJuan1, id: 'm4', version: 'kjv', color: 'verde', desde: { versiculo: 4, letra: 21 }, hasta: { versiculo: 5, letra: 33 } },
     ],
@@ -48,7 +47,7 @@ export function SEMILLA(): Pick<Datos, 'enteros' | 'parciales' | 'notas' | 'marc
       { clave: '2ti.3.16', creado: haceDias(80), abierto: haceDias(41) },
     ],
     historial: [
-      { ...enJuan1, versiculos: [], version: window.UnidadDoctrinal.idioma() === 'es' ? 'rv1909' : 'kjv' },
+      { ...enJuan1, versiculos: [], version: POR_DEFECTO[window.UnidadDoctrinal.idioma()] },
       { libro: 'sal', capitulo: 23, versiculos: [], version: 'kjv' },
       { libro: 'gen', capitulo: 1, versiculos: [], version: 'kjv' },
     ],

@@ -207,6 +207,17 @@
     return Promise.race([cargadas, limite]);
   }
 
+  /* Al poner el puntero sobre un enlace, el navegador va pidiendo esa página:
+     cambiar de herramienta se siente inmediato. */
+  if (global.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    var reglas = document.createElement('script');
+    reglas.type = 'speculationrules';
+    reglas.textContent = JSON.stringify({
+      prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }]
+    });
+    document.head.appendChild(reglas);
+  }
+
   global.UnidadDoctrinal = {
     publicada: publicada,
     direcciones: DIRECCIONES,

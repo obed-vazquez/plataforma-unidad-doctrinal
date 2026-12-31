@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, WritableSignal, signal } from '@angular/core';
 import CAPITULOS from './datos/capitulos.json';
 import { EN_ESPANOL } from './datos/strong';
 import { Lugar, Pasaje, leerCita } from './modelo/libros';
@@ -36,16 +36,23 @@ const VERSICULOS = CAPITULOS as Record<string, number[]>;
 /** Los textos de las versiones, las referencias y el diccionario, que se piden conforme se leen. */
 @Injectable({ providedIn: 'root' })
 export class Biblioteca {
-  private readonly archivos = signal<Record<string, unknown>>({});
+  /** Cada archivo avisa por su cuenta: buscar en toda la Biblia no vuelve a pintar el capítulo abierto. */
+  private readonly archivos = new Map<string, WritableSignal<unknown>>();
   private readonly pedidos = new Map<string, Promise<unknown>>();
 
   /** Cuántos versículos tiene cada capítulo de un libro. */
   readonly capitulos = (libro: string): number[] => VERSICULOS[libro];
 
+  private archivo(ruta: string): WritableSignal<unknown> {
+    let archivo = this.archivos.get(ruta);
+    if (!archivo) this.archivos.set(ruta, (archivo = signal<unknown>('cargando')));
+    return archivo;
+  }
+
   private traer<T>(ruta: string): Promise<T | null> {
     const anterior = this.pedidos.get(ruta);
     if (anterior) return anterior as Promise<T | null>;
-    const pone = (estado: unknown) => this.archivos.update((archivos) => ({ ...archivos, [ruta]: estado }));
+    const pone = (estado: unknown) => this.archivo(ruta).set(estado);
     const pedido = fetch(`${ruta}.json`)
       .then((respuesta) => (respuesta.ok ? (respuesta.json() as Promise<T>) : Promise.reject(respuesta)))
       .then((leido) => {
@@ -59,7 +66,8 @@ export class Biblioteca {
         return null;
       });
     this.pedidos.set(ruta, pedido);
-    queueMicrotask(() => this.archivos()[ruta] ?? pone('cargando'));
+    // Al volver a intentarlo después de una falla.
+    queueMicrotask(() => pone('cargando'));
     return pedido;
   }
 
@@ -69,7 +77,7 @@ export class Biblioteca {
 
   /** El capítulo, si ya llegó. */
   leer(version: string, { libro, capitulo }: Lugar): CapituloLeido | 'cargando' | 'falla' {
-    const estado = (this.archivos()[`versiones/${version}/${libro}`] ?? 'cargando') as LibroDeVersion | 'cargando' | 'falla';
+    const estado = this.archivo(`versiones/${version}/${libro}`)() as LibroDeVersion | 'cargando' | 'falla';
     if (typeof estado === 'string') return estado;
     const inicio = `${capitulo}:`;
     const titulos = Object.fromEntries(
@@ -91,7 +99,7 @@ export class Biblioteca {
 
   /** «true» si ese versículo tiene referencias y ya llegaron. */
   conReferencias({ libro, capitulo }: Lugar, versiculo: number): boolean {
-    const estado = this.archivos()[`referencias/${libro}`];
+    const estado = this.archivo(`referencias/${libro}`)();
     return !!estado && typeof estado === 'object' && `${capitulo}:${versiculo}` in estado;
   }
 
