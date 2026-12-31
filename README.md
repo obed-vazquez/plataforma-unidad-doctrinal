@@ -12,7 +12,7 @@ También es la bóveda de conocimiento (**Vault**) del proyecto: aquí se guarda
 | Documentos de Unidad Doctrinal | Leer y recorrer los estudios que se escriben en Google Docs | [unidad-doctrinal](unidad-doctrinal/) | `doctrinal.whiteweb.mx` |
 | Árbol de posturas y creencias | Descubrir cómo se llama lo que cada quien cree, y explorar, comparar y estudiar las posturas | [arbol](arbol/) | `unidad.whiteweb.mx/tree` |
 | Línea del tiempo de las Escrituras | Recorrer sus eventos, con guías y presentaciones | [linea-del-tiempo](linea-del-tiempo/) | `unidad.whiteweb.mx/timeline` |
-| Biblia | Leerla y estudiarla con notas, resaltados y marcadores | [en su propio repositorio](https://github.com/obed-vazquez/and-bible) | `unidad.whiteweb.mx/bible` |
+| Biblia (Truth and Bible) | Leerla y estudiarla con notas, resaltados y marcadores | [en su propio repositorio](https://github.com/obed-vazquez/truth-and-bible) | `unidad.whiteweb.mx/bible` |
 | Libros de la Biblia | Ver cómo cada tradición los cuenta, los nombra y los ordena | [libros-de-la-biblia](libros-de-la-biblia/) | `unidad.whiteweb.mx/bible-books` |
 | Tabla de inspiración | Comparar las posturas sobre la inspiración y el origen del texto bíblico | [recursos/tabla-inspiracion](recursos/tabla-inspiracion/) | `unidad.whiteweb.mx/inspiration` |
 

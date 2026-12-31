@@ -101,7 +101,7 @@ Las direcciones de hoy están mal armadas. Para llegar al árbol, por ejemplo, h
 - **`doctrinal.whiteweb.mx`**: los documentos de Unidad Doctrinal, que se escriben en Google Docs y aquí se leen y se recorren. Es la única funcionalidad con su propio dominio, así que no lleva nada después. Se llega escribiendo la dirección o desde la página de inicio. Está en la carpeta `unidad-doctrinal`.
 - **`unidad.whiteweb.mx/tree`**: el árbol de posturas y creencias. Con preguntas ayuda a descubrir cómo se llama lo que cada quien cree, y permite explorar, comparar y estudiar las posturas. Está en la carpeta `arbol`.
 - **`unidad.whiteweb.mx/timeline`**: la línea del tiempo de las Escrituras, para recorrer sus eventos, con guías y presentaciones. Está en la carpeta `linea-del-tiempo`.
-- **`unidad.whiteweb.mx/bible`**: la Biblia, para leerla y estudiarla con notas, resaltados y marcadores. Está en su propio repositorio, `and-bible`.
+- **`unidad.whiteweb.mx/bible`**: la Biblia, para leerla y estudiarla con notas, resaltados y marcadores. La aplicación se llama Truth and Bible y está en su propio repositorio, `truth-and-bible`.
 - **`unidad.whiteweb.mx/bible-books`**: los libros de la Biblia. Muestra cómo cada tradición los cuenta, los nombra y los ordena. Está en la carpeta `libros-de-la-biblia`.
 - **`unidad.whiteweb.mx/inspiration`**: la tabla que compara las posturas sobre la inspiración y el origen del texto bíblico. Está en la carpeta `recursos/tabla-inspiracion`.
 

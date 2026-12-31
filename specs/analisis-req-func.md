@@ -23,7 +23,7 @@ Que todas las herramientas de Unidad Doctrinal se usen como un solo sitio, que c
 - [Documentos de Unidad Doctrinal](../unidad-doctrinal/specs/analisis-req-func.md)
 - [Libros de la Biblia](../libros-de-la-biblia/specs/analisis-req-func.md)
 - [Tabla de inspiración](../recursos/tabla-inspiracion/specs/analisis-req-func.md)
-- La Biblia, en [su propio repositorio](https://github.com/obed-vazquez/and-bible/tree/docs-web-app/docs/web-app)
+- La Biblia (Truth and Bible), en [su propio repositorio](https://github.com/obed-vazquez/truth-and-bible/tree/current-stable/docs/web-app)
 
 **Queda fuera por ahora:** que el autor de una propuesta consulte su estado o la retire, y las mejoras que no hagan falta para igualar lo que hoy existe.
 
