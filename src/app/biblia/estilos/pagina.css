@@ -20,6 +20,22 @@ app-biblia {
   .elegir app-trazo svg { width: 16px; height: 16px; opacity: .7; }
   .elegir b { overflow: hidden; max-width: 220px; font-weight: 700; text-overflow: ellipsis; line-height: 1.3; }
   .elegir span { font-weight: 600; color: var(--ud-texto-2); }
+  .en-uno { display: none; }
+  @media (max-width: 1040px) {
+    .en-uno { display: inline-flex; }
+    .por-separado { display: none; }
+    .ud-barra { gap: 8px; }
+  }
+  @media (min-width: 701px) and (max-width: 860px) {
+    .ud-barra ud-menu { --menu-nombre: none; }
+    .ud-centro .elegir { flex-shrink: 1; min-width: 0; padding: 0 7px; }
+    .ud-centro .elegir :is(b, span) { overflow: hidden; text-overflow: ellipsis; }
+    .ud-centro .elegir app-trazo { display: none; }
+  }
+  /* El capítulo también se cambia desde las orillas del texto. */
+  @media (min-width: 701px) and (max-width: 760px) {
+    .ud-centro > .ud-boton:not(.elegir, .mas-strong) { display: none; }
+  }
 
   /* --------------------------------------------------------- partes --- */
 
@@ -33,7 +49,7 @@ app-biblia {
     zoom: var(--pagina);
   }
 
-  .lectura { position: relative; display: grid; grid-column: 2; min-width: 0; min-height: 0; }
+  .lectura { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); grid-column: 2; min-width: 0; min-height: 0; }
 
   .regreso {
     position: absolute; z-index: 4; top: 72px; left: 50%; translate: -50%;
@@ -42,15 +58,15 @@ app-biblia {
   .regreso:hover { background: var(--superficie-2); }
 
   aside {
+    --velo-del-panel: color-mix(in srgb, var(--superficie) 38%, transparent);
     grid-column: 3;
-    width: 360px; min-height: 0; padding: 0 20px 28px;
+    width: var(--ancho-panel); min-height: 0; padding: 0 20px 28px;
     border-left: 1px solid var(--linea);
-    background: var(--fondo-2);
+    /* Deja pasar el fondo de la página, un poco más claro, para que no sea una franja lisa. */
+    background: var(--velo-del-panel);
     overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
     zoom: var(--pagina);
   }
-
-  :root[data-tema="claro"] & aside { background: linear-gradient(var(--fondo-2), #EDEBF7 60%, #F3EEEA); }
 
   .al-pie { display: none; }
 
@@ -70,20 +86,12 @@ app-biblia {
 
   /* -------------------------------------------------------- tamaños --- */
 
-  /* Con el riel a la vista, los recientes y los marcadores no se repiten en la barra. */
-  &.con-riel .ud-propios .sin-riel { display: none; }
-  &:not(.con-riel) .riel { display: none; }
-  @media (max-width: 1240px) { .ud-propios .nombre { display: none; } }
-
   /* Cuando no cabe junto al texto, el panel se abre encima. */
-  &.panel-encima {
-    .ud-propios .con-panel { display: none; }
-    aside {
-      position: fixed; z-index: 45; top: 0; right: 0; bottom: 0;
-      width: 380px; max-width: calc(100% - 40px);
-      box-shadow: var(--ud-sombra-panel);
-    }
-    main:not(.encima) aside { display: none; }
+  &.panel-encima aside {
+    position: fixed; z-index: 45; top: 0; right: 0; bottom: 0;
+    /* Con un color liso, Chrome deja en blanco lo que hay detrás de las esquinas redondas. */
+    background: linear-gradient(var(--fondo-2) 0 100%);
+    box-shadow: var(--ud-sombra-panel);
   }
 
   @media (max-width: 700px) {
@@ -94,31 +102,53 @@ app-biblia {
     .elegir b { max-width: none; }
 
     .al-pie {
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-      padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+      /* Cada botón mide lo que su palabra: así cabe «Configuración» sin quitarles a los demás. */
+      display: flex; justify-content: space-between;
+      height: var(--pie); padding: 4px 4px max(4px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--linea);
       background: var(--fondo-2);
     }
     .al-pie button {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      min-height: 52px;
+      flex: 1 0 auto; min-width: 40px;
       border-radius: 10px;
-      font-size: 12px; font-weight: 600; line-height: 1.1; text-align: center;
+      font-size: clamp(10.5px, 3.3vw, 12px); font-weight: 600; line-height: 1.1; text-align: center;
       color: var(--texto-2);
     }
     .al-pie button:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--oro); }
     .al-pie app-trazo svg { width: 22px; height: 22px; }
 
+    /* Lo que se abre abajo termina donde empieza el menú, que siempre queda a la vista. */
+    --pie: calc(57px + max(4px, env(safe-area-inset-bottom)));
+    --lo-mas-alto: calc(100dvh - var(--pie) - 70px);
+    /* Al abrirse, con el menú de abajo, nada pasa de tres cuartas partes de la pantalla. */
+    --al-abrir: calc(75dvh - var(--pie));
+
     &.panel-encima aside {
-      top: auto; left: 0;
-      width: auto; max-width: none; max-height: calc(64dvh / var(--pagina)); padding-bottom: max(24px, env(safe-area-inset-bottom));
+      top: auto; bottom: calc(var(--pie) / var(--pagina)); left: 0;
+      width: auto; padding-bottom: 24px;
+      min-height: calc(min(var(--alto-panel, 0px), var(--lo-mas-alto)) / var(--pagina));
+      max-height: calc(min(var(--alto-panel, 58dvh), var(--lo-mas-alto)) / var(--pagina));
       border: 0; border-radius: 18px 18px 0 0;
       box-shadow: 0 0 0 1px var(--linea-2), var(--ud-sombra-panel);
     }
+    /* El formato trae su propia muestra, y necesita lugar para sus opciones. */
+    &.panel-encima aside.alto {
+      min-height: calc(min(var(--alto-panel, var(--al-abrir)), var(--lo-mas-alto)) / var(--pagina));
+      max-height: calc(min(var(--alto-panel, var(--al-abrir)), var(--lo-mas-alto)) / var(--pagina));
+    }
     /* Con el panel abierto se sigue viendo el texto; las acciones esperan debajo. */
-    main.encima .acciones { display: none; }
+    main.con-panel .acciones { display: none; }
     .regreso { top: 122px; right: 12px; left: auto; translate: none; }
-    .avisos { bottom: 84px; }
-    main:has(.acciones) ~ .avisos { bottom: 210px; }
+    .avisos { bottom: calc(var(--pie) + 20px); }
+    main:has(.acciones) ~ .avisos { bottom: calc(var(--pie) + 205px); }
+
+    /* De donde se toma un panel para cambiar lo alto. Se queda arriba al recorrerlo. */
+    app-asa { display: contents; }
+    .de-arriba { position: sticky; z-index: 7; top: 0; flex: none; height: 20px; margin-bottom: -20px; }
+    .orilla.de-arriba { cursor: row-resize; }
+    .de-arriba::before { display: none; }
+    .de-arriba::after { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; border-radius: 2px; translate: -50%; background: var(--linea-2); }
+    .de-arriba:is(:hover, :focus-visible, .tomada)::after { background: var(--oro); }
   }
 }

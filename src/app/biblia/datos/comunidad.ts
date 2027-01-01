@@ -1,6 +1,6 @@
 /* Notas públicas de ejemplo. Las personas son inventadas. */
 
-import { claveDe, leerCita } from '../modelo/libros';
+import { Pasaje, claveDe, leerCita } from '../modelo/libros';
 import CAPITULOS from './capitulos.json';
 
 type EnCadaIdioma = Record<IdiomaPlataforma, string>;
@@ -28,7 +28,7 @@ export const COMUNIDAD: NotaAjena[] = [
     },
   },
   {
-    id: 'c2', autor: 'Daniel O.', idioma: 'en', dias: 31, votos: 35, citas: ['jn 1:1', 'jn 1:14'],
+    id: 'c2', autor: 'Daniel O.', idioma: 'en', dias: 31, votos: 35, citas: ['jn 1:1,14'],
     titulo: { es: 'El Verbo hecho carne', en: 'The Word made flesh' },
     texto: {
       es: 'Conviene leer juntos los versículos 1 y 14. El que *era* desde el principio *fue hecho* carne: el primer verbo no tiene comienzo y el segundo sí.',
@@ -99,7 +99,7 @@ export const COMUNIDAD: NotaAjena[] = [
     },
   },
   {
-    id: 'c12', autor: 'Ruth M.', idioma: 'en', dias: 51, votos: 33, citas: ['ef 2:8', 'ef 2:9', 'ef 2:10'],
+    id: 'c12', autor: 'Ruth M.', idioma: 'en', dias: 51, votos: 33, citas: ['ef 2:8-10'],
     titulo: { es: 'Fe y obras', en: 'Faith and works' },
     texto: {
       es: 'El orden importa: los versículos 8 y 9 dicen que no somos salvos **por** obras, y el 10 que somos salvos **para** buenas obras.',
@@ -127,15 +127,27 @@ export const COMUNIDAD: NotaAjena[] = [
       en: 'Doctrine, reproof, correction and instruction: what is right, where I went wrong, how to make it right and how to stay right.',
     },
   },
+  {
+    id: 'c16', autor: '', idioma: 'es', dias: 3, votos: 0, citas: ['jn 1:12'],
+    texto: {
+      es: 'Gana dinero desde tu casa sin invertir nada. Escríbeme y te digo cómo.',
+      en: 'Make money from home without investing anything. Write to me and I will tell you how.',
+    },
+  },
 ];
 
-/** Los versículos que toca cada nota, para no leer sus citas cada vez. */
-export const CLAVES_DE = new Map(
-  COMUNIDAD.map(({ id, citas }): [string, string[]] => [
+/** Los pasajes de cada nota, para no leer sus citas cada vez. */
+export const PASAJES_DE = new Map(
+  COMUNIDAD.map(({ id, citas }): [string, Pasaje[]] => [
     id,
-    citas.flatMap((cita) => {
-      const { pasaje } = leerCita(cita, (libro) => (CAPITULOS as Record<string, number[]>)[libro]);
-      return pasaje ? pasaje.versiculos.map((n) => claveDe(pasaje.libro, pasaje.capitulo, n)) : [];
-    }),
+    citas.flatMap((cita) => leerCita(cita, (libro) => (CAPITULOS as Record<string, number[]>)[libro]).pasaje ?? []),
+  ]),
+);
+
+/** Los versículos que toca cada nota. */
+export const CLAVES_DE = new Map(
+  [...PASAJES_DE].map(([id, pasajes]): [string, string[]] => [
+    id,
+    pasajes.flatMap(({ libro, capitulo, versiculos }) => versiculos.map((n) => claveDe(libro, capitulo, n))),
   ]),
 );

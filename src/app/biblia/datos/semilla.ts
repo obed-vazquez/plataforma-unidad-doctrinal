@@ -22,10 +22,11 @@ export function SEMILLA(): Pick<Datos, 'enteros' | 'parciales' | 'notas' | 'marc
   const textos = NOTAS[window.UnidadDoctrinal.idioma()];
   const enJuan1 = { libro: 'jn', capitulo: 1 };
   return {
-    enteros: { 'jn.1.14': 'amarillo' },
+    enteros: {
+      'jn.1.14': 'amarillo', 'jn.20.28': 'amarillo', 'jn.3.16': 'verde', 'sal.23.1': 'azul', 'sal.119.105': 'azul',
+      'rom.5.8': 'verde', 'ef.2.8': 'verde', 'ef.2.9': 'verde', '2ti.3.16': 'morado',
+    },
     parciales: [
-      { ...enJuan1, id: 'm5', version: 'rv1602p', color: 'azul', desde: { versiculo: 1, letra: 61 }, hasta: { versiculo: 1, letra: 80 } },
-      { ...enJuan1, id: 'm6', version: 'rv1602p', color: 'verde', desde: { versiculo: 4, letra: 21 }, hasta: { versiculo: 5, letra: 37 } },
       { ...enJuan1, id: 'm3', version: 'kjv', color: 'azul', desde: { versiculo: 1, letra: 62 }, hasta: { versiculo: 1, letra: 78 } },
       { ...enJuan1, id: 'm4', version: 'kjv', color: 'verde', desde: { versiculo: 4, letra: 21 }, hasta: { versiculo: 5, letra: 33 } },
     ],

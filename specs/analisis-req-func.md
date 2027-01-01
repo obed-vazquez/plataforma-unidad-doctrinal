@@ -86,6 +86,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
   6. Recursos: tabla de inspiración
 - **RF-A4.** «Libros de la Biblia» debe presentarse como funcionalidad propia. «Recursos» es el área de las herramientas pequeñas, y agregar otra no debe obligar a rediseñar la página.
 - **RF-A5.** Una funcionalidad que aún no está lista no debe aparecer como si funcionara.
+- **RF-A6.** La plataforma debe poder instalarse como aplicación (PWA) en el teléfono y en la computadora, desde el navegador y sin una tienda de aplicaciones. Abre en su propia ventana, con su ícono, y lo que ya se abrió se puede volver a ver sin conexión. En el teléfono debe haber un botón para instalarla, en la «Configuración» de la Biblia. Aparece solo donde se puede instalar, y desaparece cuando ya está instalada. En un iPhone, donde solo se puede desde el menú del navegador, el botón explica cómo hacerlo. En la computadora no hay botón, porque lo ofrece el propio navegador. Instalarla nunca es necesario para usarla.
 
 **Diseño común**
 
@@ -94,11 +95,14 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 - **RNF-A3.** Todo debe poder usarse en computadora y en teléfono, sin perder las versiones móviles actuales.
 - **RNF-A4.** Debe funcionar en las versiones recientes de Chrome, Edge, Firefox y Safari.
 - **RNF-A5.** Debe poder usarse con el teclado, y el texto debe tener contraste suficiente en los dos temas.
+- **RNF-A7.** Al señalar con el puntero cualquier control de la barra, de un panel o de la configuración, o al llegar a él con el teclado, debe aparecer enseguida una leyenda corta que diga qué es. Se ve igual en todas las funcionalidades y no aparece al tocar con el dedo.
 - **RNF-A6.** Todo debe responder sin trabarse, con todo el contenido real cargado: abrir una herramienta, moverse por la gráfica, acercarla, escribir y buscar. Lo que no se ve en pantalla no debe hacer lento lo que sí se ve.
 
 ## A.2 Criterios de aceptación
 
 - **(RF-A1 a RF-A5)** Desde la página de inicio se llega a cada funcionalidad. Una persona que no conoce el proyecto la lee y puede decir para qué sirve.
+- **(RF-A6)** En un teléfono Android y en una computadora se instala desde el navegador. Sin conexión abre el último capítulo leído.
+- **(RNF-A7)** Al pasar el puntero por los controles de cada barra, todos dicen qué son.
 - **(RNF-A1 a RNF-A5)** El Product Owner recorre todas las funcionalidades en computadora y en teléfono y las reconoce como un mismo sitio.
 - **(RNF-A6)** Con el árbol completo y la línea del tiempo completa a la vista, moverse, acercarse y escribir se siente inmediato en una computadora común.
 
@@ -245,8 +249,8 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 
 - **RF-E1.** La plataforma debe abrir siempre en tema oscuro, sin importar el del dispositivo.
 - **RF-E2.** En cualquier funcionalidad debe poder cambiarse a claro, y el navegador lo recuerda para todas.
-- **RF-E3.** Debe haber un solo tema oscuro y uno solo claro. Los tonos los elige quien lo diseñe, no hace falta conservar los actuales. El claro no debe ser un blanco plano: el fondo lleva matices o degradados suaves, los mismos en toda la plataforma, sin quitarle contraste al texto.
-- **RF-E4.** Al cargar una página no debe verse un destello del otro tema. Cambiarlo no recarga la página ni mueve a la persona.
+- **RF-E3.** Debe haber un solo tema oscuro y uno solo claro. Los tonos los elige quien lo diseñe, no hace falta conservar los actuales. El claro debe ser cálido, en tonos de papel que van de un crema a un café claro, sin azules ni grises fríos en los fondos. *(Está a prueba: si no convence, se regresa a los tonos anteriores.)* No debe ser un blanco plano: el fondo lleva matices o degradados suaves, los mismos en toda la plataforma, que se notan en toda la pantalla, igual en un teléfono que en un monitor grande. En el oscuro, el fondo detrás de un texto largo es parejo, para que se lea igual en cualquier zona.
+- **RF-E4.** Al cargar una página no debe verse un destello del otro tema. Cambiarlo no recarga la página ni mueve a la persona, y el cambio es progresivo: del oscuro al claro tarda poco más de un segundo, para no deslumbrar, y del claro al oscuro es más corto.
 - **RF-E5.** El árbol y la línea del tiempo deben conservar cada uno su música. Las demás funcionalidades siguen sin música.
 - **RF-E6.** El control para encenderla, apagarla y ajustar el volumen debe ser igual y estar en el mismo lugar en las dos.
 - **RF-E7.** Al pasar a otra funcionalidad, la música debe cambiar por la suya o detenerse. Nunca suenan dos a la vez.
@@ -429,7 +433,7 @@ Cómo se ve una propuesta sobre la página, y cómo se pasa de revisarla a corre
 **Entrar**
 
 - **RF-I1.** El Product Owner debe entrar con su cuenta, y al hacerlo ver cuántas propuestas hay sin revisar en cada funcionalidad.
-- **RF-I2.** La entrada no debe distraer a los visitantes. Es una leyenda muy discreta al pie de la página de inicio, «Administradores», que lleva a iniciar sesión. Solo con la sesión iniciada aparece en el menú el acceso a la revisión de propuestas, y desaparece al cerrarla.
+- **RF-I2.** La entrada no debe distraer a los visitantes. Es una leyenda muy discreta al pie de la página de inicio, «Administradores», que lleva a iniciar sesión y de ahí a la página de revisión. En el menú, el acceso a la revisión de propuestas aparece solo dentro de esa página. En las demás no se ve, para que nadie crea que es para los visitantes.
 - **RF-I3.** La cuenta debe hacerse de forma que después pueda unirse con las cuentas de usuario que empiezan en la Biblia.
 
 **Ver**
@@ -471,6 +475,11 @@ Cómo se ve una propuesta sobre la página, y cómo se pasa de revisarla a corre
 - **RF-I18.** Debe poder deshacerse cualquier cambio, no solo el último. Si algo posterior depende de él, se avisa antes.
 - **RF-I19.** Deshacer también debe quedar en el historial, y poder deshacerse.
 
+**Notas reportadas**
+
+- **RF-I20.** En la página de revisión debe haber una sección con las notas públicas de la Biblia que alguien reportó, y decir cuántas faltan por revisar. De cada una se ve el texto, su autor, los versículos a los que está ligada y cuántas personas la reportaron.
+- **RF-I21.** Con cada nota reportada debe poder decidirse si se deja publicada o se quita para todos. La decisión puede cambiarse después.
+
 ## I.2 Estados de una propuesta
 
 | Estado | Quién la ve | Puede pasar a |
@@ -498,6 +507,7 @@ Corregirla no es un estado: es una marca que la acompaña.
 - **(RF-I12 a RF-I14)** Se cambia un texto después de recibida una propuesta sobre él: al aprobar aparecen las tres versiones y nada se sobrescribe.
 - **(RF-I15, RF-I16)** Se elimina un evento y se recupera completo.
 - **(RF-I17 a RF-I19)** Se deshace un cambio que no es el último, y después se deshace eso. Todo aparece en el historial.
+- **(RF-I20, RF-I21)** Se reporta una nota en la Biblia y aparece por revisar. Al quitarla, otra persona deja de verla.
 
 ---
 
@@ -715,7 +725,7 @@ El Product Owner también usa el modo de edición para sus propios cambios. En e
 - **RF-L34.** Debe poder llegarse desde dos lugares, y los dos abren la propuesta sobre el árbol o la línea del tiempo:
   - la **página de revisión**, en su propia dirección, que reúne lo que espera una decisión en toda la plataforma;
   - **«N por revisar»**, en la barra de cambios de cada herramienta.
-- **RF-L35.** La página de revisión debe ser solo para el Product Owner. Quien no ha entrado con esa cuenta ve únicamente cómo entrar. Los visitantes no tienen una página de estado: lo que pasó con su propuesta se les dice en la misma herramienta (RF-H8 y RF-H9). No aparece en los buscadores, y en el menú solo con la sesión iniciada (RF-I2).
+- **RF-L35.** La página de revisión debe ser solo para el Product Owner. Quien no ha entrado con esa cuenta ve únicamente cómo entrar. Los visitantes no tienen una página de estado: lo que pasó con su propuesta se les dice en la misma herramienta (RF-H8 y RF-H9). No aparece en los buscadores, y en el menú solo dentro de ella misma (RF-I2).
 - **RF-L36.** Por cada propuesta debe mostrar su autor, la fecha, qué cambia, con el color y el nombre de cada tipo de cambio, y si está publicada bajo revisión o corregida. Desde ahí también se llega al modo de edición para cambiar algo directamente, y al historial.
 - **RF-L37.** Las propuestas deben ordenarse así: primero las que están en espera, de la más antigua a la más reciente, y después las publicadas bajo revisión. El número «por revisar» cuenta solo las que están en espera.
 

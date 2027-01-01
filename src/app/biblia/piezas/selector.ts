@@ -11,6 +11,7 @@ import { Trazo } from './trazo';
   selector: 'app-selector',
   imports: [Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:pointerup)': 'terminar()', '(document:pointercancel)': 'orillas.set(null)' },
   template: `
     <form class="cita" (submit)="$event.preventDefault(); irAloEscrito()">
       <app-trazo n="buscar" />
@@ -58,9 +59,10 @@ import { Trazo } from './trazo';
         }
         @case ('versiculo') {
           <button type="button" class="boton principal chico" (click)="l.abrir({ libro: libro(), capitulo: capitulo(), versiculos: [] })">{{ t().abrirCapitulo }}</button>
-          <div class="numeros">
+          <p class="como-elegir">@if (rango(); as rango) { <b>{{ cita(rango) }}</b> } @else { {{ t().arrastraVersiculos }} }</p>
+          <div class="numeros se-arrastra" (pointerdown)="empezar($event)" (pointermove)="extender($event)">
             @for (n of versiculos(); track n) {
-              <button type="button" (click)="l.abrir({ libro: libro(), capitulo: capitulo(), versiculos: [n] })">{{ n }}</button>
+              <button type="button" [attr.data-n]="n" [attr.aria-pressed]="!!rango()?.versiculos?.includes(n)" (click)="elegirVersiculo(n)">{{ n }}</button>
             }
           </div>
         }
@@ -129,6 +131,43 @@ export class Selector {
   protected elegirCapitulo(capitulo: number): void {
     this.capitulo.set(capitulo);
     this.paso.set('versiculo');
+  }
+
+  // ------------------------------- varios versículos, arrastrando ---
+
+  /** Desde el versículo donde se apretó el botón del ratón hasta donde va el puntero. */
+  protected readonly orillas = signal<[number, number] | null>(null);
+  protected readonly rango = computed<Pasaje | null>(() => {
+    const orillas = this.orillas();
+    if (!orillas) return null;
+    const [desde, hasta] = [Math.min(...orillas), Math.max(...orillas)];
+    return { libro: this.libro(), capitulo: this.capitulo(), versiculos: this.versiculos().slice(desde - 1, hasta) };
+  });
+
+  /** Con el dedo se recorre la lista, así que ahí cada versículo se toca. */
+  protected empezar(evento: PointerEvent): void {
+    const numero = this.numeroEn(evento);
+    if (evento.pointerType !== 'touch' && evento.button === 0 && numero) this.orillas.set([numero, numero]);
+  }
+
+  protected extender(evento: PointerEvent): void {
+    const numero = this.numeroEn(evento);
+    if (numero) this.orillas.update((orillas) => orillas && [orillas[0], numero]);
+  }
+
+  /** También si el botón se suelta fuera de la lista. */
+  protected terminar(): void {
+    const rango = this.rango();
+    if (rango) void this.l.abrir(rango);
+  }
+
+  /** El clic del ratón ya lo atendió el arrastre; este es el del teclado y el del dedo. */
+  protected elegirVersiculo(numero: number): void {
+    if (!this.orillas()) void this.l.abrir({ libro: this.libro(), capitulo: this.capitulo(), versiculos: [numero] });
+  }
+
+  private numeroEn({ clientX, clientY }: PointerEvent): number {
+    return Number(document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('[data-n]')?.dataset['n'] ?? 0);
   }
 
   protected irAloEscrito(): void {

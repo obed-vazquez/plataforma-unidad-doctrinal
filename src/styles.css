@@ -11,6 +11,8 @@
   --texto-2: #BBC5D8;
   --texto-3: #97A4BC;
   --oro: #EDBE5B;
+  /* Las palabras en griego y hebreo dentro de una definición */
+  --otro-idioma: #5FD6B8;
   --seleccion: #2C2B2F;
 
   /* Resaltados de la Biblia */
@@ -26,8 +28,22 @@
   --rosa-filo: #E0709F;
   --naranja-filo: #F59A55;
   --morado-filo: #A988F5;
+  /* Los que se agregan solo si hacen falta */
+  --rojo: #70302F;
+  --turquesa: #1F5A62;
+  --lima: #515E1D;
+  --fucsia: #672B70;
+  --celeste: #2B5A78;
+  --cafe: #57432F;
+  --rojo-filo: #EF7272;
+  --turquesa-filo: #45C6CF;
+  --lima-filo: #B4CB45;
+  --fucsia-filo: #DB7BEA;
+  --celeste-filo: #7CC4F2;
+  --cafe-filo: #C2976B;
 
-  /* Texto de la Biblia: las palabras de Cristo y lo que se selecciona */
+  /* Texto de la Biblia: hasta dónde llega su tono, las palabras de Cristo y lo que se selecciona */
+  --texto-extremo: #FFFFFF;
   --cristo: #FF9189;
   /* Gris, que no está entre los colores para resaltar: así nunca se confunden. */
   --eleccion: #5C6781;
@@ -54,6 +70,7 @@
   --texto-2: #435069;
   --texto-3: #5B6880;
   --oro: #855900;
+  --otro-idioma: #12705D;
   --seleccion: #FFF3D6;
 
   --amarillo: #FFE7A8;
@@ -68,7 +85,20 @@
   --rosa-filo: #D9568A;
   --naranja-filo: #BD5A12;
   --morado-filo: #8460DB;
+  --rojo: #FFC2BD;
+  --turquesa: #B2E9EA;
+  --lima: #E2EDA0;
+  --fucsia: #F5CCF7;
+  --celeste: #C3E6FA;
+  --cafe: #E6D2B8;
+  --rojo-filo: #D64545;
+  --turquesa-filo: #168A94;
+  --lima-filo: #7D9410;
+  --fucsia-filo: #B243C4;
+  --celeste-filo: #2D8FC7;
+  --cafe-filo: #8F6537;
 
+  --texto-extremo: #000000;
   --cristo: #BF0B0B;
   --eleccion: #C3CAD8;
   --eleccion-filo: #56617A;
@@ -95,8 +125,8 @@
 html { background: var(--fondo); }
 body { margin: 0; }
 
-/* En el tema claro, los tonos quedan fijos detrás de lo que se recorre. */
-:root[data-tema="claro"] body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--ud-lienzo); }
+/* Los tonos quedan fijos detrás de lo que se recorre. */
+body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--ud-lienzo); }
 
 app-root {
   container: pagina / inline-size;

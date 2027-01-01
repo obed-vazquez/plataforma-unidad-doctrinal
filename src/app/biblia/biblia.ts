@@ -11,23 +11,27 @@ import { Barra } from '../plataforma/barra';
 import { Idioma } from '../plataforma/idioma';
 import { Biblioteca } from './biblioteca';
 import { Estudio } from './estudio';
-import { Lectura, Menu } from './lectura';
+import { DE_ESTUDIO, Lectura, Menu, PANEL, RIEL, VISTAS, Vista } from './lectura';
 import { Pasaje, buscarLibro, citaDe, direccionDe, leerVersiculos, tituloDe } from './modelo/libros';
-import { versionDe } from './modelo/versiones';
+import { nombreDe } from './modelo/versiones';
 import { Acciones } from './piezas/acciones';
+import { Asa } from './piezas/asa';
 import { Busqueda } from './piezas/buscador';
 import { colocarJunto } from './piezas/colocar';
 import { Dialogos } from './piezas/dialogos';
 import { Globo } from './piezas/globo';
 import { Lateral } from './piezas/lateral';
+import { Lector } from './piezas/lector';
 import { Marcadores, Recientes } from './piezas/listas';
 import { MenuVersion } from './piezas/menu-version';
 import { NotaAbierta } from './piezas/nota-abierta';
-import { Opciones } from './piezas/opciones';
+import { MenuContextual, MenuDeEstudio, Opciones } from './piezas/opciones';
+import { Orilla } from './piezas/orilla';
 import { Selector } from './piezas/selector';
 import { Texto } from './piezas/texto';
 import { Trazo } from './piezas/trazo';
 import { TEXTOS } from './textos';
+import { Voz } from './voz';
 
 const SEGUNDOS_DE_AVISO = 6;
 
@@ -38,18 +42,21 @@ const SEGUNDOS_DE_AVISO = 6;
 @Component({
   selector: 'app-biblia',
   imports: [
-    Acciones, Barra, Dialogos, Globo, Lateral, Marcadores, MenuVersion, NotaAbierta, Opciones, Recientes, Selector, Texto,
-    Trazo,
+    Acciones, Asa, Barra, Dialogos, Globo, Lateral, Lector, Marcadores, MenuContextual, MenuDeEstudio, MenuVersion, NotaAbierta, Opciones, Orilla, Recientes, Selector,
+    Texto, Trazo,
   ],
-  providers: [Lectura, Busqueda],
+  providers: [Lectura, Busqueda, Voz],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Las piezas de la página comparten estos estilos; todos están dentro de «app-biblia».
   encapsulation: ViewEncapsulation.None,
   templateUrl: './biblia.html',
-  styleUrls: ['./estilos/pagina.css', './estilos/texto.css', './estilos/menus.css', './estilos/panel.css', './estilos/dialogos.css'],
+  styleUrls: ['./estilos/pagina.css', './estilos/texto.css', './estilos/menus.css', './estilos/panel.css', './estilos/dialogos.css', './estilos/voz.css'],
   host: {
     '[style.--pagina]': 'estudio.ajustes().pagina / 100',
-    '[class.con-riel]': 'l.conRiel()',
+    '[style.--ancho-panel.px]': 'l.anchoPanel()',
+    '[style.--alto-panel.px]': 'l.altos()[l.altoDelPanel()]',
+    '[style.--alto-menu.px]': 'l.altos().menu',
+    '[style.--alto-nota.px]': 'l.altos().nota',
     '[class.panel-encima]': 'l.panelEncima()',
     '(window:resize)': 'l.pantalla.set(pantalla())',
     '(document:keydown)': 'alTeclear($event)',
@@ -58,6 +65,7 @@ const SEGUNDOS_DE_AVISO = 6;
 })
 export class Biblia {
   protected readonly l = inject(Lectura);
+  protected readonly voz = inject(Voz);
   protected readonly estudio = inject(Estudio);
   protected readonly t = inject(Idioma).textos(TEXTOS);
   private readonly idioma = inject(Idioma).actual;
@@ -67,10 +75,11 @@ export class Biblia {
   private readonly pagina = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
 
-  protected readonly version = computed(() => versionDe(this.l.version())!);
+  protected readonly version = computed(() => this.l.leidas()[0]);
+  protected readonly nombre = computed(() => nombreDe(this.version(), this.idioma()));
   /** «KJV» o «RV1602P, KJV»; de tres en adelante, cuántas son. */
   protected readonly siglas = computed(() => {
-    const siglas = this.l.versiones().map((id) => versionDe(id)!.sigla);
+    const siglas = this.l.leidas().map(({ sigla }) => sigla);
     return siglas.length > 2 ? this.t().cuantasVersiones(siglas.length) : siglas.join(', ');
   });
   protected readonly vecinos = computed(() => {
@@ -93,7 +102,8 @@ export class Biblia {
 
     effect(() => {
       const { libro } = this.l.lugar();
-      const versiones = this.l.columnas();
+      // Al alternar se traen todas, para que el cambio sea inmediato.
+      const versiones = this.l.modo() === 'alternar' ? this.l.leidas() : this.l.columnas();
       untracked(() => {
         versiones.forEach(({ id }) => void this.biblioteca.pedir(id, libro));
         void this.biblioteca.pedirReferencias(libro);
@@ -113,7 +123,11 @@ export class Biblia {
       const abierto = this.l.menu();
       const caja = this.menu()?.nativeElement;
       const boton = [...this.pagina.querySelectorAll(`[data-menu="${abierto}"]`)].find((uno) => uno.getClientRects().length);
-      if (caja && boton) colocarJunto(caja, boton, this.estudio.ajustes().pagina);
+      if (caja && abierto === 'contexto') {
+        const { x, y } = this.l.punto();
+        const junto = new DOMRect(x + caja.getBoundingClientRect().width / 2, y - 6, 0, 0);
+        colocarJunto(caja, { getBoundingClientRect: () => junto }, this.estudio.ajustes().pagina);
+      } else if (caja && boton) colocarJunto(caja, boton, this.estudio.ajustes().pagina);
     });
 
     const ancha = matchMedia('(min-width: 900px)');
@@ -145,25 +159,37 @@ export class Biblia {
       capitulo: numero,
       versiculos: pedidos.filter((n) => n <= hay[numero - 1]),
     };
-    const pedida = queryParams['v'] ? this.l.reconocerVersion(String(queryParams['v'])) : null;
-    if (pedida) this.l.leerEn(pedida.id);
+    const pide = (clave: string) => String(queryParams[clave] ?? '');
+    const pedidas = pide('v') ? this.l.reconocerVersiones(pide('v')) : null;
+    // Un enlace que se copió con varias versiones a la vez las abre igual.
+    if (pedidas && pide('v').includes(',')) {
+      const vista = (Object.keys(VISTAS) as Vista[]).find((una) => VISTAS[una] === pide('view')) ?? 'paralelo';
+      this.l.leerJuntas(pedidas.ids, vista);
+      this.l.alterna.set(pedidas.ids[0]);
+    } else if (pedidas) this.l.leerEn(pedidas.ids[0]);
 
     const [primero] = pasaje.versiculos;
     const sigue = this.retomar && !primero && lectura.libro === pasaje.libro && lectura.capitulo === numero;
+    // En otra versión esas letras son otras palabras: ahí se señala el versículo completo.
+    const dondeEsta = (pide('in') || pide('v')).replace('+', '').toLowerCase();
+    const parte = pedidas?.ids.includes(dondeEsta) ? this.l.parteDe(pide('text'), pasaje, dondeEsta) : null;
     this.l.soltar();
     this.l.comparados.set(null);
     this.l.lugar.set({ libro: pasaje.libro, capitulo: numero });
     this.l.enfocados.set(pasaje.versiculos);
-    this.l.colocar.set({ versiculo: primero ?? (sigue ? arriba : 0), centro: !!primero });
+    this.l.colocar.set({ versiculo: primero ?? (sigue ? arriba : 0), centro: !!primero, parte });
     if (!sigue) this.estudio.cambiar({ arriba: primero ?? 0 });
     this.estudio.visitar({ ...pasaje, version: this.l.version() });
 
     const regreso = this.l.regreso();
     if (regreso?.libro === pasaje.libro && regreso.capitulo === numero) this.l.regreso.set(null);
 
-    // La versión de un enlace compartido se lee una vez; después se puede cambiar.
-    if (pedida || this.router.url !== direccionDe(pasaje)) this.direccion.replaceState(direccionDe(pasaje));
-    if (pedida?.falta) this.l.aviso.set({ texto: this.t().seCompartioEn(pedida.falta, this.version().sigla) });
+    // Las versiones de un enlace compartido se leen una vez; después se pueden cambiar.
+    if (pedidas || this.router.url !== direccionDe(pasaje)) this.direccion.replaceState(direccionDe(pasaje));
+    if (pedidas?.faltan.length) {
+      const abiertas = pide('v').includes(',') ? this.l.leidas().map(({ sigla }) => sigla).join(', ') : this.version().sigla;
+      this.l.aviso.set({ texto: this.t().seCompartioEn(pide('v').toUpperCase().split(',').join(', ').slice(0, 60), abiertas) });
+    }
     if (pedido !== numero) this.avisarQueSeAbrio(this.t().hastaCapitulo(libro.nombre[this.idioma()], hay.length), pasaje);
     else if (pedidos.length !== pasaje.versiculos.length) {
       this.avisarQueSeAbrio(this.t().hastaVersiculo(tituloDe(pasaje, this.idioma()), hay[numero - 1]), pasaje);
@@ -183,19 +209,40 @@ export class Biblia {
     this.pagina.querySelector<HTMLInputElement>('app-buscador input')?.select();
   }
 
+  protected alternarBusqueda(): void {
+    if (this.l.panel() === 'buscar') this.l.panel.set(null);
+    else this.buscar();
+  }
+
   protected alternarMenu(menu: Menu): void {
     this.l.alternarMenu(menu);
   }
 
   protected alTeclear(evento: KeyboardEvent): void {
     if (this.l.dialogo()) return;
+    if (this.voz.activa()) return this.teclearAlEscuchar(evento);
     if ((evento.ctrlKey || evento.metaKey) && !evento.shiftKey && !evento.altKey && evento.key.toLowerCase() === 'f') {
       evento.preventDefault();
       this.buscar();
     } else if (evento.key === 'Escape') this.cerrarLoDeEncima();
   }
 
+  /** Espacio pausa y continúa; Escape quita primero lo que se ofreció y después la lectura. */
+  private teclearAlEscuchar(evento: KeyboardEvent): void {
+    if (evento.key === ' ' && !(evento.target as Element).closest('button, input, select, a')) {
+      evento.preventDefault();
+      this.voz.alternar();
+    } else if (evento.key === 'Escape') {
+      if (this.l.menu()) this.l.menu.set(null);
+      else if (this.voz.ofrecido()) this.voz.ofrecido.set(null);
+      else this.voz.parar();
+    }
+  }
+
   protected readonly pantalla = () => innerWidth;
+  protected readonly deEstudio = DE_ESTUDIO;
+  protected readonly anchoInicial = PANEL;
+  protected readonly rielInicial = RIEL;
 
   /** Cierra una cosa a la vez, de la más reciente a la lectura. */
   private cerrarLoDeEncima(): void {
@@ -204,10 +251,7 @@ export class Biblia {
       this.l.menu.set(null);
       boton?.focus();
     } else if (this.l.globo()) this.l.globo.set(null);
-    else if (this.l.panel() !== 'versiculo') {
-      this.l.panel.set('versiculo');
-      this.l.encima.set(false);
-    } else if (this.l.encima() && this.l.panelEncima()) this.l.encima.set(false);
+    else if (this.l.panel()) this.l.panel.set(null);
     else this.l.soltar();
   }
 

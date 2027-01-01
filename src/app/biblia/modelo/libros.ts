@@ -218,6 +218,21 @@ export function agregarPasaje(pasajes: Pasaje[], pasaje: Pasaje): Pasaje[] {
   return nuevo ? [...pasajes, nuevo] : pasajes;
 }
 
+/** Agrega un versículo, junto al que tenga al lado, o lo quita. Siempre queda alguno. */
+export function conVersiculo(pasajes: Pasaje[], { libro, capitulo }: Lugar, numero: number, va: boolean): Pasaje[] {
+  const esDeAhi = (pasaje: Pasaje) => pasaje.libro === libro && pasaje.capitulo === capitulo;
+  if (pasajes.some((pasaje) => esDeAhi(pasaje) && pasaje.versiculos.includes(numero)) === va) return pasajes;
+  if (!va) {
+    const quedan = pasajes
+      .map((pasaje) => (esDeAhi(pasaje) ? { ...pasaje, versiculos: pasaje.versiculos.filter((n) => n !== numero) } : pasaje))
+      .filter(({ versiculos }, i) => versiculos.length || !pasajes[i].versiculos.length);
+    return quedan.length ? quedan : pasajes;
+  }
+  const vecino = pasajes.findIndex((pasaje) => esDeAhi(pasaje) && pasaje.versiculos.some((n) => Math.abs(n - numero) === 1));
+  if (vecino < 0) return [...pasajes, { libro, capitulo, versiculos: [numero] }];
+  return pasajes.map((pasaje, i) => (i === vecino ? { ...pasaje, versiculos: [...pasaje.versiculos, numero].sort((a, b) => a - b) } : pasaje));
+}
+
 export function deClave(clave: string): Pasaje {
   const [libro, capitulo, versiculo] = clave.split('.');
   return { libro, capitulo: +capitulo, versiculos: [+versiculo] };

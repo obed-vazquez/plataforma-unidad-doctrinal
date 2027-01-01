@@ -51,10 +51,6 @@
   --r-full: 999px;
 
   --transicion: 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  --col-min-compacta: 220px;
-  --col-min-comoda: 320px;
-  --col-identidad: 250px;
 }
 
 :root[data-tema="claro"] {
@@ -506,10 +502,18 @@ table#tabla thead th {
 }
 thead th.estado-coincide { box-shadow: inset 0 3px 0 var(--verde); }
 thead th.estado-difiere { box-shadow: inset 0 3px 0 var(--rojo); }
-.th-punto { margin-top: 4px; }
+.th-punto { flex: none; margin-top: 4px; }
 
-.th-acciones { display: flex; gap: 2px; margin-left: auto; opacity: 0; transition: opacity var(--transicion); }
-th:hover .th-acciones, th:focus-within .th-acciones, th.col-fija .th-acciones { opacity: 1; }
+/* Salen encima del título, para que la columna no tenga que ser más ancha por ellas. */
+.th-acciones {
+  position: absolute; top: 7px; right: 10px;
+  display: flex; gap: 2px;
+  background: var(--superficie-3); border-radius: var(--r-xs);
+  opacity: 0; pointer-events: none; transition: opacity var(--transicion);
+}
+/* En una columna fija se quedan a la vista, y el título se acomoda a su lado. */
+th.col-fija .th-acciones { position: static; margin-left: auto; }
+th:hover .th-acciones, th:focus-within .th-acciones, th.col-fija .th-acciones { opacity: 1; pointer-events: auto; }
 .th-btn {
   display: grid;
   place-items: center;
@@ -549,8 +553,6 @@ table#tabla .col-identidad {
   position: sticky;
   left: 0;
   z-index: 3;
-  min-width: var(--col-identidad);
-  max-width: 290px;
   font-weight: 600;
   color: var(--texto);
 }
@@ -570,10 +572,6 @@ table#tabla .col-identidad::after, table#tabla .col-fija.ultima-fija::after {
 table#tabla .col-identidad.sin-separador::after { display: none; }
 table#tabla tbody tr:hover .col-identidad,
 table#tabla tbody tr:hover .col-fija { background: var(--superficie-3); }
-
-/* anchos por densidad */
-table#tabla.densidad-compacta th:not(.col-identidad), table#tabla.densidad-compacta td:not(.col-identidad) { min-width: var(--col-min-compacta); }
-table#tabla.densidad-comoda th:not(.col-identidad), table#tabla.densidad-comoda td:not(.col-identidad) { min-width: var(--col-min-comoda); }
 
 /* texto recortado */
 .celda-texto { display: block; }
@@ -633,8 +631,7 @@ thead th.col-corte.estado-difiere { box-shadow: inset 0 3px 0 var(--rojo), inset
 td.col-identidad.estado-coincide { box-shadow: inset 3px 0 0 var(--verde); }
 td.col-identidad.estado-difiere { box-shadow: inset 3px 0 0 var(--rojo); }
 .identidad-interno { display: flex; align-items: flex-start; gap: 8px; }
-.identidad-interno .th-acciones { opacity: 0; }
-td.col-identidad:hover .th-acciones, td.col-identidad:focus-within .th-acciones, td.col-fija .th-acciones { opacity: 1; }
+td.col-identidad:hover .th-acciones, td.col-identidad:focus-within .th-acciones, td.col-fija .th-acciones { opacity: 1; pointer-events: auto; }
 
 /* ---------- aviso de vacío ---------- */
 

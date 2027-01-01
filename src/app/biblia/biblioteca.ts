@@ -1,8 +1,10 @@
 import { Injectable, WritableSignal, signal } from '@angular/core';
+// Las versiones que tienen audio; lo escribe scripts/prepara.mjs.
+import CON_VOZ from '../../../dist/datos/voces.json';
 import CAPITULOS from './datos/capitulos.json';
-import { EN_ESPANOL } from './datos/strong';
 import { Lugar, Pasaje, leerCita } from './modelo/libros';
-import { soloTexto } from './modelo/marcado';
+import { distinguir, sinRepetir, soloTexto } from './modelo/marcado';
+import { carpetaDe } from './modelo/versiones';
 
 interface LibroDeVersion {
   /** Los versículos de cada capítulo, con su marcado. */
@@ -20,10 +22,15 @@ type Diccionario = Record<string, [string, string, string, string]>;
 export interface Palabra {
   original: string;
   pronunciacion: string;
+  /** Tal como la da el diccionario; en español lleva párrafos, cursivas y negritas en HTML. */
   definicion: string;
+  /** Lo que agrega el Strong Plus, que solo está en español: gramática, palabras afines y las formas en que aparece. */
+  detalle: string;
   /** El idioma en que está la definición: no todas están en español. */
   idioma: IdiomaPlataforma;
+  /** Cómo la traduce una versión, y en qué idioma: la 1602 Purificada en español y la King James en inglés. */
   usos: string;
+  idiomaDeUsos: IdiomaPlataforma;
 }
 
 export interface CapituloLeido {
@@ -72,12 +79,12 @@ export class Biblioteca {
   }
 
   pedir(version: string, libro: string): Promise<LibroDeVersion | null> {
-    return this.traer(`versiones/${version}/${libro}`);
+    return this.traer(`versiones/${carpetaDe(version, libro)}/${libro}`);
   }
 
   /** El capítulo, si ya llegó. */
   leer(version: string, { libro, capitulo }: Lugar): CapituloLeido | 'cargando' | 'falla' {
-    const estado = this.archivo(`versiones/${version}/${libro}`)() as LibroDeVersion | 'cargando' | 'falla';
+    const estado = this.archivo(`versiones/${carpetaDe(version, libro)}/${libro}`)() as LibroDeVersion | 'cargando' | 'falla';
     if (typeof estado === 'string') return estado;
     const inicio = `${capitulo}:`;
     const titulos = Object.fromEntries(
@@ -109,18 +116,44 @@ export class Biblioteca {
     return citas ? citas.split('; ').flatMap((cita) => leerCita(cita, this.capitulos).pasaje ?? []) : [];
   }
 
+  rutaDeAudio(version: string, { libro, capitulo }: Lugar): string {
+    return `versiones/${version}/voz/${libro}-${capitulo}.mp3`;
+  }
+
+  /** Trae qué capítulos de una versión tienen audio. */
+  async pedirAudios(version: string): Promise<void> {
+    if ((CON_VOZ as string[]).includes(version)) await this.traer(`versiones/${version}/voz`);
+  }
+
+  /** En qué segundo del audio empieza cada versículo de un capítulo; sin audio, «null». */
+  audio(version: string, { libro, capitulo }: Lugar): number[] | null {
+    const estado = this.archivo(`versiones/${version}/voz`)();
+    return typeof estado === 'object' ? ((estado as Record<string, number[]>)[`${libro}-${capitulo}`] ?? null) : null;
+  }
+
   /** La palabra original que lleva un número de Strong: «G3056», «H430». */
   async palabra(numero: string, idioma: IdiomaPlataforma): Promise<Palabra | null> {
-    const diccionario = await this.traer<Diccionario>(numero[0] === 'H' ? 'strong/hebreo' : 'strong/griego');
-    const [original, pronunciacion, definicion, usos] = diccionario?.[numero.slice(1)] ?? [];
+    const lengua = numero[0] === 'H' ? 'hebreo' : 'griego';
+    const cual = numero.slice(1);
+    const enEspanol = (archivo: string) => (idioma === 'es' ? this.traer<Record<string, string>>(archivo) : null);
+    const [diccionario, definiciones, detalles, traducciones] = await Promise.all([
+      this.traer<Diccionario>(`strong/${lengua}`),
+      enEspanol(`strong/es/${lengua}`),
+      // El Strong Plus pesa mucho: viene en archivos de cien en cien números.
+      enEspanol(`strong/plus/${lengua}-${Math.floor(Number(cual) / 100)}`),
+      enEspanol(`versiones/rv1602p/strong-${lengua}`),
+    ]);
+    const [original, pronunciacion, definicion, usos] = diccionario?.[cual] ?? [];
     if (!original) return null;
-    const traducida = idioma === 'es' ? EN_ESPANOL.get(numero) : undefined;
+    const [traducida, seTraduce] = [definiciones?.[cual], traducciones?.[cual]];
     return {
       original,
       pronunciacion: pronunciacion ?? '',
-      definicion: traducida ?? definicion ?? '',
+      definicion: distinguir(traducida ?? definicion ?? '', traducida && lengua === 'hebreo' ? 'H' : null),
+      detalle: distinguir(sinRepetir(detalles?.[cual] ?? '', traducida ?? ''), null),
       idioma: traducida ? 'es' : 'en',
-      usos: usos ?? '',
+      usos: seTraduce ?? usos ?? '',
+      idiomaDeUsos: seTraduce ? 'es' : 'en',
     };
   }
 }

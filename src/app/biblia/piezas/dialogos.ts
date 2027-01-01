@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, comp
 import { Idioma } from '../../plataforma/idioma';
 import { CUENTA_INICIAL, Estudio } from '../estudio';
 import { Lectura } from '../lectura';
-import { ParteDeCopia, FormatoDeCopia } from '../modelo/copiar';
+import { COMILLAS, Comillas, FormatoDeCopia, ParteDeCopia, comillasDe, enlaceEnLaCita } from '../modelo/copiar';
 import { citaDe, deClave } from '../modelo/libros';
-import { ESPACIO_MAXIMO, LEGIBLES, VersionPropia, reconocer } from '../modelo/versiones';
+import { ESPACIO_MAXIMO, VersionPropia, reconocer } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
+import { Configuracion, Fuentes } from './configuracion';
 import { enMegas } from './menu-version';
 import { Trazo } from './trazo';
 
@@ -21,9 +22,11 @@ import { Trazo } from './trazo';
         <li [class.arrastrada]="llevada() === parte">
           <span class="asa" [title]="t().arrastrar" (pointerdown)="tomar(parte, $event)"><app-trazo n="mover" /></span>
           <label><input type="checkbox" [checked]="formato()[parte]" (change)="alternar(parte)"><span>{{ t().partes[parte] }}</span></label>
-          @if (parte !== 'texto') {
+          @if (parte === 'cita' || parte === 'version') {
             @let corto = parte === 'cita' ? 'libroCorto' : 'versionCorta';
             <button type="button" class="enlace-chico" (click)="alternar(corto)">{{ formato()[corto] ? t().abreviado : t().sinAbreviar }}</button>
+          } @else if (parte === 'enlace' && formato().enlace && enLaCita()) {
+            <small>{{ t().enLaCita }}</small>
           }
           <span class="flechas">
             <button type="button" [disabled]="$first" [title]="t().subir" [attr.aria-label]="t().subirParte(t().partes[parte])" (click)="mover($index, -1)"><app-trazo n="arriba" /></button>
@@ -32,6 +35,16 @@ import { Trazo } from './trazo';
         </li>
       }
     </ol>
+    <div class="renglon">
+      <span id="comillas">{{ t().comillas }}</span>
+      <div class="segmentos" role="radiogroup" aria-labelledby="comillas">
+        @for (cuales of comillas; track cuales) {
+          <label><input type="radio" name="comillas" [checked]="lasDeAhora() === cuales" (change)="cambiar({ comillas: cuales })"><span>{{ t().comillasSon[cuales] }}</span></label>
+        }
+      </div>
+    </div>
+    <label class="interruptor"><span>{{ t().enMarkdown }}<small>{{ t().enMarkdownAyuda }}</small></span>
+      <input type="checkbox" role="switch" [checked]="formato().markdown" (change)="alternar('markdown')"></label>
     <figure><figcaption>{{ t().asiSeCopia }}</figcaption><blockquote>{{ ejemplo() || t().nadaQueCopiar }}</blockquote></figure>
   `,
 })
@@ -49,11 +62,15 @@ export class FormatoCopia {
     return elegidos ? texto : this.t().ejemploDeCopia(this.formato());
   });
 
-  private cambiar(cambio: Partial<FormatoDeCopia>): void {
+  protected readonly comillas = Object.keys(COMILLAS) as Comillas[];
+  protected readonly lasDeAhora = computed(() => comillasDe(this.formato().comillas, this.l.idiomaDeLoCopiado()));
+  protected readonly enLaCita = computed(() => enlaceEnLaCita(this.formato()));
+
+  protected cambiar(cambio: Partial<FormatoDeCopia>): void {
     this.estudio.cambiar({ copia: { ...this.formato(), ...cambio } });
   }
 
-  protected alternar(opcion: ParteDeCopia | 'libroCorto' | 'versionCorta'): void {
+  protected alternar(opcion: ParteDeCopia | 'libroCorto' | 'versionCorta' | 'markdown'): void {
     this.cambiar({ [opcion]: !this.formato()[opcion] });
   }
 
@@ -174,6 +191,16 @@ export class CargarVersion {
   }
 }
 
+/** Desde qué edad se puede tener una cuenta sin la autorización de la madre, el padre o el tutor. */
+const EDAD_MINIMA = 16;
+
+function edadDe(nacimiento: string): number {
+  const [anio, mes, dia] = nacimiento.split('-').map(Number);
+  const hoy = new Date();
+  const yaCumplio = hoy.getMonth() + 1 > mes || (hoy.getMonth() + 1 === mes && hoy.getDate() >= dia);
+  return hoy.getFullYear() - anio - (yaCumplio ? 0 : 1);
+}
+
 /** Entrar, crear una cuenta y administrarla. Sin servidor, la contraseña no se comprueba, no se guarda ni se envía. */
 @Component({
   selector: 'app-cuenta',
@@ -184,11 +211,6 @@ export class CargarVersion {
       <label class="campo"><span>{{ t().comoFirmas }}</span>
         <input #nombre type="text" maxlength="40" [value]="cuenta.nombre" [placeholder]="t().anonimo" (input)="estudio.cambiar({ cuenta: { correo: cuenta.correo, nombre: nombre.value } })">
         <small>{{ t().comoFirmasAyuda }}</small></label>
-      <label class="campo"><span>{{ t().notasNuevas }}</span>
-        <select #nuevas (change)="ponNotasNuevas(nuevas.value)">
-          @for (modo of MODOS_DE_NOTAS; track modo) { <option [value]="modo" [selected]="modo === estudio.datos().notasNuevas">{{ t().notasNuevasSon[modo] }}</option> }
-        </select>
-        <small>{{ t().notasNuevasAyuda[estudio.datos().notasNuevas] }}</small></label>
       <p><b>{{ t().correo }}</b> {{ cuenta.correo }}</p>
       <p class="tenue">{{ t().queSeGuarda }}</p>
       <div class="botones">
@@ -199,21 +221,35 @@ export class CargarVersion {
     } @else {
       @if (motivo()) { <p><b>{{ motivo() }}</b></p> }
       <p class="tenue">{{ t().sinCuentaPuedes }}</p>
-      <button type="button" class="boton principal ancho-completo con-google" [disabled]="creando() && !acepta()" (click)="entrar()"><app-trazo n="google" />{{ t().conGoogle }}</button>
-      <p class="o-bien"><span>{{ t().oConTuCorreo }}</span></p>
       <div class="pestanas" role="tablist">
         <button type="button" role="tab" [attr.aria-selected]="!creando()" (click)="creando.set(false)">{{ t().entrar }}</button>
         <button type="button" role="tab" [attr.aria-selected]="creando()" (click)="creando.set(true)">{{ t().crearCuenta }}</button>
       </div>
-      <form class="formulario" (submit)="$event.preventDefault(); entrar(correo.value)">
-        <label class="campo"><span>{{ t().correo }}</span><input #correo type="email" autocomplete="username" required></label>
-        <label class="campo"><span>{{ t().contrasena }}</span><input type="password" [autocomplete]="creando() ? 'new-password' : 'current-password'" required>
-          @if (!creando()) { <small>{{ t().olvideContrasena }}</small> }</label>
+      <!-- La edad se pregunta antes que cualquier otro dato, y sin decir para qué alcanza. -->
+      @if (creando()) {
+        <label class="campo"><span>{{ t().fechaDeNacimiento }}</span>
+          <input #nacio type="date" autocomplete="bday" min="1900-01-01" [max]="hoy" [value]="nacimiento()" (change)="nacimiento.set(nacio.value)"></label>
+      }
+      @if (creando() && esMenor()) {
+        <form class="formulario" (submit)="$event.preventDefault(); pedirAutorizacion()">
+          <p>{{ t().necesitaAutorizacion }}</p>
+          <label class="campo"><span>{{ t().correoDelTutor }}</span><input type="email" autocomplete="off" required></label>
+          <button type="submit" class="boton principal chico ancho-completo">{{ t().pedirAutorizacion }}</button>
+          <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'terminos' })">{{ t().cuentasDeMenores }}</button>
+        </form>
+      } @else {
         @if (creando()) {
           <label class="aceptar"><input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())"><span>{{ t().aceptoTerminos }} <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'terminos' })">{{ t().leerlos }}</button></span></label>
         }
-        <button type="submit" class="boton borde chico ancho-completo" [disabled]="creando() && !acepta()">{{ creando() ? t().crearCuenta : t().entrar }}</button>
-      </form>
+        <button type="button" class="boton principal ancho-completo con-google" [disabled]="creando() && !puedeCrear()" (click)="entrar()"><app-trazo n="google" />{{ t().conGoogle }}</button>
+        <p class="o-bien"><span>{{ t().oConTuCorreo }}</span></p>
+        <form class="formulario" (submit)="$event.preventDefault(); entrar(correo.value)">
+          <label class="campo"><span>{{ t().correo }}</span><input #correo type="email" autocomplete="username" required></label>
+          <label class="campo"><span>{{ t().contrasena }}</span><input type="password" [autocomplete]="creando() ? 'new-password' : 'current-password'" required>
+            @if (!creando()) { <small>{{ t().olvideContrasena }}</small> }</label>
+          <button type="submit" class="boton borde chico ancho-completo" [disabled]="creando() && !puedeCrear()">{{ creando() ? t().crearCuenta : t().entrar }}</button>
+        </form>
+      }
     }
   `,
 })
@@ -225,6 +261,11 @@ export class Cuenta {
 
   protected readonly creando = signal(false);
   protected readonly acepta = signal(false);
+  /** Solo se usa aquí para saber si hace falta una autorización: no se guarda. */
+  protected readonly nacimiento = signal('');
+  protected readonly hoy = new Date().toISOString().slice(0, 10);
+  protected readonly esMenor = computed(() => !!this.nacimiento() && edadDe(this.nacimiento()) < EDAD_MINIMA);
+  protected readonly puedeCrear = computed(() => !!this.nacimiento() && !this.esMenor() && this.acepta());
   protected readonly motivo = computed(() => {
     const dialogo = this.l.dialogo();
     return dialogo?.tipo === 'cuenta' ? dialogo.motivo : undefined;
@@ -235,11 +276,9 @@ export class Cuenta {
     this.l.dialogo.set(null);
   }
 
-  protected readonly MODOS_DE_NOTAS = ['publicas', 'ninguna', 'privadas'] as const;
-
-  protected ponNotasNuevas(elegido: string): void {
-    const notasNuevas = this.MODOS_DE_NOTAS.find((modo) => modo === elegido);
-    if (notasNuevas) this.estudio.cambiar({ notasNuevas });
+  /** La cuenta de un menor no existe hasta que la autoriza su madre, su padre o su tutor. */
+  protected pedirAutorizacion(): void {
+    this.l.dialogo.set({ tipo: 'aviso', titulo: this.t().autorizacionPedida, texto: this.t().autorizacionPedidaTexto });
   }
 
   protected salir(): void {
@@ -258,7 +297,7 @@ export class Cuenta {
       })
       .join('\n---\n\n');
     const direccion = URL.createObjectURL(new Blob([texto], { type: 'text/markdown' }));
-    const enlace = Object.assign(document.createElement('a'), { href: direccion, download: `${this.t().misNotas}.md` });
+    const enlace = Object.assign(document.createElement('a'), { href: direccion, download: `${this.t().tusNotas}.md` });
     enlace.click();
     setTimeout(() => URL.revokeObjectURL(direccion), 1000);
   }
@@ -325,27 +364,10 @@ export class Limpiar {
   }
 }
 
-/** De quién son los textos y los datos, que piden que se diga. */
-const CREDITOS = [
-  ...LEGIBLES.flatMap(({ nombre, licencia, credito }) => (credito ? [{ que: { es: nombre, en: nombre }, licencia, ...credito }] : [])),
-  {
-    que: { es: 'Referencias entre versículos', en: 'Cross-references' },
-    nombre: 'OpenBible.info',
-    direccion: 'https://www.openbible.info/labs/cross-references/',
-    licencia: { es: 'CC BY', en: 'CC BY' },
-  },
-  {
-    que: { es: 'Diccionario de Strong', en: 'Strong’s dictionary' },
-    nombre: 'Open Scriptures',
-    direccion: 'https://github.com/openscriptures/strongs',
-    licencia: { es: 'CC BY-SA. Se tradujeron al español algunas definiciones', en: 'CC BY-SA. Some definitions were translated into Spanish' },
-  },
-];
-
 /** Todos los cuadros que piden atención sobre la lectura. */
 @Component({
   selector: 'app-dialogos',
-  imports: [CargarVersion, Cuenta, FormatoCopia, Limpiar, Trazo],
+  imports: [CargarVersion, Configuracion, Cuenta, FormatoCopia, Fuentes, Limpiar, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (l.dialogo(); as dialogo) {
@@ -353,7 +375,10 @@ const CREDITOS = [
         <div class="cuadro" tabindex="-1" autofocus>
           <header>
             <h2>{{ titulo() }}</h2>
-            <button type="button" class="ud-boton" [title]="t().cerrar" [attr.aria-label]="t().cerrar" (click)="cerrar()"><app-trazo n="cerrar" /></button>
+            <!-- Un aviso solo tiene su botón. -->
+            @if (dialogo.tipo !== 'aviso') {
+              <button type="button" class="ud-boton" [title]="t().cerrar" [attr.aria-label]="t().cerrar" (click)="cerrar()"><app-trazo n="cerrar" /></button>
+            }
           </header>
           @switch (dialogo.tipo) {
             @case ('copia') {
@@ -363,24 +388,24 @@ const CREDITOS = [
                 @else { <button type="button" class="boton principal chico" (click)="cerrar()">{{ t().listo }}</button> }
               </footer>
             }
-            @case ('compartir') {
-              <p class="tenue">{{ t().compartirAyuda }}</p>
-              <label class="campo"><span>{{ l.cita() }}</span><input #enlace type="text" readonly [value]="l.enlace()" (focus)="enlace.select()"></label>
-              <footer>
-                @if (puedeCompartir) { <button type="button" class="boton borde chico" (click)="compartir()">{{ t().compartirCon }}</button> }
-                <button type="button" class="boton principal chico" (click)="copiarEnlace()"><app-trazo n="enlace" />{{ t().copiarEnlace }}</button>
-              </footer>
-            }
             @case ('terminos') {
-              @for (clausula of t().clausulas; track clausula.titulo) { <section><h3>{{ clausula.titulo }}</h3><p>{{ clausula.texto }}</p></section> }
-              <section>
-                <h3>{{ t().creditos }}</h3>
-                <ul class="creditos">
-                  @for (credito of creditos; track credito.direccion) {
-                    <li>{{ credito.que[idioma()] }}: <a [href]="credito.direccion" target="_blank" rel="noopener">{{ credito.nombre }}</a>, {{ credito.licencia[idioma()] }}.</li>
+              @for (clausula of t().clausulas; track clausula.titulo) {
+                <section>
+                  <h3>{{ clausula.titulo }}</h3>
+                  <p>{{ clausula.texto }}</p>
+                  @if (clausula.puntos; as puntos) {
+                    <dl>
+                      @for (punto of puntos; track punto.que) { <dt>{{ punto.que }}</dt><dd>{{ punto.dice }}@if (punto.correo; as correo) {&ngsp;<a class="enlace-chico" [href]="'mailto:' + correo.replace('+', '%2B')">{{ correo }}</a>.}</dd> }
+                    </dl>
                   }
-                </ul>
-              </section>
+                </section>
+              }
+            }
+            @case ('fuentes') { <app-fuentes /> }
+            @case ('configuracion') { <app-configuracion /> }
+            @case ('aviso') {
+              <p>{{ dialogo.texto }}</p>
+              <footer><button type="button" class="boton principal chico" (click)="cerrar()">{{ t().cerrar }}</button></footer>
             }
             @case ('cuenta') { <app-cuenta /> }
             @case ('cargar') { <app-cargar-version /> }
@@ -413,16 +438,21 @@ export class Dialogos {
   protected readonly idioma = inject(Idioma).actual;
   private readonly cuadro = viewChild<ElementRef<HTMLDialogElement>>('cuadro');
 
-  protected readonly creditos = CREDITOS;
-  protected readonly puedeCompartir = !!navigator.share;
-
   protected readonly titulo = computed(() => {
     const dialogo = this.l.dialogo();
     const t = this.t();
     if (!dialogo) return '';
-    if (dialogo.tipo === 'confirmar') return dialogo.titulo;
+    if (dialogo.tipo === 'confirmar' || dialogo.tipo === 'aviso') return dialogo.titulo;
     if (dialogo.tipo === 'cuenta') return this.estudio.datos().cuenta ? t.tuCuenta : t.entrar;
-    return { copia: t.formatoParaCopiar, compartir: t.compartir, terminos: t.terminos, cargar: t.cargarVersion, limpiar: t.limpiarTitulo, lleno: t.llenoTitulo }[dialogo.tipo];
+    return {
+      copia: t.formatoParaCopiar,
+      terminos: t.terminos,
+      fuentes: t.fuentes,
+      configuracion: t.configuracionDeNotas,
+      cargar: t.cargarVersion,
+      limpiar: t.limpiarTitulo,
+      lleno: t.llenoTitulo,
+    }[dialogo.tipo];
   });
 
   constructor() {
@@ -449,16 +479,6 @@ export class Dialogos {
   protected copiar(): void {
     this.cerrar();
     void this.l.copiar();
-  }
-
-  protected copiarEnlace(): void {
-    this.cerrar();
-    void this.l.alPortapapeles(this.l.enlace(), { texto: this.t().enlaceCopiado });
-  }
-
-  protected compartir(): void {
-    // Cerrar la ventana del dispositivo sin elegir a nadie no es un error.
-    navigator.share({ title: this.l.cita(), url: this.l.enlace() }).catch(() => undefined);
   }
 
   protected reemplazar(viejo: string, nuevo: string): void {

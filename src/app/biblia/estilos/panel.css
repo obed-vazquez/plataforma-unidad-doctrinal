@@ -1,18 +1,22 @@
-/* El panel de la derecha: notas, comunidad, enlaces, búsqueda, ajustes del texto y preguntas. */
+/* El panel de la derecha: notas, comunidad, análisis, búsqueda, ajustes del texto y preguntas. */
 
 app-biblia {
   aside app-lateral > header {
     position: sticky; z-index: 3; top: 0;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     margin-inline: -20px; padding: 78px 14px 10px 20px;
-    background: linear-gradient(var(--fondo-2) 88%, transparent);
+  }
+  /* Tapan lo que se recorre por debajo con el mismo fondo del panel, sin que se note dónde empiezan. */
+  aside app-lateral > header, .elegir-seccion {
+    background: linear-gradient(var(--velo-del-panel) 0 100%), var(--ud-lienzo);
+    background-attachment: fixed;
   }
   aside h2 { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
   aside h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--texto-3); }
-  .bajar-panel { display: none; }
 
-  :is(app-notas, app-comunidad, app-enlaces, app-resumen, app-buscador, app-mis-notas, app-asistente, app-ajustes-texto) { display: grid; gap: 16px; padding-top: 14px; }
-  :is(app-enlaces, app-resumen) section { display: grid; gap: 6px; }
+  :is(app-notas, app-comunidad, app-enlaces, app-buscador, app-mis-notas, app-asistente, app-ajustes-texto) { display: grid; gap: 16px; padding-top: 14px; }
+  app-enlaces section { display: grid; gap: 6px; }
+  :is(app-resaltados, app-enlazados) { display: grid; gap: 6px; padding-top: 14px; }
 
   .enlace {
     display: flex; align-items: center; gap: 12px;
@@ -24,8 +28,15 @@ app-biblia {
   .enlace:hover { box-shadow: inset 0 0 0 1px var(--oro); }
   .enlace ud-icono { --tam: 30px; }
   .enlace small { display: block; font-size: 15px; font-weight: 400; color: var(--texto-2); }
+  .enlace small.de-la-biblia { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; font: 400 16px/1.4 Literata, Georgia, serif; }
   .enlace app-trazo { margin-left: auto; color: var(--texto-3); }
   .muestra-de-color { flex: none; align-self: stretch; width: 6px; margin: 0 -2px 0 -4px; border-radius: 4px; }
+
+  app-resaltados .colores { flex-wrap: wrap; justify-content: flex-start; margin-block: 4px; }
+  app-resaltados .colores > button { width: 28px; height: 28px; }
+  .de-topicos { margin-top: 4px; }
+  .de-color { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .de-color i { width: 12px; height: 12px; border-radius: 50%; }
 
   /* --------------------------------------------------------- notas --- */
 
@@ -119,6 +130,10 @@ app-biblia {
 
   /* ----------------------------------------------------- comunidad --- */
 
+  .nota .de-que { margin: 0 0 8px; }
+  .de-que .ficha { min-height: 28px; padding: 0 10px; color: var(--oro); }
+  app-comunidad > .enlace-chico { justify-self: center; }
+
   .traducida { margin-top: 8px; font-size: 14px; color: var(--texto-3); }
   .traducida .enlace-chico { font-size: 14px; }
   .votos { display: flex; align-items: center; gap: 2px; margin: 8px 0 -6px -8px; font-size: 15px; }
@@ -132,6 +147,7 @@ app-biblia {
   .buscar .interruptor { padding-inline: 2px; }
   .regex { display: flex; align-items: center; gap: 8px; margin: -4px 2px 0; font-size: 15px; color: var(--texto-3); }
   .regex code { padding: 3px 6px; border-radius: 6px; background: var(--superficie-2); font: 700 13px/1 ui-monospace, Consolas, monospace; color: var(--oro); }
+  .regex a { color: var(--oro); text-decoration: underline; text-underline-offset: 3px; }
   .regex.sin-usar { text-decoration: line-through; opacity: .55; }
   .regex.sin-usar code { color: inherit; }
   .hallados { display: grid; gap: 6px; }
@@ -149,20 +165,44 @@ app-biblia {
 
   /* ---------------------------------------------- ajustes del texto --- */
 
-  .tipos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  /* Las secciones y su muestra se quedan arriba mientras se mueven los controles. */
+  .elegir-seccion { position: sticky; z-index: 2; top: 118px; display: grid; gap: 10px; margin-inline: -20px; padding: 0 20px 12px; }
+  .elegir-seccion .pestanas button { padding: 0 4px; }
+  .muestra {
+    display: block; max-height: 236px; padding: 10px 14px 12px;
+    border-radius: 14px;
+    background: var(--fondo); box-shadow: inset 0 0 0 1px var(--linea-2);
+    overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+  }
+  .muestra > small { display: block; margin-top: 8px; font-size: 13px; color: var(--texto-3); }
+  .muestra .botones { padding: 8px 10px 4px; }
+  .muestra .verso { grid-template-columns: 20px minmax(0, 1fr); padding-right: 0; }
+  .muestra .hoja:not(.corrido) .referencia { margin-inline-end: 0; }
+  .muestra .titulo { margin: 0 0 8px; }
+  .muestra .hoja h1 { font-size: var(--titulo-letra); }
+
+  /* Cada grupo va en su propia tarjeta, con su nombre arriba. */
+  app-ajustes-texto > section { display: grid; gap: 14px; padding: 14px 16px 16px; border-radius: 14px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); }
+  app-ajustes-texto > section > h3 { font-size: 17px; font-weight: 700; color: var(--oro); }
+  app-ajustes-texto h4 { margin-bottom: 6px; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+  :is(app-barra-de, app-tipos-de-letra) { display: block; }
+
+  .tipos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .tipos label { position: relative; cursor: pointer; }
+  .tipos .la-del-texto { grid-column: 1 / -1; }
   .tipos input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  .tipos span { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); font-size: 15px; color: var(--texto-2); }
-  .tipos b { font-size: 24px; line-height: 1.2; color: var(--texto); }
-  .tipos input:checked + span { box-shadow: inset 0 0 0 1.5px var(--oro); }
+  .tipos span { display: block; overflow: hidden; padding: 0 12px; border-radius: 10px; background: var(--superficie-2); font-size: 17px; line-height: 38px; text-overflow: ellipsis; white-space: nowrap; }
+  .tipos label:hover span { box-shadow: inset 0 0 0 1px var(--linea-2); }
+  .tipos input:checked + span { background: var(--ud-oro-suave); box-shadow: inset 0 0 0 1.5px var(--oro); color: var(--oro); }
   .tipos input:focus-visible + span { outline: 2px solid var(--oro); outline-offset: 2px; }
-  .deslizador { display: grid; grid-template-columns: 74px minmax(0, 1fr) 38px; align-items: center; gap: 10px; font-weight: 600; }
-  .deslizador input { width: 100%; height: 32px; margin: 0; accent-color: var(--oro); cursor: pointer; }
-  .deslizador output { font-size: 15px; text-align: right; color: var(--texto-3); font-variant-numeric: tabular-nums; }
-  .renglon { display: grid; gap: 6px; font-weight: 600; }
-  app-ajustes-texto .interruptor { min-height: 32px; padding: 0; }
-  app-ajustes-texto h3 { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--linea); }
+
+  .deslizador { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; font-size: 16px; font-weight: 600; }
+  .deslizador input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--oro); cursor: pointer; }
+  .deslizador output { color: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .renglon { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
+  app-ajustes-texto .interruptor { min-height: 32px; padding: 0; font-size: 16px; }
   app-ajustes-texto > .boton { justify-self: start; }
+  app-ajustes-texto .colores { flex-wrap: wrap; justify-content: flex-start; }
 
   /* ----------------------------------------------------- preguntar --- */
 
@@ -177,22 +217,61 @@ app-biblia {
   .preguntar input { padding-right: 48px; }
   .preguntar .ud-boton { position: absolute; top: 4px; right: 4px; }
 
+  /* ------------------------------------------------- palabra original --- */
+
+  app-strong {
+    display: block;
+    .elegir-seccion { top: 124px; display: flex; justify-content: space-between; }
+    .elegir-seccion .boton { overflow: hidden; min-width: 0; }
+    .elegir-seccion .segmentos { flex: none; margin-left: auto; }
+    section + section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
+    .original { font: 400 34px/1.3 Literata, "Times New Roman", serif; }
+    .pronunciacion { margin-bottom: 4px; font-weight: 600; }
+    .definicion { margin-bottom: 12px; font: 400 17px/1.6 Literata, Georgia, serif; }
+    /* Las palabras de otro idioma, también como se pronuncian, y los números. En el breve, lo que va en negritas es la palabra. */
+    .original, .pronunciacion, .otro-idioma, .definicion i, .breve strong { color: var(--otro-idioma); }
+    .definicion i { font-style: normal; }
+    .numero-strong { font-weight: 600; color: var(--strong-color); }
+    a.numero-strong { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; cursor: pointer; }
+    a.numero-strong:hover { text-decoration-color: currentColor; }
+    h4 { margin: 14px 0 4px; font: 700 15px/1.3 Figtree, sans-serif; color: var(--oro); }
+    .definicion p + p { margin-top: 8px; }
+    .definicion > p + p { color: var(--texto-2); }
+
+    /* Los datos y las formas de la palabra se abren por separado. */
+    details { border-top: 1px solid var(--linea); }
+    .detalle, h4 ~ details:first-of-type { margin-top: 14px; }
+    details:last-of-type { border-bottom: 1px solid var(--linea); }
+    summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-inline: -8px; padding: 0 12px 0 8px; border-radius: 10px; font: 600 16px/1.3 Figtree, sans-serif; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid var(--texto-3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+    details[open] > summary { color: var(--oro); }
+    details[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+    summary:hover { background: var(--superficie-2); }
+    details > :last-child:not(summary) { margin-bottom: 16px; }
+    :is(.datos, .formas) p { font: 400 15px/1.5 Figtree, sans-serif; }
+    :is(.datos, .formas) p + p { margin-top: 5px; }
+    .datos strong { font-weight: 600; color: var(--texto-2); }
+  }
+
   &.panel-encima {
-    .guardar-panel { display: none; }
-    .bajar-panel { display: inline-flex; }
     aside app-lateral > header { padding-top: 16px; }
+    aside app-lateral > header, .elegir-seccion { background: var(--fondo-2); }
+    .elegir-seccion { top: 56px; }
   }
   @media (max-width: 760px) { .solo-ancho { display: none; } }
   /* En el teléfono la nota ocupa la parte de abajo, y arriba se sigue leyendo. */
   @media (max-width: 700px) {
+    .muestra { max-height: 190px; }
     .ventana {
-      inset: auto 0 0 0 !important;
-      width: auto !important; height: auto !important; max-width: none; min-height: 0; max-height: calc(54dvh / var(--pagina));
-      padding-bottom: env(safe-area-inset-bottom);
+      inset: auto 0 calc(var(--pie) / var(--pagina)) 0 !important;
+      width: auto !important; height: auto !important; max-width: none;
+      min-height: calc(min(var(--alto-nota, 0px), var(--lo-mas-alto)) / var(--pagina));
+      max-height: calc(min(var(--alto-nota, 50dvh), var(--lo-mas-alto)) / var(--pagina));
       border-radius: 18px 18px 0 0; resize: none;
     }
-    .ventana > header { cursor: auto; touch-action: auto; }
+    .ventana > header { padding-top: 14px; cursor: auto; touch-action: auto; }
     .ventana .hoja-de-nota { min-height: 84px; }
-    main:has(~ app-nota-abierta .ventana) .hoja { padding-bottom: 54dvh; }
+    main:has(~ app-nota-abierta .ventana) .hoja { padding-bottom: var(--alto-nota, 50dvh); }
   }
 }

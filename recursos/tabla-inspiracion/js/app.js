@@ -18,8 +18,14 @@
   var SVG_OCULTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>';
   var SVG_ANCHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.4 6.6 3 12l5.4 5.4 1.4-1.4L6.8 13H11v-2H6.8l3-3zm7.2 0-1.4 1.4 3 3H13v2h4.2l-3 3 1.4 1.4L21 12z"/></svg>';
 
-  var ANCHO_MIN = 120;
+  var ANCHO_MIN = 90;
   var ANCHO_MAX = 900;
+
+  // Renglones en que debe caber el texto más largo de una columna. De ahí sale su ancho, sin pasar del tope.
+  var RENGLONES = 3;
+  var TOPE = 380;
+  // Con la tabla volteada, lo menos que mide una postura para que quepan todas en la pantalla.
+  var POSTURA_MIN = 160;
   var CLAVE_IDENTIDAD = "#identidad";
 
   var ejeSeleccion = {};
@@ -47,10 +53,6 @@
       clearTimeout(t);
       t = setTimeout(fn, ms);
     };
-  }
-
-  function leerVarCss(nombre) {
-    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(nombre)) || 0;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -373,11 +375,14 @@
     render();
   }
 
-  function puedeFijarMas(conteoNuevo) {
+  // Lo fijo no debe tapar la pantalla: a un lado tiene que caber, por lo menos, otra columna.
+  function puedeFijarMas(ids) {
     var contenedor = $("contenedor-tabla");
     var disponible = contenedor.clientWidth > 0 ? contenedor.clientWidth : Math.max(window.innerWidth - 60, 320);
-    var colMin = leerVarCss(estado.densidad === "comoda" ? "--col-min-comoda" : "--col-min-compacta");
-    return leerVarCss("--col-identidad") + conteoNuevo * colMin + colMin <= disponible;
+    return [CLAVE_IDENTIDAD].concat(ids).reduce(function (suma, clave) {
+      var celda = celdasDeColumna(clave)[0];
+      return suma + (celda ? celda.getBoundingClientRect().width : 0);
+    }, POSTURA_MIN) <= disponible;
   }
 
   function togglePin(kind, id) {
@@ -387,7 +392,7 @@
     if (lista.indexOf(id) >= 0) {
       lista = lista.filter(function (x) { return x !== id; });
       avisoEl.hidden = true;
-    } else if (puedeFijarMas(lista.length + 1)) {
+    } else if (puedeFijarMas(lista.concat([id]))) {
       lista = ordenar(lista.concat([id]), canonico);
       avisoEl.hidden = true;
     } else {
@@ -586,7 +591,62 @@
     }
   }
 
+  var lapiz = document.createElement("canvas").getContext("2d");
+
+  // Lo que mide un texto para ocupar, a lo más, esos renglones; sin partir palabras.
+  function anchoEnRenglones(texto, renglones) {
+    var palabras = texto.split(" ").map(function (p) { return lapiz.measureText(p).width; });
+    var espacio = lapiz.measureText(" ").width;
+    function caben(ancho) {
+      var usados = 1, x = 0;
+      for (var i = 0; i < palabras.length; i++) {
+        if (x && x + espacio + palabras[i] > ancho) { usados++; x = palabras[i]; }
+        else x += (x ? espacio : 0) + palabras[i];
+      }
+      return usados <= renglones;
+    }
+    var menos = Math.max.apply(null, palabras);
+    var mas = lapiz.measureText(texto).width;
+    while (mas - menos > 1) {
+      var medio = (menos + mas) / 2;
+      if (caben(medio)) mas = medio; else menos = medio;
+    }
+    return caben(menos) ? menos : mas;
+  }
+
+  // El ancho con que empieza una columna: el que piden sus textos, más el relleno de la celda.
+  function anchoDeEntrada(clave) {
+    var celdas = celdasDeColumna(clave);
+    var ancho = 0;
+    for (var i = 0; i < celdas.length; i++) {
+      var texto = celdas[i].querySelector(".th-titulo, .celda-texto, .etiqueta, .identidad-interno > span");
+      if (!texto) continue;
+      var estilo = getComputedStyle(texto);
+      lapiz.font = estilo.fontWeight + " " + estilo.fontSize + " " + estilo.fontFamily;
+      lapiz.letterSpacing = estilo.letterSpacing === "normal" ? "0px" : estilo.letterSpacing;
+      var suelto = texto.classList.contains("etiqueta") ? 30 : 0;
+      var punto = texto.parentNode.querySelector(".th-punto") ? 16 : 0;
+      ancho = Math.max(ancho, anchoEnRenglones(texto.textContent, suelto ? 1 : RENGLONES) + suelto + punto);
+    }
+    return Math.ceil(ancho) + 29;
+  }
+
+  function aplicarAnchosDeEntrada() {
+    var claves = [CLAVE_IDENTIDAD].concat(estado.volteada ? ultimaPosturasVis : ultimaCriteriosVis);
+    var anchos = claves.map(anchoDeEntrada);
+    var tope = TOPE;
+    // Las posturas se reparten la pantalla, para verlas todas sin recorrerla.
+    if (estado.volteada) {
+      var libre = $("contenedor-tabla").clientWidth - anchos[0];
+      tope = Math.max(POSTURA_MIN, Math.floor(libre / ultimaPosturasVis.length));
+    }
+    claves.forEach(function (clave, i) {
+      aplicarAnchoColumna(clave, i ? Math.min(anchos[i], tope) : anchos[i]);
+    });
+  }
+
   function aplicarAnchos() {
+    aplicarAnchosDeEntrada();
     var mapa = mapaAnchos();
     Object.keys(mapa).forEach(function (clave) { aplicarAnchoColumna(clave, mapa[clave]); });
   }
@@ -875,7 +935,7 @@
     }
 
     var identCell = tabla.querySelector(".col-identidad");
-    var identWidth = identCell ? identCell.getBoundingClientRect().width : leerVarCss("--col-identidad");
+    var identWidth = identCell ? identCell.getBoundingClientRect().width : 0;
 
     // Mismo orden que usó ordenColumnas() al construir la tabla.
     var pinnedIds = columnasFijadasVisibles(ultimaCriteriosVis, ultimaPosturasVis);
@@ -1085,7 +1145,14 @@
       e.preventDefault();
     }, { passive: false });
 
-    window.addEventListener("resize", debounce(aplicarFijado, 150));
+    function acomodar() {
+      if (!ultimaPosturasVis.length) return;
+      aplicarAnchos();
+      aplicarFijado();
+    }
+    window.addEventListener("resize", debounce(acomodar, 150));
+    // Los anchos se miden con la letra de la página, que puede llegar después.
+    if (document.fonts) document.fonts.addEventListener("loadingdone", acomodar);
   }
 
   // ---------- carga de datos ----------

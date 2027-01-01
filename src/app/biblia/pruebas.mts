@@ -2,14 +2,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buscarEn, consultar, llana, sinAcentos } from './modelo/busqueda.ts';
-import { FORMATO_INICIAL, componer } from './modelo/copiar.ts';
-import { LIBROS, buscarLibro, citaDe, direccionDe, leerCita } from './modelo/libros.ts';
-import { leerMarcado, partir, soloTexto } from './modelo/marcado.ts';
+import { FORMATO_INICIAL, type FormatoDeCopia, componer, conTodasLasPartes } from './modelo/copiar.ts';
+import { LIBROS, type Lugar, type Pasaje, buscarLibro, citaDe, conVersiculo, direccionDe, leerCita } from './modelo/libros.ts';
+import { distinguir, leerMarcado, partir, sinRepetir, soloTexto } from './modelo/marcado.ts';
 import { aHtml, aMarkdown, sinFormato } from './modelo/markdown.ts';
+import { desdeElOriginal, haciaElOriginal } from './modelo/originales.ts';
 
 const capitulos: Record<string, number[]> = JSON.parse(readFileSync(new URL('./datos/capitulos.json', import.meta.url), 'utf8'));
 const busca = (textos: string[], busqueda: string, exacta = false, mayusculas = false) =>
   buscarEn(textos.map(sinAcentos), consultar(busqueda, { exacta, mayusculas }));
+const enlace = 'https://unidad.org/bible/john/3/16?v=rv1602p';
+const partes = { texto: 'Porque de tal manera…', cita: 'Juan 3:16', version: 'RV1602P', enlace };
 const lee = (texto: string) => leerCita(texto, (libro) => capitulos[libro]);
 const pasaje = (texto: string) => {
   const { pasaje } = lee(texto);
@@ -17,6 +20,19 @@ const pasaje = (texto: string) => {
 };
 
 const PRUEBAS: Record<string, () => void> = {
+  'una definición de Strong distingue las palabras originales y los números'() {
+    const otro = (p: string) => `<span class="otro-idioma">${p}</span>`;
+    const numero = (n: string, letra = '') => `<a class="numero-strong" href="#${letra}${n}">${n}</a>`;
+    assert.equal(distinguir('<p><b>λόγος</b> de G3004; GK3364 (Jua 1:14)</p>', null), `<p><b>${otro('λόγος')}</b> de ${numero('G3004')}; GK3364 (Jua 1:14)</p>`);
+    assert.equal(distinguir('חֶסֶד; de 2616 (Neh 7.31). Véase 1973.', 'H'), `${otro('חֶסֶד')}; de ${numero('2616', 'H')} (Neh 7.31). Véase ${numero('1973', 'H')}.`);
+    assert.equal(distinguir('G0 y G9999 no están', null), 'G0 y G9999 no están');
+  },
+  'el detalle no repite la definición, salvo que diga otra cosa'() {
+    const datos = '<details><summary>Datos</summary></details>';
+    const detalle = `<h4>Definición Strong</h4><p>— <i>kjésed</i>; de H2616; bondad</p>${datos}`;
+    assert.equal(sinRepetir(detalle, '<p><strong>kjésed</strong>; de 2616; <em>bondad</em></p>'), datos);
+    assert.equal(sinRepetir(detalle, '<p>kjésed; piedad</p>'), detalle);
+  },
   'los 66 libros tienen capítulos y su dirección no se repite'() {
     assert.equal(LIBROS.length, 66);
     assert.ok(LIBROS.every((libro) => capitulos[libro.id]?.length));
@@ -58,6 +74,22 @@ const PRUEBAS: Record<string, () => void> = {
     assert.equal(citaDe({ libro: 'sal', capitulo: 23, versiculos: [1] }, 'en'), 'Psalm 23:1');
     assert.equal(direccionDe(lugar), '/bible/john/3/14,16-18,20');
   },
+  'los versículos que se tocan entran en la nota o salen de ella'() {
+    const [timoteo, juan] = [{ libro: '1ti', capitulo: 2 }, { libro: 'jn', capitulo: 3 }];
+    let pasajes: Pasaje[] = [{ ...timoteo, versiculos: [4] }];
+    const toca = (lugar: Lugar, n: number, va = true) => {
+      pasajes = conVersiculo(pasajes, lugar, n, va);
+      return pasajes.map(({ libro, capitulo, versiculos }) => `${libro}.${capitulo}.${versiculos}`).join(' ');
+    };
+    assert.equal(toca(timoteo, 6), '1ti.2.4 1ti.2.6');
+    assert.equal(toca(timoteo, 7), '1ti.2.4 1ti.2.6,7');
+    assert.equal(toca(juan, 16), '1ti.2.4 1ti.2.6,7 jn.3.16');
+    assert.equal(toca(juan, 16), '1ti.2.4 1ti.2.6,7 jn.3.16');
+    assert.equal(toca(timoteo, 6, false), '1ti.2.4 1ti.2.7 jn.3.16');
+    assert.equal(toca(timoteo, 7, false), '1ti.2.4 jn.3.16');
+    assert.equal(toca(juan, 16, false), '1ti.2.4');
+    assert.equal(toca(timoteo, 4, false), '1ti.2.4');
+  },
   'el texto conserva cursivas, palabras de Cristo y Strong'() {
     const verso = leerMarcado('¶<{And|2532} {God|3588 2316}> [was] so.');
     assert.equal(verso.texto, 'And God was so.');
@@ -77,6 +109,41 @@ const PRUEBAS: Record<string, () => void> = {
     assert.equal(trozos.map((t) => t.texto).join(''), verso.texto);
     assert.equal(trozos.flatMap((t) => t.strong).length, 1);
     assert.deepEqual(trozos.find((t) => t.desde === 10)!.capas.map((c) => c.id), ['a', 'b']);
+  },
+  'lo que se resalta en una versión se ve en las demás sobre las palabras que traducen lo mismo'() {
+    const lleva = (cita: string, frase: string, de: string, a: string) => {
+      const { libro, capitulo, versiculos } = lee(cita).pasaje!;
+      const letra = LIBROS.findIndex(({ id }) => id === libro) < 39 ? 'H' : 'G';
+      const verso = (version: string) => {
+        const { c } = JSON.parse(readFileSync(new URL(`../../../public/versiones/${version}/${libro}.json`, import.meta.url), 'utf8'));
+        return leerMarcado(c[capitulo - 1][versiculos[0] - 1]);
+      };
+      const [aqui, original, alla] = [verso(de), verso(letra === 'H' ? 'masoretico' : 'recibido'), verso(a)];
+      const desde = aqui.texto.indexOf(frase);
+      assert.ok(desde >= 0, `${cita}: ${frase}`);
+      const palabras = haciaElOriginal(aqui, original, letra, { desde, hasta: desde + frase.length });
+      return desdeElOriginal(alla, original, letra, palabras).map((parte) => alla.texto.slice(parte.desde, parte.hasta));
+    };
+    assert.deepEqual(lleva('Juan 1:1', 'the Word was with God', 'kjv', 'recibido'), ['ὁ λόγος ἦν πρὸς τὸν θεόν']);
+    assert.deepEqual(lleva('Juan 1:1', 'the Word was with God', 'kjv', 'rv1909'), ['el Verbo era con Dios']);
+    assert.deepEqual(lleva('Juan 1:1', 'ὁ λόγος ἦν πρὸς τὸν θεόν', 'recibido', 'kjv'), ['the Word was with God']);
+    // En otro orden, y con palabras que cada versión numera distinto.
+    assert.deepEqual(lleva('Mateo 16:18', 'thou art Peter', 'kjv', 'rv1909'), ['tú eres Pedro']);
+    assert.deepEqual(lleva('Juan 3:16', 'ha dado á su Hijo unigénito', 'rv1909', 'kjv'), ['he gave his only begotten Son']);
+    assert.deepEqual(lleva('Isaías 53:5', 'el castigo de nuestra paz', 'rv1909', 'kjv'), ['the chastisement of our peace']);
+    // Una palabra traducida en dos partes no se confunde con la misma palabra más adelante.
+    assert.deepEqual(lleva('Juan 1:3', 'was not any thing made', 'kjv', 'recibido'), ['ἐγένετο οὐδὲ ἓν']);
+    // Versículos que otros textos originales no traen.
+    assert.deepEqual(lleva('Hechos 8:37', 'I believe', 'kjv', 'recibido'), ['πιστεύω']);
+    assert.deepEqual(lleva('Nehemías 7:68', 'two hundred forty', 'kjv', 'rv1909'), ['doscientos cuarenta']);
+  },
+  'a ningún versículo de la KJV le falta su original'() {
+    LIBROS.forEach(({ id }, i) => {
+      const lee = (version: string): string[][] =>
+        JSON.parse(readFileSync(new URL(`../../../public/versiones/${version}/${id}.json`, import.meta.url), 'utf8')).c;
+      const original = lee(i < 39 ? 'masoretico' : 'recibido');
+      lee('kjv').forEach((versiculos, c) => versiculos.forEach((_, v) => assert.ok(original[c][v], `${id} ${c + 1}:${v + 1}`)));
+    });
   },
   'la búsqueda ignora acentos y mayúsculas, pero no la «ñ»'() {
     assert.equal(llana('JEHOVÁ'), 'jehova');
@@ -135,12 +202,34 @@ const PRUEBAS: Record<string, () => void> = {
     assert.equal(aHtml(markdown), '<p>Dios <strong>es</strong> <a href="https://a.com/" target="_blank" rel="noopener nofollow">amor</a></p><ul><li>uno</li><li>dos</li></ul><blockquote>cita</blockquote>');
   },
   'se copia en el orden y con las partes que se eligieron'() {
-    const partes = { texto: 'Porque de tal manera…', cita: 'Juan 3:16', version: 'RV1602P' };
-    assert.equal(componer(FORMATO_INICIAL, partes), 'Juan 3:16 (RV1602P) — «Porque de tal manera…»');
-    assert.equal(componer({ ...FORMATO_INICIAL, orden: ['texto', 'cita', 'version'] }, partes), '«Porque de tal manera…» — Juan 3:16 (RV1602P)');
-    assert.equal(componer({ ...FORMATO_INICIAL, orden: ['version', 'cita', 'texto'] }, partes), 'RV1602P — Juan 3:16 — «Porque de tal manera…»');
-    assert.equal(componer({ ...FORMATO_INICIAL, cita: false, version: false }, partes), 'Porque de tal manera…');
-    assert.equal(componer({ ...FORMATO_INICIAL, texto: false }, partes), 'Juan 3:16 (RV1602P)');
+    const copia = (cambio: Partial<FormatoDeCopia>) => componer({ ...FORMATO_INICIAL, enlace: false, ...cambio }, partes);
+    assert.equal(copia({}), 'Juan 3:16 (RV1602P) — «Porque de tal manera…»');
+    assert.equal(copia({ orden: ['texto', 'cita', 'version'] }), '«Porque de tal manera…» — Juan 3:16 (RV1602P)');
+    assert.equal(copia({ orden: ['version', 'cita', 'texto'] }), 'RV1602P — Juan 3:16 — «Porque de tal manera…»');
+    assert.equal(copia({ cita: false, version: false }), 'Porque de tal manera…');
+    assert.equal(copia({ texto: false }), 'Juan 3:16 (RV1602P)');
+  },
+  'las comillas son las de cada idioma, o las que se eligieron'() {
+    const copia = (cambio: Partial<FormatoDeCopia>, idioma?: 'es' | 'en') =>
+      componer({ ...FORMATO_INICIAL, enlace: false, version: false, ...cambio }, partes, idioma);
+    assert.equal(copia({}, 'en'), 'Juan 3:16 — “Porque de tal manera…”');
+    assert.equal(copia({ comillas: 'dobles' }), 'Juan 3:16 — “Porque de tal manera…”');
+    assert.equal(copia({ comillas: 'angulares' }, 'en'), 'Juan 3:16 — «Porque de tal manera…»');
+    assert.equal(copia({ comillas: 'ninguna' }), 'Juan 3:16 — Porque de tal manera…');
+  },
+  'el enlace va en su propio renglón, en el lugar que se eligió, y en Markdown va en la cita'() {
+    const copia = (cambio: Partial<FormatoDeCopia>) => componer({ ...FORMATO_INICIAL, ...cambio }, partes);
+    assert.equal(copia({}), `Juan 3:16 (RV1602P) — «Porque de tal manera…»\n${enlace}`);
+    assert.equal(copia({ orden: ['enlace', 'cita', 'version', 'texto'] }), `${enlace}\nJuan 3:16 (RV1602P) — «Porque de tal manera…»`);
+    assert.equal(copia({ orden: ['cita', 'enlace', 'texto', 'version'] }), `Juan 3:16\n${enlace}\n«Porque de tal manera…» — RV1602P`);
+    assert.deepEqual(conTodasLasPartes({ ...FORMATO_INICIAL, orden: ['texto', 'cita', 'version'] }).orden, ['texto', 'cita', 'version', 'enlace']);
+    assert.equal(copia({ texto: false, cita: false, version: false }), '');
+    assert.equal(copia({ markdown: true }), `[Juan 3:16 (RV1602P)](${enlace}) — «Porque de tal manera…»`);
+    assert.equal(copia({ markdown: true, orden: ['cita', 'texto', 'version'] }), `[Juan 3:16](${enlace}) — «Porque de tal manera…» — RV1602P`);
+    assert.equal(copia({ markdown: true, orden: ['version', 'texto', 'cita'] }), `RV1602P — «Porque de tal manera…» — [Juan 3:16](${enlace})`);
+    assert.equal(copia({ markdown: true, cita: false }), `[RV1602P](${enlace}) — «Porque de tal manera…»`);
+    assert.equal(copia({ markdown: true, cita: false, version: false }), `Porque de tal manera…\n\n<${enlace}>`);
+    assert.equal(copia({ markdown: true, enlace: false }), 'Juan 3:16 (RV1602P) — «Porque de tal manera…»');
   },
 };
 

@@ -1,11 +1,15 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { SEMILLA } from './datos/semilla';
-import { FORMATO_INICIAL, FormatoDeCopia } from './modelo/copiar';
+import { FORMATO_INICIAL, FormatoDeCopia, conTodasLasPartes } from './modelo/copiar';
 import { Lugar, Pasaje } from './modelo/libros';
 import { POR_DEFECTO, VersionPropia, versionDe } from './modelo/versiones';
 
 export const COLORES = ['amarillo', 'verde', 'azul', 'rosa', 'naranja', 'morado'] as const;
-export type Color = (typeof COLORES)[number];
+/** Todos los colores para resaltar: los de siempre y los que se agregan si hacen falta, en el orden en que se ofrecen. */
+export const PALETA = [...COLORES, 'rojo', 'turquesa', 'lima', 'fucsia', 'celeste', 'cafe'] as const;
+export type Color = (typeof PALETA)[number];
+/** Cuántos se agregan cada vez. */
+const MAS_COLORES = 3;
 
 /** Una parte del texto, desde una letra de un versículo hasta otra del mismo o de uno que sigue. */
 export interface Fragmento extends Lugar {
@@ -17,6 +21,11 @@ export interface Fragmento extends Lugar {
 export interface ResaltadoParcial extends Fragmento {
   id: string;
   color: Color;
+  /**
+   * Las palabras del texto original que quedaron resaltadas, por versículo. Por ellas se ve en las
+   * demás versiones; sin números de Strong no se conocen, y se ve solo donde se hizo.
+   */
+  original?: { texto: string; palabras: Record<number, number[]> };
 }
 
 export interface Nota {
@@ -42,11 +51,19 @@ export interface Visita extends Pasaje {
   version: string;
 }
 
+export type Fuente = 'literata' | 'figtree' | 'lora' | 'merriweather' | 'garamond' | 'source' | 'noto' | 'atkinson' | 'georgia' | 'crimson' | 'bitter';
+
 export interface Ajustes {
-  fuente: 'literata' | 'figtree' | 'lora' | 'merriweather' | 'garamond' | 'source' | 'noto' | 'atkinson';
+  fuente: Fuente;
   letra: number;
-  peso: 400 | 500 | 700;
-  /** Lo ancho del texto, en pixeles; sin él ocupa toda la pantalla. */
+  peso: number;
+  /** De −10, más cerca del color del fondo, a 10, blanco o negro según el tema. */
+  tono: number;
+  /** Lo que se separan las letras, en centésimos de su tamaño. */
+  entreLetras: number;
+  /** Lo alto de cada renglón, en centésimos del tamaño de la letra. */
+  entreRenglones: number;
+  /** Lo ancho de la columna del texto, en pixeles; «null» es todo lo que haya. */
   ancho: number | null;
   justificado: boolean;
   corrido: boolean;
@@ -55,9 +72,18 @@ export interface Ajustes {
   verNotas: boolean;
   verTopicos: boolean;
   verReferencias: boolean;
+  /** Sin ella, los títulos llevan la del texto. */
+  tituloFuente: Fuente | null;
+  /** El nombre del capítulo. */
+  tituloLetra: number;
+  tituloPeso: number;
+  /** Los títulos que son parte del texto, como los de los salmos. */
+  subtituloLetra: number;
+  subtituloPeso: number;
+  strongFuente: Fuente;
   strongLetra: number;
-  strongPeso: 400 | 600;
-  strongFuente: 'figtree' | 'literata';
+  strongPeso: number;
+  strongColor: Color | 'gris';
   /** El tamaño de los controles, en porcentaje. */
   pagina: number;
 }
@@ -70,33 +96,52 @@ export interface Datos {
   marcadores: Marcador[];
   historial: Visita[];
   votos: Partial<Record<string, 1 | -1>>;
+  /** Las notas ajenas que reportó: no las ve, y las puede desbloquear. */
   reportadas: string[];
-  /** Las notas nuevas son públicas. Quien no está de acuerdo no escribe notas, o pide que sean privadas. */
-  notasNuevas: 'publicas' | 'privadas' | 'ninguna';
+  notasNuevas: 'publicas' | 'privadas';
   /** El último día que se preguntó por los marcadores en desuso. */
   preguntado: string;
   lectura: Visita;
   /** El primer versículo que estaba a la vista en esa lectura. */
   arriba: number;
-  /** La que eligió la persona por defecto en cada idioma; sin ella, la de la plataforma. */
-  porIdioma: Partial<Record<IdiomaPlataforma, string>>;
-  /** Las que se leen a la vez, con cualquiera de las dos vistas. La primera es la principal. */
+  /** La que eligió la persona por defecto; sin ella, la que tiene la plataforma en cada idioma. */
+  preferida: string | null;
+  /** Las que se leen a la vez, con cualquiera de las tres vistas. La primera es la principal. */
   versiones: string[];
-  vista: 'paralelo' | 'comparar';
+  vista: 'paralelo' | 'comparar' | 'alternar';
+  /** Cuántos colores se ofrecen además de los de siempre. */
+  masColores: number;
   /** Las que se leen con sus números de Strong. */
   conStrong: string[];
+  /** El idioma de las definiciones de Strong; «null» es el de la página. */
+  idiomaStrong: IdiomaPlataforma | null;
   propias: VersionPropia[];
   copia: FormatoDeCopia;
   ajustes: Ajustes;
   ia: string | null;
-  panel: boolean;
+  /** Los recientes y los marcadores están a la vista junto al texto; sin esto, cada uno es un ícono. */
+  riel: boolean;
+  /** Lo ancho del panel de la derecha, en pixeles. */
+  anchoPanel: number;
+  /** Lo ancho de los recientes y los marcadores. */
+  anchoRiel: number;
+  altos: Altos;
 }
+
+/** Lo alto, en el teléfono, de lo que se abre abajo; «null» es lo que necesite. El del formato va aparte: necesita más. */
+export type Altos = Record<'panel' | 'formato' | 'menu' | 'nota', number | null>;
+
+/** Lo más que se separan los renglones. */
+export const RENGLON_MAYOR = 200;
 
 export const AJUSTES_INICIALES: Ajustes = {
   fuente: 'literata',
   letra: 20,
   peso: 400,
-  ancho: 780,
+  tono: 0,
+  entreLetras: 0,
+  entreRenglones: 165,
+  ancho: null,
   justificado: false,
   corrido: false,
   columnas: 1,
@@ -104,9 +149,15 @@ export const AJUSTES_INICIALES: Ajustes = {
   verNotas: true,
   verTopicos: true,
   verReferencias: true,
-  strongLetra: 12,
-  strongPeso: 600,
+  tituloFuente: null,
+  tituloLetra: 38,
+  tituloPeso: 700,
+  subtituloLetra: 17,
+  subtituloPeso: 400,
   strongFuente: 'figtree',
+  strongLetra: 12,
+  strongPeso: 700,
+  strongColor: 'azul',
   pagina: 100,
 };
 
@@ -133,15 +184,20 @@ function iniciales(): Datos {
     preguntado: hoy(),
     lectura: { libro: 'jn', capitulo: 1, versiculos: [], version: primera },
     arriba: 0,
-    porIdioma: {},
+    preferida: null,
     versiones: [primera],
     vista: 'paralelo',
+    masColores: 0,
     conStrong: [],
+    idiomaStrong: null,
     propias: [],
     copia: FORMATO_INICIAL,
     ajustes: AJUSTES_INICIALES,
     ia: null,
-    panel: true,
+    riel: true,
+    anchoPanel: 360,
+    anchoRiel: 240,
+    altos: { panel: null, formato: null, menu: null, nota: null },
     ...SEMILLA(),
   };
 }
@@ -153,11 +209,15 @@ function guardados(): Datos {
     if (!leidos) return base;
     // Una versión que ya no se ofrece deja su lugar a la que se abre por defecto.
     const versiones = (leidos.versiones ?? []).filter(versionDe);
+    const ajustes = { ...base.ajustes, ...leidos.ajustes };
     return {
       ...base,
       ...leidos,
       versiones: versiones.length ? versiones : base.versiones,
-      ajustes: { ...base.ajustes, ...leidos.ajustes },
+      notasNuevas: (leidos.notasNuevas ?? 'publicas') === 'publicas' ? 'publicas' : 'privadas',
+      altos: { ...base.altos, ...leidos.altos },
+      copia: conTodasLasPartes({ ...base.copia, ...leidos.copia }),
+      ajustes: { ...ajustes, entreRenglones: Math.min(ajustes.entreRenglones, RENGLON_MAYOR) },
     };
   } catch {
     return base;
@@ -199,23 +259,42 @@ export class Estudio {
 
   /** Quita lo que guardó la persona y conserva cómo le gusta leer. */
   borrarCuenta(): void {
-    const { ajustes, lectura, porIdioma, versiones, vista, conStrong, copia, panel } = this.todo();
+    const { ajustes, lectura, preferida, versiones, vista, masColores, conStrong, idiomaStrong, copia, riel, anchoPanel, anchoRiel, altos } = this.todo();
     this.todo.set({
       ...iniciales(),
       ...DE_LA_CUENTA,
       cuenta: null,
       ajustes,
       lectura,
-      porIdioma,
+      preferida,
       versiones,
       vista,
+      masColores,
       conStrong,
+      idiomaStrong,
       copia,
-      panel,
+      riel,
+      anchoPanel,
+      anchoRiel,
+      altos,
     });
   }
 
   // ---------------------------------------------------- resaltados ---
+
+  /** Los que se ofrecen: los de siempre, los que se agregaron y los que ya se usan en algún resaltado. */
+  readonly colores = computed<Color[]>(() => {
+    const { enteros, parciales, masColores } = this.datos();
+    const usados = new Set<Color | undefined>([...Object.values(enteros), ...parciales.map(({ color }) => color)]);
+    return PALETA.filter((color, i) => i < COLORES.length + masColores || usados.has(color));
+  });
+  readonly hayMasColores = computed(() => this.colores().length < PALETA.length);
+
+  /** Agrega otros o, cuando ya están todos, vuelve a los de siempre. */
+  cambiarColores(): void {
+    const masColores = this.hayMasColores() ? this.datos().masColores + MAS_COLORES : 0;
+    this.cambiar({ masColores: Math.min(masColores, PALETA.length - COLORES.length) });
+  }
 
   resaltarEnteros(claves: string[], color: Color | null): void {
     this.cambiar(({ enteros }) => {
@@ -232,6 +311,12 @@ export class Estudio {
     const id = nuevoId();
     this.cambiar(({ parciales }) => ({ parciales: [...parciales, { ...fragmento, id, color }] }));
     return id;
+  }
+
+  ligarAlOriginal(ligados: Map<string, ResaltadoParcial['original']>): void {
+    this.cambiar(({ parciales }) => ({
+      parciales: parciales.map((parcial) => (ligados.has(parcial.id) ? { ...parcial, original: ligados.get(parcial.id) } : parcial)),
+    }));
   }
 
   cambiarParte(id: string, color: Color | null): void {
@@ -274,6 +359,15 @@ export class Estudio {
 
   borrarNota(id: string): void {
     this.cambiar(({ notas }) => ({ notas: notas.filter((nota) => nota.id !== id) }));
+  }
+
+  reportar(id: string): void {
+    this.cambiar(({ reportadas }) => ({ reportadas: [...reportadas, id] }));
+  }
+
+  /** La vuelve a ver, y retira su reporte. */
+  desbloquear(id: string): void {
+    this.cambiar(({ reportadas }) => ({ reportadas: reportadas.filter((otra) => otra !== id) }));
   }
 
   votar(id: string, voto: 1 | -1): void {

@@ -5,8 +5,9 @@
      dist/datos/eventos.js     los eventos de la línea del tiempo, para vincularlos desde el árbol
      dist/datos/revision.json  los textos con su traducción y los eventos que se sugiere vincular
      dist/datos/versiones.json    las versiones de la Biblia que tienen su texto
+     dist/datos/voces.json     las que tienen audio para leerse en voz alta
    Lo ejecutan «npm start» y «npm run build». */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,6 +87,8 @@ const eventos = prepararEventos(arbol, notasDelArbol());
 writeFileSync(join(RAIZ, 'dist/datos/eventos.js'), `window.UnidadDoctrinalEventos = ${JSON.stringify(eventos)};\n`);
 const versiones = readdirSync(join(RAIZ, 'public/versiones'));
 writeFileSync(join(RAIZ, 'dist/datos/versiones.json'), JSON.stringify(versiones));
+const conVoz = versiones.filter((version) => existsSync(join(RAIZ, 'public/versiones', version, 'voz.json')));
+writeFileSync(join(RAIZ, 'dist/datos/voces.json'), JSON.stringify(conVoz));
 if (!versiones.includes('rv1602p')) {
   console.warn('Falta el texto de la RV1602P en public/versiones/rv1602p, que no se guarda en el repositorio. '
     + 'Sin él, la Biblia no tiene ninguna versión en español y se abre con la KJV.');

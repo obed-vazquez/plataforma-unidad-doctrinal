@@ -13,6 +13,8 @@
    flota      queda fija encima de la página; sin ella ocupa su renglón
    difumina   suaviza el contenido que pasa por debajo */
 
+@import url("calido.css");
+
 :root {
   --ud-texto: #F2F4F9;
   --ud-texto-2: #BBC5D8;
@@ -25,7 +27,9 @@
   --ud-oro-suave: rgba(237, 190, 91, .16);
   --ud-sombra: 0 10px 30px -14px rgba(0, 0, 0, .55);
   --ud-sombra-panel: 0 32px 80px -20px rgba(0, 0, 0, .8);
-  --ud-velo: rgba(14, 20, 33, .93);
+
+  /* El fondo de las páginas. En el oscuro es parejo: con matices, el texto se lee mejor en unas zonas que en otras. */
+  --ud-lienzo: linear-gradient(#0E1421 0 100%);
 }
 
 :root[data-tema="claro"] {
@@ -41,13 +45,25 @@
   --ud-sombra: 0 10px 28px -16px rgba(30, 45, 80, .45);
   --ud-sombra-panel: 0 32px 70px -24px rgba(30, 45, 80, .45);
 
-  /* El fondo de todas las páginas claras: azul arriba, que se va a violeta y dorado. */
+  /* Azul y violeta arriba, turquesa y dorado abajo, y un rosado al centro para que no quede gris.
+     Los tonos llegan a toda la pantalla, también en un monitor grande. */
   --ud-lienzo:
-    radial-gradient(64% 58% at 0 0, rgba(112, 156, 242, .3), transparent 72%),
-    radial-gradient(52% 56% at 100% 8%, rgba(164, 134, 238, .17), transparent 72%),
-    radial-gradient(64% 58% at 100% 100%, rgba(238, 186, 92, .2), transparent 74%),
-    linear-gradient(180deg, #EAF0FB, #EFF1F9 52%, #F4F1EE);
+    radial-gradient(62% 70% at 0 0, rgba(92, 144, 250, .42), transparent 74%),
+    radial-gradient(54% 66% at 100% 4%, rgba(156, 116, 244, .32), transparent 74%),
+    radial-gradient(52% 64% at 0 100%, rgba(66, 196, 190, .28), transparent 74%),
+    radial-gradient(62% 68% at 100% 100%, rgba(248, 176, 78, .34), transparent 76%),
+    radial-gradient(56% 56% at 52% 56%, rgba(240, 146, 178, .15), transparent 78%),
+    linear-gradient(180deg, #E9F0FF, #F1EDFC 50%, #FCF2EA);
 }
+
+/* El paso de un tema al otro. Al claro empieza despacio, para no deslumbrar. */
+:root[data-cambia-a="claro"]::view-transition-group(root),
+:root[data-cambia-a="claro"]::view-transition-old(root),
+:root[data-cambia-a="claro"]::view-transition-new(root) { animation-duration: 1.4s; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+:root[data-cambia-a="oscuro"]::view-transition-group(root),
+:root[data-cambia-a="oscuro"]::view-transition-old(root),
+:root[data-cambia-a="oscuro"]::view-transition-new(root) { animation-duration: .5s; }
+/* Es un fundido, sin nada que se mueva, así que también sirve a quien pidió menos movimiento. */
 
 .ud-barra {
   position: relative; z-index: 40;
@@ -60,12 +76,9 @@
 .ud-barra > *, .ud-derecha > * { pointer-events: auto; }
 .ud-barra [hidden] { display: none !important; }
 
+/* Lleva el mismo fondo de la página, para que no se note dónde empieza. */
 .ud-barra.difumina::before {
   content: ""; position: absolute; z-index: -1; inset: 0 0 -14px;
-  background: linear-gradient(var(--ud-velo) 55%, transparent);
-}
-/* El mismo fondo de la página, para que no se note dónde empieza. */
-:root[data-tema="claro"] .ud-barra.difumina::before {
   background: var(--ud-lienzo); background-size: 100vw 100vh; background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
 }
@@ -180,6 +193,15 @@
 @media (max-width: 380px) { .ud-barra ud-menu { --menu-nombre: none; } }
 
 @media print { .ud-barra { display: none !important; } }
+
+/* Lo que es cada control, al señalarlo (rotulos.js). */
+.ud-rotulo-flotante {
+  position: fixed; inset: auto; z-index: 300; box-sizing: border-box;
+  max-width: 300px; margin: 0; padding: 7px 10px; border: 0; border-radius: 8px;
+  background: var(--ud-texto); color: var(--ud-panel);
+  font: 600 14px/1.25 Figtree, "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
 
 /* Lo que solo leen los lectores de pantalla. */
 .ud-solo-lector {

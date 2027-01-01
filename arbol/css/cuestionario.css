@@ -169,7 +169,7 @@ body.quiz-panel-creencias .quiz-opcion {
 }
 
 :root[data-tema="claro"] .quiz-opcion {
-  background: #fff;
+  background: var(--nodo-fondo);
 }
 
 .quiz-opcion:hover,
@@ -802,7 +802,7 @@ button.quiz-trad-enlace:hover { text-decoration: underline; }
 }
 
 :root[data-tema="claro"] .quiz-camino-cuerpo {
-  background: #fff;
+  background: var(--nodo-fondo);
 }
 
 .quiz-camino-cuerpo h2 {
@@ -823,7 +823,7 @@ button.quiz-trad-enlace:hover { text-decoration: underline; }
 :root[data-tema="claro"] .quiz-hero-postura {
   background:
     linear-gradient(135deg, rgba(185, 135, 0, 0.12), transparent 55%),
-    #fff;
+    var(--nodo-fondo);
 }
 
 @keyframes quiz-pulso {
@@ -1167,7 +1167,7 @@ button.quiz-trad-enlace:hover { text-decoration: underline; }
 }
 
 :root[data-tema="claro"] .quiz-opcion:has(.quiz-certeza:hover) {
-  background: #fff;
+  background: var(--nodo-fondo);
 }
 
 .quiz-opcion.con-dudas,
@@ -1522,7 +1522,7 @@ body:has(.quiz-nombre-capa) #barra {
 }
 
 :root[data-tema="claro"] .quiz-nombre-capa {
-  background: radial-gradient(ellipse at center, rgba(244, 246, 250, 0.4), rgba(244, 246, 250, 0.82));
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fondo) 40%, transparent), color-mix(in srgb, var(--fondo) 82%, transparent));
 }
 
 .quiz-nombre-capa.saliendo {
@@ -1565,7 +1565,7 @@ body:has(.quiz-nombre-capa) #barra {
 }
 
 :root[data-tema="claro"] .quiz-nombre-pildora {
-  background: #fff;
+  background: var(--nodo-fondo);
   box-shadow: 0 18px 48px rgba(20, 30, 60, 0.16);
 }
 

@@ -149,8 +149,8 @@ export function enlacesDe(versiculo: string, idioma: IdiomaPlataforma): EnlacesD
   };
 }
 
-/** Cuántos enlaces tiene, contando cada cita. */
+/** En cuántos análisis está; uno que lo cita varias veces cuenta una. */
 export function cuantosEnlaces(versiculo: string): number {
-  const citas = Object.values(CITAS[versiculo] ?? {}).reduce((suma, veces) => suma + veces, 0);
-  return citas + (EVENTOS[versiculo] ?? []).length;
+  const { eventos, posturas, documentos } = enlacesDe(versiculo, 'es');
+  return eventos.length + posturas.length + documentos.length;
 }

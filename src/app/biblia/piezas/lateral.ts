@@ -2,14 +2,15 @@ import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, computed, i
 import { Idioma } from '../../plataforma/idioma';
 import { IrA } from '../../plataforma/ir-a';
 import { enlacesDe } from '../enlaces';
-import { Estudio } from '../estudio';
-import { Lectura } from '../lectura';
+import { Lectura, Panel } from '../lectura';
 import { claveDe } from '../modelo/libros';
 import { TEXTOS } from '../textos';
 import { AjustesTexto } from './ajustes-texto';
 import { Asistente } from './asistente';
 import { Buscador } from './buscador';
-import { Comunidad, MisNotas, Notas } from './notas';
+import { Ambito, Comunidad, Notas } from './notas';
+import { Resaltados } from './resaltados';
+import { Strong } from './strong';
 import { Trazo } from './trazo';
 
 /** Con qué se enlaza un versículo en las demás herramientas de la plataforma. */
@@ -69,96 +70,61 @@ export class Enlaces {
   );
 }
 
-/** Lo que hay en el capítulo mientras no se elige ningún versículo. */
+/** Los versículos del capítulo que aparecen en las demás herramientas de la plataforma. */
 @Component({
-  selector: 'app-resumen',
+  selector: 'app-enlazados',
   imports: [Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p class="tenue">{{ t().sinElegir }}</p>
-    @for (grupo of grupos(); track grupo.titulo) {
-      <section>
-        <h3>{{ grupo.titulo }}</h3>
-        @for (fila of grupo.filas; track fila.numero) {
-          <button type="button" class="enlace" (click)="ver(fila.numero, grupo.pestana)">
-            @if (fila.color) { <i class="muestra-de-color" [style.background]="'var(--' + fila.color + ')'"></i> }
-            <span>{{ l.titulo() }}:{{ fila.numero }}<small>{{ fila.detalle }}</small></span>
-            <app-trazo n="derecha" />
-          </button>
-        }
-      </section>
+    @for (fila of filas(); track fila.numero) {
+      <button type="button" class="enlace" (click)="ver(fila.numero)">
+        <span>{{ l.titulo() }}:{{ fila.numero }}<small>{{ t().enlaces(fila.enlaces) }}</small></span>
+        <app-trazo n="derecha" />
+      </button>
+    } @empty {
+      <p class="tenue">{{ t().sinEnlazados }}</p>
     }
   `,
 })
-export class Resumen {
+export class Enlazados {
   protected readonly l = inject(Lectura);
   protected readonly t = inject(Idioma).textos(TEXTOS);
+  protected readonly filas = computed(() => this.l.filas().filter(({ enlaces }) => enlaces));
 
-  protected readonly grupos = computed(() => {
-    const t = this.t();
-    const filas = this.l.filas().map((fila) => ({
-      fila,
-      partes: new Set(fila.celdas.flatMap(({ trozos }) => (trozos ?? []).flatMap(({ capas }) => capas.filter(({ color }) => color).map(({ id }) => id)))).size,
-    }));
-    const marcas = filas.flatMap(({ fila, partes }) => {
-      const detalle = [
-        fila.propias && t.notasTuyas(fila.propias),
-        fila.topicos && t.topicosTuyos(fila.topicos),
-        fila.entero && t.resaltado,
-        partes && t.enParte(partes),
-        fila.marcador && t.marcador,
-      ].filter(Boolean);
-      return detalle.length ? [{ numero: fila.numero, detalle: detalle.join(', '), color: fila.entero }] : [];
-    });
-    const enlazados = filas.flatMap(({ fila }) => (fila.enlaces ? [{ numero: fila.numero, detalle: t.enlaces(fila.enlaces), color: null }] : []));
-    return [
-      { titulo: t.marcas, pestana: 'notas' as const, filas: marcas },
-      { titulo: t.enlazados, pestana: 'enlaces' as const, filas: enlazados },
-    ].filter(({ filas }) => filas.length);
-  });
-
-  protected ver(numero: number, pestana: 'notas' | 'enlaces'): void {
-    this.l.enfocados.set([numero]);
-    this.l.colocar.set({ versiculo: numero, centro: true });
-    this.l.ver(pestana);
+  protected ver(numero: number): void {
+    this.l.mostrar(numero);
+    this.l.abrirPanel('analisis');
   }
 }
 
-/** Lo que acompaña a la lectura: notas, enlaces, búsqueda, ajustes del texto o preguntas. */
+/** Lo que acompaña a la lectura: notas, búsqueda, ajustes del texto o preguntas. */
 @Component({
   selector: 'app-lateral',
-  imports: [AjustesTexto, Asistente, Buscador, Comunidad, Enlaces, MisNotas, Notas, Resumen, Trazo],
+  imports: [AjustesTexto, Ambito, Asistente, Buscador, Comunidad, Enlaces, Enlazados, Notas, Resaltados, Strong, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header>
       <h2>{{ titulo() }}</h2>
-      @if (l.panel() !== 'versiculo') {
-        <button type="button" class="ud-boton volver" (click)="l.panel.set('versiculo'); l.encima.set(false)" [title]="t().cerrar" [attr.aria-label]="t().cerrar"><app-trazo n="cerrar" /></button>
-      } @else {
-        <button type="button" class="ud-boton guardar-panel" (click)="ocultar()" [title]="t().ocultarPanel" [attr.aria-label]="t().ocultarPanel"><app-trazo n="panel" /></button>
-        <button type="button" class="ud-boton bajar-panel" (click)="l.encima.set(false)" [title]="t().cerrar" [attr.aria-label]="t().cerrar"><app-trazo n="cerrar" /></button>
-      }
+      <button type="button" class="ud-boton" (click)="l.panel.set(null)" [title]="t().cerrar" [attr.aria-label]="t().cerrar"><app-trazo n="cerrar" /></button>
     </header>
     @switch (l.panel()) {
+      @case ('resaltados') { <app-resaltados /> }
       @case ('buscar') { <app-buscador /> }
       @case ('texto') { <app-ajustes-texto /> }
-      @case ('mis-notas') { <app-mis-notas /> }
       @case ('ia') { <app-asistente /> }
-      @default {
-        @if (l.elegidos().length) {
-          <div class="pestanas" role="tablist" [attr.aria-label]="t().delVersiculo">
-            @for (pestana of pestanas(); track pestana.id) {
-              <button type="button" role="tab" [attr.aria-selected]="l.pestana() === pestana.id" (click)="l.pestana.set(pestana.id)">{{ pestana.nombre }}@if (pestana.cuantos) { <small>{{ pestana.cuantos }}</small> }</button>
-            }
-          </div>
-          @switch (l.pestana()) {
-            @case ('comunidad') { <app-comunidad /> }
-            @case ('enlaces') { <app-enlaces /> }
-            @default { <app-notas /> }
+      @case ('strong') { <app-strong /> }
+      @case ('topicos') { <app-notas de="topicos" /> }
+      @case ('analisis') {
+        <app-ambito />
+        @if (l.elegidos().length && !l.todoElCapitulo()) { <app-enlaces /> } @else { <app-enlazados /> }
+      }
+      @case ('notas') {
+        <div class="pestanas" role="tablist" [attr.aria-label]="t().notas">
+          @for (pestana of pestanas(); track pestana.id) {
+            <button type="button" role="tab" [attr.aria-selected]="l.pestana() === pestana.id" (click)="l.pestana.set(pestana.id)">{{ pestana.nombre }}@if (pestana.cuantos) { <small>{{ pestana.cuantos }}</small> }</button>
           }
-        } @else {
-          <app-resumen />
-        }
+        </div>
+        @if (l.pestana() === 'comunidad') { <app-comunidad /> } @else { <app-notas de="notas" /> }
       }
     }
   `,
@@ -166,26 +132,28 @@ export class Resumen {
 export class Lateral {
   protected readonly l = inject(Lectura);
   protected readonly t = inject(Idioma).textos(TEXTOS);
-  private readonly estudio = inject(Estudio);
 
   protected readonly titulo = computed(() => {
     const t = this.t();
-    const titulos = { buscar: t.buscar, texto: t.formatoDelTexto, 'mis-notas': t.misNotas, ia: t.preguntarAIa, versiculo: this.l.cita() };
-    return titulos[this.l.panel()];
+    const palabra = this.l.palabra();
+    const titulos: Record<Panel, string> = {
+      resaltados: t.resaltados,
+      notas: t.notas,
+      topicos: t.topicos,
+      analisis: t.analisis,
+      buscar: t.buscar,
+      texto: t.formatoDelTexto,
+      ia: t.preguntarAIa,
+      strong: palabra?.texto ? t.entreComillas(palabra.texto) : `Strong ${palabra?.numeros[0]}`,
+    };
+    return titulos[this.l.panel()!];
   });
 
   protected readonly pestanas = computed(() => {
-    const elegidas = this.l.filas().filter(({ numero }) => this.l.elegidos().includes(numero));
-    const suma = (campo: 'propias' | 'topicos' | 'comunidad' | 'enlaces') => elegidas.reduce((total, fila) => total + fila[campo], 0);
     const t = this.t();
     return [
-      { id: 'notas' as const, nombre: t.tusNotas, cuantos: suma('propias') + suma('topicos') },
-      { id: 'comunidad' as const, nombre: t.comunidad, cuantos: suma('comunidad') },
-      { id: 'enlaces' as const, nombre: t.enlacesCorto, cuantos: suma('enlaces') },
+      { id: 'notas' as const, nombre: t.tusNotas, cuantos: this.l.notasEnFoco().filter(({ titulo }) => !titulo).length },
+      { id: 'comunidad' as const, nombre: t.comunidad, cuantos: this.l.ajenas().length },
     ];
   });
-
-  protected ocultar(): void {
-    this.estudio.cambiar({ panel: false });
-  }
 }

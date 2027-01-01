@@ -7,16 +7,19 @@ import { Estudio } from '../estudio';
 import { Fila, Lectura } from '../lectura';
 import { Lugar, tituloDe } from '../modelo/libros';
 import { Trozo } from '../modelo/marcado';
-import { LEGIBLES } from '../modelo/versiones';
+import { LEGIBLES, nombreDe } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
-import { FUENTES, traerFuentes } from './fuentes';
-import { leerSeleccion } from './seleccion';
+import { Voz } from '../voz';
+import { centrar, espacioLibre } from './espacio';
+import { estiloDe, fuentesDe, traerFuentes } from './fuentes';
+import { Orilla } from './orilla';
+import { leerSeleccion, seleccionar } from './seleccion';
 import { Trazo } from './trazo';
 
 /** El capítulo: en una versión, en columnas paralelas o una versión debajo de otra. */
 @Component({
   selector: 'app-texto',
-  imports: [Trazo],
+  imports: [Orilla, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './texto.html',
   host: {
@@ -25,6 +28,7 @@ import { Trazo } from './trazo';
 })
 export class Texto {
   protected readonly l = inject(Lectura);
+  protected readonly voz = inject(Voz);
   protected readonly estudio = inject(Estudio);
   protected readonly idioma = inject(Idioma).actual;
   protected readonly t = inject(Idioma).textos(TEXTOS);
@@ -32,7 +36,9 @@ export class Texto {
   private readonly injector = inject(Injector);
   private readonly rollo = viewChild.required<ElementRef<HTMLElement>>('rollo');
 
+  protected readonly lados = ['izquierda', 'derecha'];
   protected readonly legibles = LEGIBLES;
+  protected readonly nombreDe = nombreDe;
   protected readonly renglones = Array.from({ length: 9 }, (_, i) => 62 + ((i * 37) % 36));
 
   protected readonly enfocados = computed(() => new Set(this.l.enfocados()));
@@ -53,43 +59,62 @@ export class Texto {
   });
 
   private tocoConParte = false;
+  /** Con el dedo no hay tecla Ctrl: cada toque agrega o quita. */
+  private conDedo = false;
   private espera = 0;
   private rodando = 0;
 
   constructor() {
-    effect(() => traerFuentes([this.estudio.ajustes().fuente]));
+    effect(() => traerFuentes(fuentesDe(this.estudio.ajustes())));
 
     // Al llegar a un pasaje, se coloca en cuanto está su texto.
     effect(() => {
       const meta = this.l.colocar();
       if (!meta || this.l.estado() === 'cargando') return;
+      // De varias versiones, cada una llega por su lado: se espera a la que trae la parte elegida.
+      if (meta.parte && this.biblioteca.leer(meta.parte.version, this.l.lugar()) === 'cargando') return;
       afterNextRender(
         () => {
           this.l.colocar.set(null);
           const rollo = this.rollo().nativeElement;
           const verso = meta.versiculo > 1 ? rollo.querySelector(`[data-v="${meta.versiculo}"]`) : null;
-          if (verso) verso.scrollIntoView({ block: meta.centro ? 'center' : 'start' });
+          if (verso && meta.centro) centrar(rollo, [meta.versiculo], this.l.telefono());
+          else if (verso) verso.scrollIntoView({ block: 'start' });
           else rollo.scrollTo({ top: 0 });
+          if (meta.parte) {
+            this.seleccionarSoloEn(meta.parte.version);
+            seleccionar(rollo, meta.parte);
+          }
         },
         { injector: this.injector },
       );
     });
 
-    // Lo que se enfoca nunca queda debajo de la barra de acciones.
+    // Lo que se enfoca nunca queda debajo de la barra de acciones ni de la nota que se abre sobre ella.
     effect(() => {
+      this.l.notaPuesta();
       const ultimo = this.l.enfocados().at(-1);
       if (!ultimo) return;
       afterNextRender(
         () => {
           const rollo = this.rollo().nativeElement;
           const verso = rollo.querySelector(`[data-v="${ultimo}"]`)?.getBoundingClientRect();
-          const barra = document.querySelector('.acciones')?.getBoundingClientRect();
-          if (verso && barra && verso.bottom > barra.top - 12 && verso.top < barra.bottom) {
-            rollo.scrollBy({ top: Math.min(verso.bottom - barra.top + 24, verso.top - 110), behavior: 'smooth' });
+          const { arriba, abajo } = espacioLibre(rollo, this.l.telefono());
+          if (verso && verso.bottom > abajo && verso.top < rollo.getBoundingClientRect().bottom) {
+            rollo.scrollBy({ top: Math.min(verso.bottom - abajo + 12, verso.top - arriba), behavior: 'smooth' });
           }
         },
         { injector: this.injector },
       );
+    });
+
+    // El versículo que se escucha se mantiene a la vista, sin mover el texto mientras ya se ve completo.
+    effect(() => {
+      if (!this.voz.activa()) return;
+      const rollo = this.rollo().nativeElement;
+      const verso = rollo.querySelector(`[data-v="${this.voz.versiculo()}"]`);
+      const lugar = verso?.getBoundingClientRect();
+      if (lugar && (lugar.top < 90 || lugar.bottom > innerHeight - 110)) verso!.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
 
     // Lo seleccionado sigue a la vista aunque se escriba en otro lado.
@@ -98,19 +123,10 @@ export class Texto {
     });
   }
 
-  protected estilo(): Record<string, string | number> {
-    const a = this.estudio.ajustes();
-    return {
-      '--fuente': (FUENTES[a.fuente] ?? FUENTES.literata).familia,
-      '--ancho': `${a.ancho ?? 0}px`,
-      '--letra': `${a.letra}px`,
-      '--peso': a.peso,
-      '--strong-letra': `${a.strongLetra}px`,
-      '--strong-peso': a.strongPeso,
-      '--strong-fuente': FUENTES[a.strongFuente].familia,
-      '--columnas': this.l.modo() === 'leer' ? a.columnas : this.l.columnas().length,
-    };
-  }
+  protected readonly estilo = computed(() => {
+    const ajustes = this.estudio.ajustes();
+    return { ...estiloDe(ajustes), '--columnas': this.l.modo() === 'leer' ? ajustes.columnas : this.l.columnas().length };
+  });
 
   /** El color de arriba, y como filo el de abajo cuando dos resaltados se enciman. */
   protected pintura(trozo: Trozo): Record<string, string> | null {
@@ -148,12 +164,56 @@ export class Texto {
     this.l.cambiarVersion(id, (evento.target as HTMLSelectElement).value);
   }
 
+  /** Al alternar, lo elegido queda al centro. Sin nada elegido, el versículo que se lee no cambia de lugar. */
+  protected ponerALaVista(id: string): void {
+    if (id === this.l.version()) return;
+    const rollo = this.rollo().nativeElement;
+    const orilla = rollo.getBoundingClientRect().top + 90;
+    const versos = [...rollo.querySelectorAll<HTMLElement>('[data-v]')];
+    const verso = versos.find((uno) => uno.getBoundingClientRect().bottom > orilla);
+    const numero = Number(verso?.dataset['v'] ?? 1);
+    const antes = verso?.getBoundingClientRect().top ?? 0;
+    const arriba = rollo.scrollTop < 60;
+    this.l.soltarParte();
+    const elegidos = this.l.enfocados();
+    this.l.alterna.set(id);
+    if (this.l.estado() === 'cargando') return this.l.colocar.set({ versiculo: elegidos[0] ?? (arriba ? 0 : numero), centro: !!elegidos.length });
+    afterNextRender(
+      () => {
+        if (elegidos.length) return centrar(rollo, elegidos, this.l.telefono());
+        const ahora = rollo.querySelector(`[data-v="${numero}"]`)?.getBoundingClientRect().top;
+        if (!arriba && ahora !== undefined) rollo.scrollTop += ahora - antes;
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Con el puntero, las herramientas de estudio junto a él. Con Mayúsculas, con el dedo o fuera del texto, el menú del navegador. */
+  protected alPedirMenu(evento: MouseEvent): void {
+    const tocado = evento.target as Element;
+    const verso = tocado.closest<HTMLElement>('[data-v]');
+    if (!verso || evento.shiftKey || this.conDedo || this.l.telefono() || this.voz.activa() || tocado.closest('a, select')) return;
+    evento.preventDefault();
+    this.l.abrirContexto({ x: evento.clientX, y: evento.clientY }, Number(verso.dataset['v']));
+  }
+
+  /** Donde cabe la columna del texto, sin los carriles de los lados. */
+  protected hueco(): { left: number; width: number } {
+    const rollo = this.rollo().nativeElement;
+    const carril = parseFloat(getComputedStyle(rollo).paddingLeft);
+    return { left: rollo.getBoundingClientRect().left + carril, width: rollo.clientWidth - 2 * carril };
+  }
+
   // --------------------------------------------- elegir del texto ---
 
   protected alTocar(evento: PointerEvent): void {
     this.tocoConParte = !!this.l.parte();
-    // Con varias versiones a la vista se selecciona en una sola, no el renglón completo.
-    const { version } = (evento.target as Element).closest<HTMLElement>('[data-version]')?.dataset ?? {};
+    this.conDedo = evento.pointerType !== 'mouse';
+    this.seleccionarSoloEn((evento.target as Element).closest<HTMLElement>('[data-version]')?.dataset['version']);
+  }
+
+  /** Con varias versiones a la vista se selecciona en una sola, no el renglón completo. */
+  private seleccionarSoloEn(version: string | undefined): void {
     for (const celda of this.rollo().nativeElement.querySelectorAll<HTMLElement>('.celda')) {
       celda.classList.toggle('quieta', !!version && celda.dataset['version'] !== version);
     }
@@ -180,6 +240,11 @@ export class Texto {
 
   protected alPulsar(evento: MouseEvent): void {
     const tocado = evento.target as HTMLElement;
+    if (this.voz.activa()) {
+      if (tocado.closest('.vecinos, .a-los-lados')) return;
+      const numero = Number(tocado.closest<HTMLElement>('[data-v]')?.dataset['v'] ?? 0);
+      return this.voz.ofrecer(numero, evento.clientX, evento.clientY);
+    }
     const seleccionando = !!leerSeleccion(this.rollo().nativeElement);
     const soltando = this.tocoConParte && !seleccionando;
     this.tocoConParte = false;
@@ -196,29 +261,31 @@ export class Texto {
     switch (boton?.dataset['abre']) {
       case 'notas':
       case 'comunidad':
-      case 'enlaces':
         this.l.soltar();
         this.l.enfocados.set([numero]);
-        this.l.ver(boton!.dataset['abre'] as 'notas' | 'comunidad' | 'enlaces');
+        this.l.ver(boton!.dataset['abre'] as 'notas' | 'comunidad');
+        return;
+      case 'topicos':
+      case 'analisis':
+        this.l.soltar();
+        this.l.enfocados.set([numero]);
+        this.l.abrirPanel(boton!.dataset['abre'] as 'topicos' | 'analisis');
         return;
       case 'marcador':
         this.l.marcar(fila.clave);
         return;
       case 'referencias':
-        this.l.globo.set({ tipo: 'referencias', clave: fila.clave, ancla: boton! });
+        this.l.globo.set({ clave: fila.clave, ancla: boton! });
         return;
       case 'strong':
-        this.l.globo.set({
-          tipo: 'strong',
-          numeros: boton!.dataset['strong']!.split(' '),
-          palabra: boton!.dataset['palabra']!,
-          ancla: boton!,
-        });
+        this.l.palabra.set({ texto: boton!.dataset['palabra']!.trim(), numeros: boton!.dataset['strong']!.split(' ') });
+        this.l.abrirPanel('strong');
         return;
     }
 
-    if (evento.shiftKey) this.l.enfocarHasta(numero);
-    else this.l.enfocar(numero);
+    const sumar = evento.ctrlKey || evento.metaKey;
+    if (evento.shiftKey) this.l.enfocarHasta(numero, sumar);
+    else this.l.enfocar(numero, sumar || this.conDedo || this.l.telefono());
     const capa = tocado.closest<HTMLElement>('[data-capa]')?.dataset['capa'];
     if (capa && this.enfocados().has(numero)) this.l.objetivo.set(capa);
   }
@@ -226,6 +293,7 @@ export class Texto {
   /** Recuerda el primer versículo a la vista, para encontrarlo al volver. */
   protected alRodar(): void {
     if (this.l.globo()) this.l.globo.set(null);
+    if (this.voz.ofrecido()) this.voz.ofrecido.set(null);
     clearTimeout(this.rodando);
     this.rodando = window.setTimeout(() => {
       const rollo = this.rollo().nativeElement;

@@ -1,4 +1,6 @@
-Texto mayoritario del Nuevo Testamento en griego (Robinson-Pierpont, edición de 2018)
+Texto bizantino del Nuevo Testamento en griego (Robinson-Pierpont, edición de 2018)
+
+No es el Texto Recibido, que está en la carpeta «recibido».
 
 Dominio público.
 Fuente: https://github.com/byztxt/byzantine-majority-text (revisión ec71074)

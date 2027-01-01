@@ -1,0 +1,25 @@
+:host { display: block; }
+section { margin-top: 40px; }
+section > p { max-width: 760px; margin-top: 8px; font-size: 16px; color: var(--texto-2); }
+h2 { font-size: 24px; letter-spacing: -.018em; }
+h3 { margin-top: 6px; font-size: 19px; line-height: 1.25; letter-spacing: -.012em; }
+
+ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+li { display: flex; flex-direction: column; padding: 20px 22px; border-radius: 20px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); }
+.ninguna { grid-column: 1 / -1; color: var(--texto-2); }
+.tipo { font-size: 15px; font-weight: 600; color: var(--oro); }
+.donde { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; font-size: 15px; line-height: 1.4; color: var(--texto-3); }
+.donde a { font-weight: 600; color: var(--oro); }
+.donde a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dice { margin-top: 14px; font-size: 17px; line-height: 1.5; color: var(--texto-2); overflow-wrap: anywhere; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; }
+.boton.quitar { color: var(--udp-rojo); }
+.boton.chico:not(.borde) { padding-inline: 12px; color: var(--texto-2); }
+.boton.chico:not(.borde):hover { background: var(--superficie-2); color: var(--texto); }
+.decidida { background: none; }
+.decidida :is(.tipo, h3) { color: var(--texto-2); }
+.hecho { flex: 1; font-weight: 600; color: var(--udp-verde); }
+
+@container pagina (max-width: 760px) {
+  ul { grid-template-columns: minmax(0, 1fr); }
+}

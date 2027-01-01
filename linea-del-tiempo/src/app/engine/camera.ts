@@ -44,6 +44,10 @@ export class Camera {
   private wheelEnd: ReturnType<typeof setTimeout> | undefined;
   private lastWheelAt = 0;
   private lastWheelKind: 'zoom' | 'pan' = 'zoom';
+  /** The last wheel events came from a touchpad. */
+  private touchpad = false;
+  /** The Ctrl key is really pressed: a pinch also says so, without it. */
+  private ctrlHeld = false;
   private flying = false;
   private wheelLast = 0;
   /** When the last pinch frame happened (performance.now()). */
@@ -97,10 +101,14 @@ export class Camera {
       });
     this.sel.call(this.zb).on('dblclick.zoom', null);
     el.addEventListener('wheel', this.onWheel, { passive: false });
+    addEventListener('keydown', this.onCtrl);
+    addEventListener('keyup', this.onCtrl);
   }
 
   destroy(): void {
     this.el.removeEventListener('wheel', this.onWheel);
+    removeEventListener('keydown', this.onCtrl);
+    removeEventListener('keyup', this.onCtrl);
     this.sel.on('.zoom', null);
     this.stopInertia();
     this.stopWheel();
@@ -234,8 +242,8 @@ export class Camera {
         dy = 0;
       }
       this.zb.translateBy(this.sel, -dx / this.t.k, -dy / this.t.k);
-    } else if (e.ctrlKey) {
-      // touchpad pinch: already smooth, apply directly
+    } else if (e.ctrlKey && !this.ctrlHeld) {
+      // touchpad pinch (the browser sends it as Ctrl + wheel): already smooth, apply directly
       this.stopWheel();
       const factor = Math.pow(2, -e.deltaY * unit * 0.01);
       this.zb.scaleTo(this.sel, this.t.k * factor, p);
@@ -291,23 +299,29 @@ export class Camera {
     this.wheelLast = 0;
   }
 
+  /**
+   * A wheel zooms and two fingers on a touchpad pan. The size of the step does not tell them apart:
+   * free-spinning wheels send steps as small as a touchpad's. So it is a wheel unless the event
+   * moves in a way that only a touchpad can: in both axes at once, or with the ratio of a Mac's.
+   */
   private classifyWheel(e: WheelEvent, now: number): 'zoom' | 'pan' {
     if (e.ctrlKey) return 'zoom';
-    if (now - this.lastWheelAt < 140) {
-      this.lastWheelAt = now;
-      return this.lastWheelKind;
-    }
-    const wd = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
-    let kind: 'zoom' | 'pan';
-    if (e.deltaMode !== 0) kind = 'zoom';
-    else if (Math.abs(e.deltaX) > 0.5) kind = 'pan';
-    else if (typeof wd === 'number' && wd !== 0 && Math.abs(wd) % 120 === 0) kind = 'zoom';
-    else if (!Number.isInteger(e.deltaY)) kind = 'pan';
-    else kind = Math.abs(e.deltaY) >= 50 ? 'zoom' : 'pan';
+    const wd = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0;
+    const notch = e.deltaMode !== 0 || (wd !== 0 && wd % 120 === 0);
+    if (!notch && e.deltaY && (e.deltaX || wd === -3 * e.deltaY)) this.touchpad = true;
+    else if (notch && !e.deltaX) this.touchpad = false;
+    const sideways = !!e.deltaX && !e.deltaY;
+    const same = now - this.lastWheelAt < 140 && !sideways && !this.touchpad;
+    const kind = sideways || this.touchpad ? 'pan' : same ? this.lastWheelKind : 'zoom';
     this.lastWheelAt = now;
-    this.lastWheelKind = kind;
+    // (a side wheel moves the canvas without taking the main wheel with it)
+    if (!sideways) this.lastWheelKind = kind;
     return kind;
   }
+
+  private onCtrl = (e: KeyboardEvent) => {
+    this.ctrlHeld = e.key === 'Control' ? e.type === 'keydown' : e.ctrlKey;
+  };
 
   private startInertia(): boolean {
     const s = this.samples;

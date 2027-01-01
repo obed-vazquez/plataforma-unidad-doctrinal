@@ -207,7 +207,7 @@ El comportamiento de referencia es [Prezi](https://support.prezi.com/hc/en-us/ar
 **Gestos**
 
 - **RF-C1.** Debe poder moverse el diagrama arrastrando con el botón izquierdo desde cualquier punto, también encima de un texto, una imagen, una gráfica o un video, y distinguirse de un clic.
-- **RF-C2.** La rueda del ratón debe acercar y alejar hacia el cursor.
+- **RF-C2.** La rueda del ratón debe acercar y alejar hacia el cursor, sin otra tecla y sin saltos. También con los ratones de rueda libre, que mandan pasos tan finos como los de un panel táctil. Con la tecla Ctrl debe acercar igual, no más rápido.
 - **RF-C3.** En un panel táctil, dos dedos mueven y el pellizco acerca y aleja.
 - **RF-C4.** En teléfono y tableta, un dedo mueve y el pellizco acerca y aleja.
 - **RF-C5.** Al terminar un pellizco, el diagrama no debe seguir moviéndose solo.

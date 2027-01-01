@@ -1,7 +1,7 @@
 const es = {
   titulo: 'Revisión',
   paraQue:
-    'Aquí se decide qué propuestas pasan a ser contenido oficial, qué documentos se publican y cómo se traduce cada texto.',
+    'Aquí se decide qué propuestas pasan a ser contenido oficial, qué documentos se publican, cómo se traduce cada texto y qué se hace con las notas que alguien reportó.',
   correo: 'Correo',
   contrasena: 'Contraseña',
   entrar: 'Entrar',
@@ -14,11 +14,13 @@ const es = {
   propuestas: 'Propuestas',
   documentos: 'Documentos',
   traducciones: 'Traducciones',
+  notas: 'Notas',
 };
 
 const en: typeof es = {
   titulo: 'Review',
-  paraQue: 'This is where proposals become official content, documents get published and translations are checked.',
+  paraQue:
+    'This is where proposals become official content, documents get published, translations are checked and reported notes are dealt with.',
   correo: 'Email',
   contrasena: 'Password',
   entrar: 'Sign in',
@@ -31,6 +33,7 @@ const en: typeof es = {
   propuestas: 'Proposals',
   documentos: 'Documents',
   traducciones: 'Translations',
+  notas: 'Notes',
 };
 
 export const TEXTOS = { es, en };

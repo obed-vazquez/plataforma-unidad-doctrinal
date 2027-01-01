@@ -49,6 +49,10 @@ export const rutas: Routes = [
         path: 'translations',
         loadComponent: () => import('./revision/traducciones/traducciones').then((m) => m.Traducciones),
       },
+      {
+        path: 'notes',
+        loadComponent: () => import('./revision/notas/notas').then((m) => m.NotasReportadas),
+      },
     ],
   },
   {

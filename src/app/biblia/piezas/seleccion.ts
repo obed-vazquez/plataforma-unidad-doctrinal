@@ -8,6 +8,19 @@ export interface Seleccion {
   rango: Range;
 }
 
+/** Selecciona en la página una parte del texto, como si se hubiera hecho con el puntero. */
+export function seleccionar(raiz: HTMLElement, { version, desde, hasta }: Fragmento): void {
+  /** El trozo que tiene esa letra. Con «final», una letra en la orilla es del trozo que termina ahí. */
+  const orilla = ({ versiculo, letra }: Fragmento['desde'], final: boolean) => {
+    const trozos = [...raiz.querySelectorAll<HTMLElement>(`[data-v="${versiculo}"] [data-version="${version}"] .t`)];
+    const dentro = trozos.filter((trozo) => (final ? Number(trozo.dataset['i']) < letra : Number(trozo.dataset['i']) <= letra)).at(-1);
+    const nodo = dentro?.firstChild;
+    return nodo && { nodo, letra: Math.min(letra - Number(dentro.dataset['i']), nodo.textContent!.length) };
+  };
+  const [inicio, fin] = [orilla(desde, false), orilla(hasta, true)];
+  if (inicio && fin) getSelection()?.setBaseAndExtent(inicio.nodo, inicio.letra, fin.nodo, fin.letra);
+}
+
 /** Lo que se seleccionó del texto, letra por letra, o «null» si no toca ningún versículo. */
 export function leerSeleccion(raiz: HTMLElement): Seleccion | null {
   const seleccion = getSelection();

@@ -3,7 +3,6 @@ import { Idioma } from '../../plataforma/idioma';
 import { Estudio } from '../estudio';
 import { Lectura } from '../lectura';
 import { claveDe } from '../modelo/libros';
-import { versionDe } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
 import { Trazo } from './trazo';
 
@@ -86,7 +85,7 @@ export class Asistente {
   private readonly nuevas = signal<Turno[]>([]);
   protected readonly platica = computed(() => [PRIMER_TURNO[this.idioma()], ...this.nuevas()]);
 
-  protected readonly sigla = computed(() => versionDe(this.l.version())!.sigla);
+  protected readonly sigla = computed(() => this.l.leidas()[0].sigla);
   /** Las notas del pasaje que están a la vista. */
   protected readonly notas = computed(() => {
     const { libro, capitulo, versiculos } = this.l.pasaje();

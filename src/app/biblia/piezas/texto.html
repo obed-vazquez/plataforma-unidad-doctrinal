@@ -1,10 +1,24 @@
-<div #rollo class="rollo" (scroll)="alRodar()" (pointerdown)="alTocar($event)" (mousedown)="alApretar($event)" (click)="alPulsar($event)">
+<div #rollo class="rollo" [style.--ancho.px]="l.anchoTexto()" (scroll)="alRodar()" (pointerdown)="alTocar($event)" (mousedown)="alApretar($event)" (click)="alPulsar($event)" (contextmenu)="alPedirMenu($event)">
+  <!-- Lo que hay a los lados del texto va del alto de la pantalla y no se mueve con él. -->
+  <div class="a-los-lados">
+    <!-- Los controles de siempre de un carrusel: se ven al acercar el puntero. -->
+    @if (l.vecinos().anterior; as lugar) {
+      <button type="button" [title]="t().capituloAnterior(nombre(lugar))" [attr.aria-label]="t().capituloAnterior(nombre(lugar))" (click)="irA(lugar)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.35 1.65a.5.5 0 0 1 0 .7L5.71 8l5.64 5.65a.5.5 0 0 1-.7.7l-6-6a.5.5 0 0 1 0-.7l6-6a.5.5 0 0 1 .7 0z" /></svg></button>
+    }
+    @if (l.vecinos().siguiente; as lugar) {
+      <button type="button" class="siguiente" [title]="t().capituloSiguiente(nombre(lugar))" [attr.aria-label]="t().capituloSiguiente(nombre(lugar))" (click)="irA(lugar)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.65 1.65a.5.5 0 0 1 .7 0l6 6a.5.5 0 0 1 0 .7l-6 6a.5.5 0 0 1-.7-.7L10.29 8 4.65 2.35a.5.5 0 0 1 0-.7z" /></svg></button>
+    }
+    @for (lado of lados; track lado) {
+      <div appOrilla class="del-texto {{ lado }}" [title]="t().anchoDelTexto" [attr.aria-label]="t().anchoDelTexto" [attr.aria-valuenow]="l.anchoTexto() ?? l.pantalla()" [attr.aria-valuemax]="l.pantalla()"
+           (lleva)="l.llevarTexto($event, hueco())" (deja)="l.dejarTexto()" (dblclick)="l.dejarTexto(null)"></div>
+    }
+  </div>
+
   <div class="hoja {{ l.modo() }}" [style]="estilo()"
-       [class.corrido]="l.modo() === 'leer' && estudio.ajustes().corrido"
+       [class.corrido]="(l.modo() === 'leer' || l.modo() === 'alternar') && estudio.ajustes().corrido"
        [class.columnado]="l.modo() === 'leer' && estudio.ajustes().columnas > 1"
        [class.justificado]="estudio.ajustes().justificado"
        [class.sin-rojo]="!estudio.ajustes().rojo"
-       [class.sin-limite]="!estudio.ajustes().ancho"
        [class.atenuado]="enfocados().size">
     <div class="titulo">
       <h1>{{ l.titulo() }}</h1>
@@ -12,6 +26,7 @@
         <div class="segmentos" role="radiogroup" [attr.aria-label]="t().comoSeVen">
           <label><input type="radio" name="vista" [checked]="l.modo() === 'paralelo'" (change)="l.cambiarVista('paralelo')"><span>{{ t().paralelo }}</span></label>
           <label><input type="radio" name="vista" [checked]="l.modo() === 'comparar'" (change)="l.cambiarVista('comparar')"><span>{{ t().comparar }}</span></label>
+          <label [title]="t().alternarAyuda"><input type="radio" name="vista" [checked]="l.modo() === 'alternar'" (change)="l.cambiarVista('alternar')"><span>{{ t().alternar }}</span></label>
         </div>
         @if (l.modo() === 'comparar' && l.comparados()) {
           <button type="button" class="enlace-chico" (click)="l.comparados.set(null)">{{ t().todoElCapitulo }}</button>
@@ -27,14 +42,14 @@
             <label>
               <select [attr.aria-label]="t().versionDeColumna($index + 1)" (change)="cambiarColumna(version.id, $event)">
                 @for (opcion of legibles; track opcion.id) {
-                  <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.ancha() && l.modo() === 'paralelo' ? opcion.nombre : opcion.sigla }}</option>
+                  <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.modo() === 'alternar' || (l.ancha() && l.modo() === 'paralelo' && l.columnas().length < 3) ?nombreDe(opcion, idioma()) : opcion.sigla }}</option>
                 }
               </select>
               <app-trazo n="abajo" />
             </label>
             @if (version.strong) {
               @let activo = l.strongEn(version.id);
-              <button type="button" class="mas-strong" [attr.aria-pressed]="activo" [title]="t().conStrong(activo)" [attr.aria-label]="t().conStrong(activo)" (click)="l.alternarStrong(version.id)">+</button>
+              <button type="button" class="mas-strong" title="Strong" [attr.aria-pressed]="activo" [attr.aria-label]="t().conStrong(activo)" (click)="l.alternarStrong(version.id)">+</button>
             }
             <button type="button" class="ud-boton" [title]="t().quitarDelParalelo(version.sigla)" [attr.aria-label]="t().quitarDelParalelo(version.sigla)" (click)="l.quitarVersion(version.id)"><app-trazo n="cerrar" /></button>
           </div>
@@ -63,17 +78,17 @@
       @default {
         <div class="capitulo">
           @for (fila of visibles(); track fila.numero) {
-            <div class="verso" [attr.data-v]="fila.numero" [class.enfocado]="enfocados().has(fila.numero)" [class.parrafo]="fila.parrafo"
+            <div class="verso" [attr.data-v]="fila.numero" [class.enfocado]="enfocados().has(fila.numero)" [class.leyendose]="voz.activa() && voz.versiculo() === fila.numero" [class.parrafo]="fila.parrafo"
                  [style.--entero]="fila.entero ? 'var(--' + fila.entero + ')' : null">
               <button type="button" class="numero" [attr.aria-label]="etiqueta(fila)" [attr.aria-pressed]="enfocados().has(fila.numero)">{{ fila.numero }}</button>
               @for (celda of fila.celdas; track $index) {
-                <div class="celda" [attr.data-version]="celda.version.id" [lang]="celda.version.idioma">
+                <div class="celda" [attr.data-version]="celda.version.id" [lang]="celda.lengua" [attr.dir]="celda.lengua === 'hbo' ? 'rtl' : null">
                   @if (l.modo() === 'comparar') { <span class="sigla">{{ celda.version.sigla }}</span> }
                   @if (celda.titulo) { <span class="titulo-del-texto">{{ celda.titulo }}</span> }
                   @if ($first) {
                     <span class="senales">
                       @if (fila.enlaces) {
-                        <button type="button" class="senal enlaces" data-abre="enlaces" [title]="t().enlaces(fila.enlaces)" [attr.aria-label]="t().enlaces(fila.enlaces)"></button>
+                        <button type="button" class="senal enlaces" data-abre="analisis" [title]="t().enlaces(fila.enlaces)" [attr.aria-label]="t().enlaces(fila.enlaces)"></button>
                       }
                       @if (estudio.ajustes().verNotas) {
                         <!-- Un mismo ícono para las notas; el color dice de quién son y quién las lee. -->
@@ -88,7 +103,7 @@
                         }
                       }
                       @if (fila.topicos && estudio.ajustes().verTopicos) {
-                        <button type="button" class="senal topico" data-abre="notas" [title]="t().topicosTuyos(fila.topicos)" [attr.aria-label]="t().topicosTuyos(fila.topicos)"><app-trazo n="topico" />@if (fila.topicos > 1) {{{ fila.topicos }}}</button>
+                        <button type="button" class="senal topico" data-abre="topicos" [title]="t().topicosTuyos(fila.topicos)" [attr.aria-label]="t().topicosTuyos(fila.topicos)"><app-trazo n="topico" />@if (fila.topicos > 1) {{{ fila.topicos }}}</button>
                       }
                     </span>
                   }
@@ -117,11 +132,18 @@
           }
         </nav>
         <p class="licencias">
-          @for (version of l.columnas(); track version.id) {
-            <span>{{ version.nombre }}. {{ version.licencia[idioma()] }}.</span>
-          }
+          @for (version of l.columnas(); track version.id) { <span>{{ nombreDe(version, idioma()) }}</span> }
+          <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'fuentes' })">{{ t().fuentes }}</button>
         </p>
       }
     }
   </div>
 </div>
+@if (l.modo() === 'alternar') {
+  <!-- Siempre a la vista, para pasar de una versión a otra con un toque sin perder el renglón. -->
+  <div class="tira" role="radiogroup" [attr.aria-label]="t().versionALaVista">
+    @for (version of l.leidas(); track version.id) {
+      <button type="button" role="radio" [title]="nombreDe(version, idioma())" [attr.aria-checked]="version.id === l.version()" (click)="ponerALaVista(version.id)">{{ version.sigla }}</button>
+    }
+  </div>
+}

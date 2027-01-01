@@ -106,7 +106,7 @@
 #modo-cuestionario :is(.quiz-respuestas h3, .quiz-tarjeta h3) { font-size: 15px; font-weight: 700; color: var(--texto-medio); }
 
 .quiz-foco, .quiz-tarjeta, .quiz-prompt-simplificada, .quiz-rama { border-color: var(--borde); background: var(--nodo-fondo) !important; }
-:root[data-tema="claro"] :is(.quiz-foco, .quiz-tarjeta) { background: linear-gradient(170deg, #fff 30%, #F2F5FD) !important; }
+:root[data-tema="claro"] :is(.quiz-foco, .quiz-tarjeta) { background: linear-gradient(170deg, var(--nodo-fondo) 30%, var(--nodo-fondo-2)) !important; }
 .quiz-foco { border-radius: 22px; }
 .quiz-coloquial { font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
 .quiz-formal { font-family: Literata, Georgia, serif; }

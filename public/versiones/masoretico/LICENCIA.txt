@@ -1,10 +1,15 @@
-Texto masorético del Antiguo Testamento en hebreo (Códice de Leningrado)
+Texto masorético del Antiguo Testamento en hebreo, edición de Meir (Max) Letteris, 1866
 
-El texto es de dominio público. Los números de Strong tienen licencia
+La edición es de dominio público. Su transcripción es de Avraham BenEmanuel, tomada de
+https://github.com/benemanuel/letteris (revisión 760fa92), con licencia GPL 3.0, que está
+en GPL-3.0.txt.
+
+Los números de Strong se tomaron, palabra por palabra, de la Open Scriptures Hebrew Bible,
+https://github.com/openscriptures/morphhb (revisión db6c5c9), con licencia
 Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
 Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb
-(revisión db6c5c9)
 
-Cambios respecto a la fuente: se pasó al formato de la plataforma, con la numeración
-de versículos de la KJV. Donde lo escrito y lo leído difieren, se usa lo leído (qere).
+Cambios respecto a la fuente: se pasó al formato de la plataforma, con la numeración de
+versículos de la KJV, sin las letras que marcan los párrafos ni las señales de las notas.
+Josué 21:36-37 va en su lugar; la edición lo imprime en el margen.

@@ -5,7 +5,7 @@ const SEPARACION = 8;
  * Pone un cuadro debajo de lo que lo abrió, o encima si no cabe, sin que se salga de la pantalla.
  * `tamano` es el de los menús y paneles, en porcentaje. En el teléfono lo coloca el estilo.
  */
-export function colocarJunto(caja: HTMLElement, ancla: Element, tamano: number): void {
+export function colocarJunto(caja: HTMLElement, ancla: Pick<Element, 'getBoundingClientRect'>, tamano: number): void {
   const junto = ancla.getBoundingClientRect();
   const { width, height } = caja.getBoundingClientRect();
   const escala = tamano / 100;

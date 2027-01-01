@@ -34,7 +34,7 @@ const TOPICOS: Record<string, Record<IdiomaPlataforma, string>> = {
     @if (nota(); as nota) {
       <section class="editor" (keydown)="alTeclear($event)">
         @if (nota.publica) {
-          <p class="quien-la-lee">{{ t().sonPublicas }} <button type="button" class="enlace-chico" (click)="l.noPublicar()">{{ t().noDeAcuerdo }}</button></p>
+          <p class="quien-la-lee">{{ t().sonPublicas }} <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'aviso', titulo: t().comoSeComparten, texto: t().comoSeCompartenTexto })">{{ t().prefeririaQueNo }}</button></p>
         } @else {
           <p class="quien-la-lee">{{ t().soloTuLaLees }}</p>
         }

@@ -32,6 +32,8 @@ function cabecera(estilos, raiz, idioma) {
 <script src="/compartido/iconos.js"></script>
 <script src="/compartido/menu.js"></script>
 <script src="/compartido/ajustes.js"></script>
+<script defer src="/compartido/rotulos.js"></script>
+<link rel="manifest" href="/aplicacion.webmanifest">
 ${estilos}
 <link rel="stylesheet" href="/compartido/barra.css">
 <link rel="stylesheet" href="${raiz}documento.css">

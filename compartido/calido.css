@@ -1,0 +1,81 @@
+/* El tema claro en tonos de papel: un solo color, de crema a café claro, en todas las herramientas.
+   Lo trae barra.css; sin ese renglón vuelven los tonos claros de cada una. */
+
+:root[data-tema="claro"][data-tema] {
+  --ud-texto: #2A2117;
+  --ud-texto-2: #55483A;
+  --ud-texto-3: #6A5B48;
+  --ud-vidrio: rgba(255, 251, 242, .96);
+  --ud-panel: #FFFBF2;
+  --ud-borde: #DECFB2;
+  --ud-encima: rgba(133, 89, 0, .1);
+  --ud-oro: #7A4F00;
+  --ud-oro-suave: #F8E6BC;
+  --ud-sombra: 0 10px 28px -16px rgba(84, 58, 20, .45);
+  --ud-sombra-panel: 0 32px 70px -24px rgba(84, 58, 20, .45);
+  --ud-lienzo:
+    radial-gradient(85% 80% at 15% 0, rgba(255, 252, 244, .9), transparent 72%),
+    radial-gradient(85% 90% at 100% 100%, rgba(228, 184, 118, .36), transparent 76%),
+    linear-gradient(165deg, #FBF4E5, #F4E7CF);
+
+  /* Inicio, Biblia y Recursos; algunos nombres los usan también las demás */
+  --fondo: #FAF3E5;
+  --fondo-2: #F5EAD6;
+  --superficie: #FFFBF2;
+  --superficie-2: #F0E4CD;
+  --linea: #E0D2B7;
+  --linea-2: #C3AF8C;
+  --texto: #2A2117;
+  --texto-2: #55483A;
+  --texto-3: #6A5B48;
+  --oro: #7A4F00;
+  --seleccion: #F8E6BC;
+  /* Sobre la crema, los resaltados claros necesitan un poco más de color. */
+  --amarillo: #FFDD7D;
+  --naranja: #FFC9A3;
+  --lima: #DDE88F;
+  --cafe: #DDC3A0;
+  --cristo: #B30D0D;
+  /* El gris de lo que se selecciona sigue siendo frío: así nunca parece un resaltado. */
+  --eleccion: #C6C8CE;
+  --eleccion-filo: #5A5E69;
+
+  /* Árbol y tablas */
+  --fondo-alto: #F5EAD6;
+  --rejilla: #DFCFAF;
+  --superficie-solida: #FFFBF2;
+  --superficie-alta: #F7EDDA;
+  --superficie-1: #FFFBF2;
+  --superficie-3: #F7EDDA;
+  --superficie-4: #F0E4CD;
+  --borde: #DECFB2;
+  --borde-suave: #EADFC8;
+  --borde-fuerte: #C3AF8C;
+  --texto-medio: #55483A;
+  --texto-tenue: #6A5B48;
+  --neutro-borde: #DECFB2;
+  --nodo-fondo: #FFFBF2;
+  --nodo-fondo-2: #FCF5E7;
+  --nodo-borde: #D5C4A2;
+  --nodo-encabezado: #F2E6CF;
+  --nodo-encabezado-texto: #4A3820;
+  --rama-densa: #F5EAD6;
+  --rama-densa-borde: #C3AF8C;
+  --arista: #BBA884;
+
+  /* Línea del tiempo */
+  --bg: #FAF3E5;
+  --ink: #2A2117;
+  --ink-2: #55483A;
+  --ink-3: #6A5B48;
+  --axis-year: #55483A;
+  --rule: rgba(60, 42, 14, .18);
+  --glass: rgba(255, 251, 242, .97);
+  --glass-solid: #FFFBF2;
+  --glass-line: #DECFB2;
+  --glass-hover: rgba(84, 58, 20, .08);
+  --halo: 0 0 12px rgba(250, 243, 229, .98), 0 0 3px rgba(250, 243, 229, .98);
+  --label-halo: 0 0 60px rgba(250, 243, 229, .98), 0 0 18px rgba(250, 243, 229, .95);
+}
+/* En las tablas las tarjetas y los controles son del mismo color. */
+:root[data-tema="claro"][data-tema]:has(#grafica, #tabla) { --superficie-2: #FFFBF2; }

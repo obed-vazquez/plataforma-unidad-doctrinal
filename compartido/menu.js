@@ -154,11 +154,6 @@
     return i <= 0 ? (ultimo === 7 ? 7 : 4) : i === 7 ? 4 : i <= 3 ? 0 : i - 3;
   }
 
-  // El mismo dato que guarda propuestas.js, que no está en todas las páginas.
-  function revisando() {
-    try { return localStorage.getItem('unidad-doctrinal.revision') === 'true'; } catch (error) { return false; }
-  }
-
   class Menu extends HTMLElement {
     static observedAttributes = ['actual', 'subir', 'subir-titulo'];
 
@@ -222,8 +217,8 @@
       this.lista.hidden = !si;
       this.boton.setAttribute('aria-expanded', String(si));
       if (!si) return;
-      // La revisión solo la ve quien ya entró a revisar.
-      this.lista.querySelector('.revision').hidden = !revisando();
+      // Quien lee no la necesita: solo aparece dentro de la revisión.
+      this.lista.querySelector('.revision').hidden = this.getAttribute('actual') !== 'revision';
       this.opciones = Array.from(this.lista.querySelectorAll('a:not([hidden])'));
       var actual = this.opciones.find(function (opcion) { return opcion.hasAttribute('aria-current'); });
       (actual || this.opciones[0]).focus({ preventScroll: true });

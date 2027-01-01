@@ -137,7 +137,7 @@ function senalar(texto: string, partes: Parte[]): { texto: string; hallado: bool
         <app-trazo n="buscar" />
         <input #campo type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" [value]="b.texto()" [placeholder]="t().palabras" [attr.aria-label]="t().palabras" (input)="b.texto.set(campo.value); b.pedir()">
       </label>
-      <p class="regex" [class.sin-usar]="b.exacta()"><code>.*</code><span>{{ t().conRegex }}</span></p>
+      <p class="regex" [class.sin-usar]="b.exacta()"><code>.*</code><span>{{ t().conRegex.antes }} <a [href]="t().conRegex.direccion" target="_blank" rel="noopener">{{ t().conRegex.que }}</a>.</span></p>
       <label class="interruptor">
         <span>{{ t().fraseExacta }}<small>{{ b.exacta() ? t().fraseExactaSi : t().fraseExactaNo }}</small></span>
         <input type="checkbox" role="switch" [checked]="b.exacta()" (change)="b.exacta.set(!b.exacta()); b.pedir()">
@@ -155,7 +155,7 @@ function senalar(texto: string, partes: Parte[]): { texto: string; hallado: bool
         @if (b.leyendo(); as libro) {
           {{ t().buscandoEn(nombre(libro), b.resultados().length) }}
         } @else {
-          {{ t().resultados(b.resultados().length, hecha.texto) }} {{ sigla(hecha.version) }}.
+          {{ t().resultados(b.resultados().length, hecha.texto, sigla(hecha.version)) }}
         }
       </p>
       @for (grupo of grupos(); track grupo.cerca) {

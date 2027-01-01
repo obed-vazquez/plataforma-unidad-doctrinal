@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Idioma } from '../../plataforma/idioma';
-import { Estudio } from '../estudio';
+import { Estudio, ResaltadoParcial } from '../estudio';
 import { Lectura } from '../lectura';
-import { ESPACIO_MAXIMO, LEGIBLES, VERSIONES, Version, VersionPropia, versionDe } from '../modelo/versiones';
+import { ESPACIO_MAXIMO, LEGIBLES, VERSIONES, Version, VersionPropia, nombreDe, versionDe } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
 import { Trazo } from './trazo';
 
 export const enMegas = (bytes: number): string => `${(bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0)} MB`;
 
-/** El idioma y la versión que se lee, su licencia, los números de Strong y las versiones propias. */
+/** El idioma y la versión que se lee, sus números de Strong, la de por defecto y las versiones propias. */
 @Component({
   selector: 'app-menu-version',
   imports: [Trazo],
@@ -24,18 +24,13 @@ export const enMegas = (bytes: number): string => `${(bytes / 1048576).toFixed(b
       @for (version of versiones(); track version.id) {
         @let legible = legibles.includes(version);
         @let abierta = l.versiones().includes(version.id);
-        @let principal = l.preferida(version.idioma) === version.id;
         <li [class.elegida]="abierta" [class.pendiente]="!legible">
           <div class="de-version">
             <button type="button" class="opcion" [disabled]="!legible" [attr.aria-pressed]="abierta" (click)="elegir(version)">
-              <b>{{ version.sigla }}</b>
-              <span>{{ version.nombre }}
-                <small>{{ version.licencia[idioma()] }}.@if (!legible) { {{ t().todaviaNo }}}</small>
-              </span>
+              <b>{{ version.sigla }}</b><span>{{ nombreDe(version, idioma()) }}</span>
             </button>
             @if (legible && version.strong) {
-              <button type="button" class="mas-strong" [attr.aria-pressed]="l.strongEn(version.id)" [title]="t().conStrong(l.strongEn(version.id))"
-                      [attr.aria-label]="t().conStrong(l.strongEn(version.id))" (click)="conStrong(version)">+</button>
+              <button type="button" class="mas-strong" title="Strong" [attr.aria-pressed]="l.strongEn(version.id)" [attr.aria-label]="t().conStrong(l.strongEn(version.id))" (click)="conStrong(version)">+</button>
             }
             @if (legible) {
               <button type="button" class="ud-boton al-lado" [attr.aria-pressed]="abierta" [disabled]="abierta && !varias()"
@@ -43,12 +38,12 @@ export const enMegas = (bytes: number): string => `${(bytes / 1048576).toFixed(b
                       [attr.aria-label]="abierta ? t().quitarDelParalelo(version.sigla) : t().agregarAlLado(version.sigla)" (click)="alternar(version)"><app-trazo [n]="abierta ? 'bien' : 'alLado'" /></button>
             }
           </div>
-          @if (version.credito; as credito) {
-            <a [href]="credito.direccion" target="_blank" rel="noopener">{{ credito.nombre }}</a>
-          }
-          @if (legible) {
-            <button type="button" class="siempre" [attr.aria-pressed]="principal" (click)="preferir(version)"><app-trazo n="bien" />{{ t().porDefecto }}</button>
-          }
+          <p class="resumen">
+            <span>{{ legible ? version.resumen[idioma()] : t().todaviaNo }}</span>
+            @if (legible) {
+              <button type="button" class="siempre" [attr.aria-pressed]="l.preferida() === version.id" (click)="estudio.cambiar({ preferida: version.id })"><app-trazo n="bien" />{{ t().porDefecto }}</button>
+            }
+          </p>
         </li>
       }
     </ul>
@@ -75,12 +70,14 @@ export class MenuVersion {
   protected readonly idioma = inject(Idioma).actual;
   protected readonly t = inject(Idioma).textos(TEXTOS);
 
-  protected readonly idiomas: IdiomaPlataforma[] = ['es', 'en'];
+  protected readonly idiomas = ['es', 'en', 'original'] as const;
   protected readonly legibles = LEGIBLES;
   protected readonly maximo = ESPACIO_MAXIMO;
   protected readonly megas = enMegas;
 
-  protected readonly viendo = signal<IdiomaPlataforma>(versionDe(this.l.version())!.idioma);
+  protected readonly nombreDe = nombreDe;
+
+  protected readonly viendo = signal(versionDe(this.l.version())!.idioma);
   protected readonly versiones = computed(() => VERSIONES.filter(({ idioma }) => idioma === this.viendo()));
   protected readonly varias = computed(() => this.l.versiones().length > 1);
   protected readonly propias = computed(() => this.estudio.datos().propias);
@@ -110,17 +107,15 @@ export class MenuVersion {
     if (!this.l.versiones().includes(version.id)) this.elegir(version);
   }
 
-  protected preferir(version: Version): void {
-    this.estudio.cambiar(({ porIdioma }) => ({ porIdioma: { ...porIdioma, [version.idioma]: version.id } }));
-  }
-
   protected cargar(): void {
     this.l.menu.set(null);
     if (this.l.conCuenta(this.t().cuentaPara.cargar)) this.l.dialogo.set({ tipo: 'cargar' });
   }
 
+  /** Los resaltados que se guardaron sobre el original se conservan: se ven en las demás versiones. */
   protected quitar({ id, sigla }: VersionPropia): void {
-    const resaltados = this.estudio.datos().parciales.filter(({ version }) => version === id).length;
+    const sePierde = ({ version, original }: ResaltadoParcial) => version === id && !original;
+    const resaltados = this.estudio.datos().parciales.filter(sePierde).length;
     this.l.menu.set(null);
     this.l.dialogo.set({
       tipo: 'confirmar',
@@ -131,7 +126,7 @@ export class MenuVersion {
       hacer: () =>
         this.estudio.cambiar(({ propias, parciales }) => ({
           propias: propias.filter((propia) => propia.id !== id),
-          parciales: parciales.filter(({ version }) => version !== id),
+          parciales: parciales.filter((parcial) => !sePierde(parcial)),
         })),
     });
   }

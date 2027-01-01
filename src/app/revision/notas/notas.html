@@ -1,0 +1,30 @@
+<section>
+  <h2>{{ t().titulo }}</h2>
+  <p>{{ t().ayuda }}</p>
+
+  <ul>
+    @for (reportada of notas(); track reportada.nota.id) {
+      <li [class.decidida]="reportada.decision">
+        <p class="tipo">{{ reportada.veces ? t().reportes(reportada.veces) : t().sinReportes }}</p>
+        <h3>{{ reportada.nota.autor || t().anonimo }}</h3>
+        <p class="donde">
+          @for (pasaje of reportada.citas; track pasaje.cita) { <a [routerLink]="pasaje.direccion">{{ pasaje.cita }}</a> }
+          <span>{{ t().haceDias(reportada.nota.dias) }}</span> <span>{{ t().votos(reportada.nota.votos) }}</span>
+        </p>
+        <div class="dice" [innerHTML]="reportada.html"></div>
+
+        <div class="acciones">
+          @if (reportada.decision; as decision) {
+            <p class="hecho">{{ t().hecho[decision] }}</p>
+            <button type="button" class="boton chico" (click)="reportes.decidir(reportada, null)">{{ t().cambiar }}</button>
+          } @else {
+            <button type="button" class="boton borde chico quitar" (click)="reportes.decidir(reportada, 'quitada')">{{ t().quitar }}</button>
+            <button type="button" class="boton borde chico" (click)="reportes.decidir(reportada, 'publicada')">{{ t().dejar }}</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="ninguna">{{ t().ninguna }}</li>
+    }
+  </ul>
+</section>

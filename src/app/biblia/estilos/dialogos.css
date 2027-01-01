@@ -12,13 +12,26 @@ app-biblia {
 
   .cuadro { outline: none; zoom: var(--pagina); }
   .cuadro, .cuadro .formulario, .cuadro > :is(app-formato-copia, app-cargar-version, app-cuenta, app-limpiar) { display: grid; gap: 14px; font-size: 16px; line-height: 1.45; }
+  .cuadro > :is(app-configuracion, app-fuentes) { display: grid; gap: 22px; }
+  .cuadro app-configuracion section { display: grid; gap: 8px; }
+  .bloqueadas { display: grid; }
+  .bloqueadas li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .bloqueadas li > span { flex: 1; min-width: 0; }
+  .bloqueadas small { margin-left: 4px; font-size: 15px; font-weight: 600; color: var(--oro); }
+  .bloqueadas span span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--texto-2); }
+  .cuadro dl { margin: 0; }
+  .cuadro dt { margin-top: 12px; font-weight: 600; }
+  .cuadro dd { margin: 0; color: var(--texto-2); }
+  app-formato-copia .interruptor { padding: 0 2px; }
   .cuadro { padding: 18px 20px 20px; }
   .cuadro > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-right: -8px; }
   .cuadro h2 { font-size: 21px; line-height: 1.25; }
   .cuadro section h3 { margin-bottom: 2px; font-size: 16px; letter-spacing: 0; line-height: 1.35; }
   .cuadro section p, .creditos { color: var(--texto-2); }
-  .creditos { display: grid; gap: 6px; }
-  .creditos a { color: var(--oro); }
+  .creditos { display: grid; gap: 14px; margin-top: 6px; }
+  .creditos li { display: grid; gap: 1px; justify-items: start; }
+  .creditos b { font-weight: 600; color: var(--texto); }
+  .creditos a { color: var(--oro); text-decoration: underline; text-underline-offset: 3px; }
   .cuadro footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
   .cuadro footer .boton:not(.principal, .borde):hover { background: var(--superficie-2); }
   .boton.peligro { color: var(--peligro); }
@@ -44,9 +57,10 @@ app-biblia {
   .o-bien::before, .o-bien::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
   .ordenar label { display: flex; flex: 1; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
   .ordenar input { margin: 0; }
+  .ordenar small { font-size: 14px; color: var(--texto-3); }
   .cuadro figure { display: grid; gap: 6px; }
   .cuadro figcaption { font-size: 15px; font-weight: 600; color: var(--texto-3); }
-  .cuadro blockquote { max-height: 180px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font: 400 17px/1.5 Literata, Georgia, serif; overflow-y: auto; }
+  .cuadro blockquote { max-height: 180px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font: 400 17px/1.5 Literata, Georgia, serif; white-space: pre-line; overflow-wrap: anywhere; overflow-y: auto; }
 
   .soltar { position: relative; display: grid; justify-items: center; gap: 4px; padding: 24px 16px; border: 1.5px dashed var(--linea-2); border-radius: 14px; text-align: center; cursor: pointer; }
   .soltar:hover { border-color: var(--oro); }

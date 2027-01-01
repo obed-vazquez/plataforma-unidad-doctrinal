@@ -100,14 +100,35 @@
 
   function pintarTema() {
     raiz.setAttribute('data-tema', tema);
+    // El color de la barra del teléfono, donde la página lo lleva.
+    var barra = document.querySelector('meta[name="theme-color"]');
+    if (barra) barra.content = tema === 'claro' ? '#FAF3E5' : '#0E1421';
   }
 
   function ponTema(nuevo) {
     tema = nuevo === 'claro' ? 'claro' : 'oscuro';
     try { localStorage.setItem(CLAVE_TEMA, tema); } catch (error) { /* sin almacenamiento */ }
-    pintarTema();
-    avisosDeTema.forEach(function (aviso) { aviso(tema); });
+    function cambiar() {
+      pintarTema();
+      avisosDeTema.forEach(function (aviso) { aviso(tema); });
+    }
+    if (!document.startViewTransition) return cambiar();
+    /* Un tema se disuelve en el otro, y hacia el claro tarda más: los ojos ya
+       están hechos a lo oscuro. Cuánto tarda lo dice barra.css. */
+    var este = {};
+    cambioDeTema = este;
+    raiz.setAttribute('data-cambia-a', tema);
+    var paso = document.startViewTransition(function () {
+      cambiar();
+      // Lo que cada herramienta vuelve a dibujar por su cuenta también entra en el cambio.
+      return new Promise(function (listo) { setTimeout(listo, 60); });
+    });
+    paso.ready.catch(function () { /* se volvió a cambiar antes de terminar */ });
+    paso.finished.then(function () {
+      if (cambioDeTema === este) raiz.removeAttribute('data-cambia-a');
+    });
   }
+  var cambioDeTema = null;
 
   function alternarTema() { ponTema(tema === 'claro' ? 'oscuro' : 'claro'); }
 

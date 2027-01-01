@@ -86,6 +86,33 @@ export function leerMarcado(marcado: string): Verso {
 /** Solo las palabras, sin leer lo demás: para buscar en toda la Biblia. */
 export const soloTexto = (marcado: string): string => marcado.replace(/\|[\d ]*\}|[¶[\]<>{]/g, '');
 
+const PALABRA_U_NUMERO = /<[^>]*>|[\p{Script=Greek}\p{Script=Hebrew}][\p{Script=Greek}\p{Script=Hebrew}\p{M}]*|(?<![\p{L}\d])[GH]\d{1,4}(?!\d)/gu;
+/* El Strong breve escribe los números del hebreo sin la H: «de 2616». Los de un pasaje van con punto: «7.31». */
+const NUMERO_SUELTO = /<[^>]*>|(?<![\p{L}\d.:])\d{1,4}(?![\d.:]\d|\d)/gu;
+
+/** Cuántos números tiene el diccionario de cada idioma. */
+const NUMEROS = { G: 5624, H: 8674 };
+
+/**
+ * Distingue, en una definición de Strong, las palabras en griego y hebreo y los números de otras palabras,
+ * que son enlaces a su definición. `sueltos` es la letra de los números que vienen sin ella.
+ */
+export function distinguir(definicion: string, sueltos: 'G' | 'H' | null): string {
+  const numero = (letra: string, n: string, dice: string) => {
+    const existe = Number(n) > 0 && Number(n) <= NUMEROS[letra as 'G' | 'H'];
+    return existe ? `<a class="numero-strong" href="#${letra}${Number(n)}">${dice}</a>` : dice;
+  };
+  const con = sueltos ? definicion.replace(NUMERO_SUELTO, (n) => (n[0] === '<' ? n : numero(sueltos, n, n))) : definicion;
+  return con.replace(PALABRA_U_NUMERO, (p) => (p[0] === '<' ? p : /^[GH]\d/.test(p) ? numero(p[0], p.slice(1), p) : `<span class="otro-idioma">${p}</span>`));
+}
+
+/** El detalle de una palabra empieza por su definición: se omite si es la misma que ya se dio. */
+export function sinRepetir(detalle: string, definicion: string): string {
+  const letras = (html: string) => html.replace(/<h4>.*?<\/h4>|<[^>]*>|[GH]?\d+|[^\p{L}<>]/gu, '');
+  const secciones = detalle.indexOf('<details');
+  return secciones > 0 && letras(definicion).endsWith(letras(detalle.slice(0, secciones))) ? detalle.slice(secciones) : detalle;
+}
+
 /** Parte los tramos donde empieza o termina cada capa, para que cada trozo se pinte de una forma. */
 export function partir({ tramos }: Verso, capas: Capa[]): Trozo[] {
   if (!capas.length) return tramos.map((tramo) => ({ ...tramo, capas: [] }));

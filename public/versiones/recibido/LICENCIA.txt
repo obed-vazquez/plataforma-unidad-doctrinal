@@ -1,0 +1,9 @@
+Texto Recibido (Textus Receptus) del Nuevo Testamento en griego
+
+Dominio público.
+Fuente: https://github.com/byztxt/greektext-textus-receptus (revisión 33af6e9)
+
+Cambios respecto a la fuente: donde trae dos lecturas se usa la segunda, la de Scrivener de 1894.
+La fuente viene sin acentos ni puntuación: se tomaron del texto bizantino de la carpeta de al lado,
+palabra por palabra, y las 406 palabras que no están ahí se quedaron sin acento. Se pasó al formato
+de la plataforma, con la numeración de versículos de la KJV.

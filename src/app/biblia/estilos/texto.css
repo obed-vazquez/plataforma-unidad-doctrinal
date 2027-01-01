@@ -1,84 +1,150 @@
 /* El capítulo y lo que se marca sobre él. */
 
 app-biblia {
-  app-texto { display: grid; min-height: 0; }
+  app-texto { display: grid; grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+
+  /* Al alternar versiones: una por botón, siempre abajo. */
+  .tira { display: flex; justify-content: safe center; gap: 6px; height: 56px; padding: 6px 10px; border-top: 1px solid var(--linea); background: var(--fondo-2); overflow-x: auto; scrollbar-width: none; }
+  .tira button { flex: 0 1 180px; min-width: max-content; padding: 0 14px; border-radius: 10px; background: var(--superficie-2); font-size: 16px; font-weight: 600; text-align: center; color: var(--texto-2); }
+  .tira button:hover { color: var(--texto); }
+  .tira button[aria-checked="true"] { background: var(--ud-oro-suave); box-shadow: inset 0 0 0 1.5px var(--oro); color: var(--oro); }
+  app-texto:has(.tira) ~ app-acciones .acciones { margin-bottom: calc(56px / var(--pagina)); }
 
   .rollo {
-    min-height: 0; padding: 100px 40px 190px;
+    /* A cada lado queda libre al menos lo que necesita la flecha para pasar de capítulo. */
+    --carril: 64px;
+    min-height: 0; padding: 100px var(--carril) 190px;
     overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+    container-type: size;
   }
 
-  /* Lo ancho lo elige cada quien; con varias columnas, cada una necesita su lugar. */
-  .hoja { max-width: var(--ancho); margin-inline: auto; }
-  .hoja.columnado { max-width: max(var(--ancho), 1240px); }
-  .hoja.paralelo { max-width: max(var(--ancho), calc(320px + var(--columnas) * 420px)); }
-  .hoja.sin-limite { max-width: none; }
+  /* Lo ancho lo elige cada quien al arrastrar una orilla; sin elegirlo, es todo lo que haya. */
+  .hoja { max-width: var(--ancho, none); margin-inline: auto; color: var(--tinta); }
+
+  .a-los-lados {
+    /* Lo que queda libre de cada lado del texto, con su carril. */
+    --libre: calc((100% - min(100cqw, var(--ancho, 100cqw))) / 2);
+    --alto: calc(100cqh + 100px + 190px);
+    /* «top» se mide desde donde empieza el texto; así llega a la orilla de arriba. */
+    position: sticky; z-index: 3; top: -100px; height: 1px; margin: -100px calc(var(--carril) * -1) 99px;
+  }
+  .a-los-lados button {
+    /* Sobre el fondo oscuro es blanca y sobre el claro, oscura. */
+    --flecha: #fff;
+    position: absolute; top: 0; left: 0;
+    display: grid; place-items: center;
+    width: min(15%, var(--libre) - 8px); height: var(--alto); padding-top: 64px;
+    border-radius: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--flecha) 14%, transparent), transparent);
+    color: var(--flecha);
+    opacity: 0; transition: opacity .15s ease;
+  }
+  :root[data-tema="claro"] & .a-los-lados button { --flecha: #1B2540; }
+  .a-los-lados .siguiente { right: 0; left: auto; background: linear-gradient(270deg, color-mix(in srgb, var(--flecha) 14%, transparent), transparent); }
+  .a-los-lados button:is(:hover, :focus-visible) { opacity: .6; }
+  .a-los-lados svg { width: clamp(32px, 5.5cqh, 96px); height: auto; max-width: 80%; fill: currentColor; }
+
+  .orilla { touch-action: none; cursor: col-resize; outline: none; }
+  .orilla::before { content: ""; position: absolute; inset: 0 auto; left: 50%; width: 2px; translate: -50%; background: var(--oro); opacity: 0; transition: opacity .15s; }
+  .orilla:is(:hover, :focus-visible, .tomada)::before { opacity: .8; }
+  .del-texto { position: absolute; top: 0; width: 12px; height: var(--alto); }
+  .del-texto.izquierda { left: calc(var(--libre) - 6px); }
+  .del-texto.derecha { right: calc(var(--libre) - 6px); }
+  /* La marca de que se puede tomar, siempre a la vista pero tenue. */
+  .del-texto::after { content: ""; position: absolute; top: calc(50% + 32px); left: 50%; width: 4px; height: 44px; border-radius: 2px; translate: -50% -50%; background: var(--linea-2); }
+  .del-texto:is(:hover, :focus-visible, .tomada)::after { background: var(--oro); }
+  .del-panel, .del-riel { position: absolute; z-index: 6; top: 0; bottom: 0; width: 12px; }
+  .del-panel { right: -9px; }
+  .del-riel { left: -9px; }
+  &.panel-encima .del-panel { position: fixed; z-index: 46; right: calc(var(--ancho-panel) * var(--pagina) - 6px); }
+
+  @media (hover: none) { .a-los-lados { display: none; } }
 
   .titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 0 0 18px 52px; }
-  .hoja h1 { font: 700 38px/1.2 var(--fuente); }
+  .hoja h1 { font: var(--titulo-peso) var(--titulo-letra)/1.2 var(--titulo-fuente); font-variation-settings: var(--titulo-trazo); }
   .titulo .segmentos { width: auto; }
   .apunte { margin: -6px 0 18px 52px; font-size: 15px; color: var(--texto-3); }
 
   .capitulo {
-    font: var(--peso) var(--letra)/1.65 var(--fuente);
-    font-optical-sizing: auto;
+    font: var(--peso) var(--letra)/var(--renglon) var(--fuente);
+    font-optical-sizing: auto; font-variation-settings: var(--trazo);
   }
+  /* Al juntar las letras, el espacio entre palabras no se pierde. */
+  .palabras { letter-spacing: var(--entre-letras); word-spacing: max(0em, var(--entre-letras) * -.8); }
 
   /* ---------------------------------------------------- versículos --- */
 
   .verso {
     position: relative;
     display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 8px;
-    padding: 5px 36px 5px 0;
-    border-radius: 10px;
+    /* Entre un versículo y otro hay más o menos lugar, según lo que se separen los renglones. */
+    --entre: calc(var(--letra) * (var(--renglon) - .9) * .233);
+    padding: var(--entre) 36px var(--entre) 0;
+    border: 1.5px solid transparent; border-radius: 10px;
     scroll-margin: 92px 0 200px;
     cursor: pointer;
     transition: opacity .15s;
   }
-  .verso:hover { background: var(--fondo-2); }
-  .verso.enfocado { background: color-mix(in srgb, var(--eleccion) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--eleccion-filo); }
+  .verso:hover { background: color-mix(in srgb, var(--superficie) 50%, transparent); }
+  .verso.enfocado { border-color: var(--eleccion-filo); background: color-mix(in srgb, var(--eleccion) 26%, transparent); }
+  /* Varios seguidos van en un solo cuadro, y entre uno y otro queda una raya. */
+  .verso.enfocado:has(+ .enfocado) { border-bottom-color: transparent; border-bottom-right-radius: 0; border-bottom-left-radius: 0; }
+  .verso.enfocado + .verso.enfocado { border-top: 1.5px dashed color-mix(in srgb, var(--eleccion-filo) 60%, transparent); border-top-left-radius: 0; border-top-right-radius: 0; }
   .atenuado .verso:not(.enfocado, :hover) { opacity: .45; }
 
   .numero {
     display: flex; align-items: center; justify-content: flex-end; align-self: start;
-    height: calc(var(--letra) * 1.65);
+    height: calc(var(--letra) * var(--renglon));
     font: 600 14px/1 Figtree, sans-serif; color: var(--texto-3);
   }
   .enfocado .numero { color: var(--texto); }
 
   .celda { min-width: 0; }
-  .palabras { padding-block: .05em; border-radius: 3px; background: var(--entero, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  /* Las letras hebreas son más bajas, y sus puntos necesitan verse. */
+  .celda:lang(hbo) .t { font-family: "SBL Hebrew", "Times New Roman", serif; font-size: 1.24em; line-height: 1; }
+  /* Con los renglones muy juntos, lo resaltado mide lo que su renglón y las letras quedan encima, para que no se tapen entre sí. */
+  .palabras {
+    --lo-del-renglon: min(100%, var(--renglon) * 1em);
+    padding-block: .05em; border-radius: 3px;
+    background: linear-gradient(var(--entero, transparent) 0 100%) 0 50% / 100% var(--lo-del-renglon) no-repeat;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .t { position: var(--letras-encima); }
 
   /* Al seleccionar letras no se llevan los números ni las marcas. */
   .numero, .senales, .strong, .referencia, .poner-marcador, .sigla, .titulo-del-texto, .cabezas, .sin-versiculo, .celda.quieta { -webkit-user-select: none; user-select: none; }
 
-  .anadida { font-style: italic; color: var(--texto-2); }
+  .anadida { font-style: italic; color: color-mix(in srgb, var(--tinta) 80%, var(--fondo)); }
   .cristo { color: var(--cristo); }
   .cristo.anadida { color: color-mix(in srgb, var(--cristo) 78%, var(--texto-3)); }
   .sin-rojo .cristo { color: inherit; }
-  .sin-rojo .cristo.anadida { color: var(--texto-2); }
+  .sin-rojo .cristo.anadida { color: color-mix(in srgb, var(--tinta) 80%, var(--fondo)); }
 
   /* Va parejo: cubre también los números de Strong de las palabras resaltadas.
      El filo deja ver el resaltado de abajo cuando dos se enciman. */
   .pintado {
     /* Sin llegar al renglón de abajo, que taparía el filo. */
     padding-block: .05em;
-    background: linear-gradient(var(--filo), var(--filo)) 0 100% / 100% var(--grueso) no-repeat, var(--capa);
+    background:
+      linear-gradient(var(--filo) 0 100%) 0 min(100%, 50% + var(--renglon) * .5em - var(--grueso) / 2) / 100% var(--grueso) no-repeat,
+      linear-gradient(var(--capa) 0 100%) 0 50% / 100% var(--lo-del-renglon) no-repeat;
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
   }
-  .pintado.elegido { outline: 1.5px solid var(--eleccion-filo); outline-offset: 1px; border-radius: 2px; }
+  /* Solo arriba y abajo: con números de Strong va palabra por palabra, y de lado se vería cada una en su caja. */
+  .pintado.elegido { box-shadow: 0 -1.5px 0 var(--eleccion-filo), 0 1.5px 0 var(--eleccion-filo); }
   .hallada { text-decoration: underline 2px var(--oro); text-underline-offset: .22em; }
 
   .t::selection { background: var(--eleccion); color: var(--texto); }
 
-  .titulo-del-texto { display: block; margin-bottom: 4px; font: italic 400 .86em/1.45 var(--fuente); color: var(--texto-2); }
+  .titulo-del-texto { display: block; margin-bottom: 4px; font: italic var(--subtitulo-peso) var(--subtitulo-letra)/1.45 var(--titulo-fuente); font-variation-settings: var(--subtitulo-trazo); color: color-mix(in srgb, var(--tinta) 80%, var(--fondo)); }
   .sin-versiculo { font: 400 15px/1.5 Figtree, sans-serif; color: var(--texto-3); }
 
   /* -------------------------------------------------------- marcas --- */
 
   .senal {
     display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-    min-width: 24px; height: 24px; margin-right: 4px; padding: 0 3px;
+    /* Lo que sobresale no separa los renglones, aunque estén muy juntos. */
+    min-width: 24px; height: 24px; margin: -6px 4px -6px 0; padding: 0 3px;
     border-radius: 7px;
     font: 600 13px/1 Figtree, sans-serif; vertical-align: .02em;
   }
@@ -97,19 +163,20 @@ app-biblia {
   }
   .referencia:hover { text-decoration: underline; }
   /* No ocupa lugar en el renglón: así nunca pasa sola al siguiente. */
-  .hoja:not(.corrido) .referencia { margin-right: -30px; }
+  .hoja:not(.corrido) .referencia { margin-inline-end: -30px; }
 
   .junto { white-space: nowrap; }
   .strong {
-    margin-left: .1em; padding: 1px 2px;
+    margin: -4px 0 -4px .1em; padding: 1px 2px;
     border-radius: 5px;
-    font: var(--strong-peso) var(--strong-letra)/1.1 var(--strong-fuente); vertical-align: .32em;
-    color: var(--texto-3);
+    font: var(--strong-peso) var(--strong-letra)/1.1 var(--strong-fuente); font-variation-settings: var(--strong-trazo); letter-spacing: normal; vertical-align: .32em;
+    color: var(--strong-color);
   }
   .strong:hover { background: var(--superficie-2); color: var(--oro); }
 
   .poner-marcador {
-    position: absolute; top: 3px; right: 2px;
+    /* Centrado con el primer renglón, igual que el número: así queda bien en un versículo de una sola línea. */
+    position: absolute; top: calc(var(--entre) + var(--letra) * var(--renglon) / 2 - 16px); right: 2px;
     display: grid; place-items: center; width: 32px; height: 32px;
     border-radius: 8px;
     color: var(--texto-3);
@@ -122,8 +189,8 @@ app-biblia {
 
   /* ---------------------------------------------------- en párrafos --- */
 
-  .corrido :is(.verso, .celda) { display: inline; padding: 0; }
-  .corrido .verso, .corrido .verso.enfocado { background: none; box-shadow: none; }
+  .corrido :is(.verso, .celda) { position: static; display: inline; padding: 0; }
+  .corrido .verso, .corrido .verso.enfocado, .corrido .verso.enfocado + .verso.enfocado { border: 0; background: none; }
   .corrido .verso.parrafo:not(:first-child)::before { content: ""; display: block; height: .8em; }
   .hoja.corrido :is(.titulo, .apunte, .vecinos, .licencias) { margin-left: 0; }
   .corrido .numero { display: inline-flex; height: auto; margin: 0 .3em 0 .35em; font-size: 13px; vertical-align: super; }
@@ -142,11 +209,21 @@ app-biblia {
   .paralelo .verso, .cabezas { grid-template-columns: 44px repeat(var(--columnas), minmax(0, 1fr)); column-gap: 8px; }
   .paralelo .celda { padding-right: 20px; }
   .cabezas {
-    position: sticky; z-index: 3; top: -30px;
-    display: grid; margin-bottom: 10px; padding: 6px 36px 6px 0;
-    background: var(--fondo); box-shadow: 0 -16px 0 var(--fondo);
+    position: sticky; z-index: 3; top: -46px;
+    display: grid; margin: -16px 0 10px; padding: 22px 36px 6px 0;
+    /* El mismo fondo de la página: tapa el texto que pasa por debajo sin verse como una franja. */
+    background: var(--ud-lienzo); background-attachment: fixed;
   }
-  .cabeza { display: flex; align-items: center; gap: 4px; min-width: 0; margin-right: 12px; }
+  /* El nombre de la versión, su «+» de Strong y su «×» van en una misma caja. */
+  .cabeza {
+    display: flex; align-items: center; gap: 2px; min-width: 0; margin-right: 12px; padding-right: 3px;
+    border-radius: 10px;
+    background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea-2);
+  }
+  .cabeza .ud-boton { width: 34px; min-width: 34px; height: 34px; padding: 0; }
+  .cabeza .ud-boton, .cabeza .ud-boton:hover { color: color-mix(in srgb, var(--peligro) 45%, #F01818); }
+  .cabeza .ud-boton:hover { background: color-mix(in srgb, var(--peligro) 16%, transparent); }
+  .cabeza .mas-strong:not([aria-pressed="true"]) { color: var(--texto); }
   .cabeza:first-child { grid-column: 2; }
   .cabezas label { position: relative; display: flex; flex: 1; align-items: center; min-width: 0; }
   .cabezas label app-trazo { position: absolute; right: 10px; pointer-events: none; color: var(--texto-3); }
@@ -154,24 +231,25 @@ app-biblia {
     appearance: none;
     width: 100%; min-height: 42px; padding: 0 34px 0 12px;
     border: 0; border-radius: 10px;
-    background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea-2);
+    background: none;
     font: 600 16px/1.2 Figtree, sans-serif; color: var(--texto); text-overflow: ellipsis;
     cursor: pointer;
   }
-  .cabezas .otra { position: absolute; top: 5px; right: -6px; }
+  .cabezas option { background: var(--superficie); }
+  .cabezas .otra { position: absolute; top: 21px; right: -6px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea-2); color: var(--texto); }
 
   /* Al comparar, cada versión va en su propio renglón con el nombre en una columna aparte:
      así no se confunde con los números de Strong. */
   .comparar .cabezas { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 52px; }
   .comparar .cabeza { margin-right: 4px; }
   .comparar .cabezas .otra { position: static; }
-  .comparar .verso { padding-block: 12px; }
-  .comparar .verso + .verso { border-top: 1px solid var(--linea); border-radius: 0; }
+  .comparar .verso { --entre: 12px; }
+  .comparar .verso + .verso:not(.enfocado) { border-top: 1px solid var(--linea); border-radius: 0; }
   .comparar .numero { grid-row: 1 / span 6; }
   .comparar .celda { position: relative; grid-column: 2; min-height: 30px; padding-left: 106px; }
   .comparar .celda + .celda { margin-top: 8px; }
   .comparar .sigla {
-    position: absolute; top: calc(var(--letra) * .825 - 14px); left: 0;
+    position: absolute; top: calc(var(--letra) * var(--renglon) / 2 - 14px); left: 0;
     width: 92px; padding: 6px 0; border-radius: 7px;
     background: var(--superficie-2);
     font: 700 15px/1.1 Figtree, sans-serif; text-align: center; color: var(--oro);
@@ -188,7 +266,7 @@ app-biblia {
 
   .vecinos { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 0 52px; }
   .vecinos .siguiente { margin-left: auto; }
-  .licencias { display: grid; gap: 4px; margin: 28px 0 0 52px; font-size: 15px; color: var(--texto-3); }
+  .licencias { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 28px 0 0 52px; font-size: 15px; color: var(--texto-3); }
 
   /* ------------------------------------------------- lo que se elige --- */
 
@@ -210,7 +288,7 @@ app-biblia {
   .partes .ficha i { width: 12px; height: 12px; border-radius: 50%; background: var(--punto); }
 
   .colores { display: flex; align-items: center; gap: 8px; }
-  .colores > button:not(.ud-boton) { width: 34px; height: 34px; border-radius: 50%; background: var(--resaltado); box-shadow: inset 0 0 0 2px var(--orilla); }
+  .colores > button:not(.ud-boton) { width: 34px; height: 34px; border-radius: 50%; background: var(--resaltado); box-shadow: inset 0 0 0 2px var(--orilla, transparent); }
   .colores > button[aria-pressed="true"]:not(.ud-boton) { outline: 2px solid var(--texto); outline-offset: 2px; }
 
   .hacer { display: flex; flex-wrap: wrap; gap: 2px; margin-inline: -6px; }
@@ -218,19 +296,34 @@ app-biblia {
   .hacer .doble { display: inline-flex; }
   .hacer .doble .ud-boton + .ud-boton { min-width: 28px; margin-left: -6px; padding: 0 4px; }
   .hacer .doble .ud-boton + .ud-boton svg { width: 16px; height: 16px; }
-  /* Con el panel a un lado, lo que se elige ya se ve ahí. */
-  &:not(.panel-encima) main:not(.sin-panel) .detalles { display: none; }
+  /* La lista se abre encima de la barra, sin tapar la cita. */
+  .acciones .topicos { position: static; }
+  .acciones .topicos ul { top: auto; bottom: calc(100% + 8px); }
+  /* Con la lista abierta, tampoco la tapa la nota que se escribe. */
+  .acciones:has(.topicos ul) { z-index: 56; }
+  /* Por muchos que sean, no hacen más ancha la barra. */
+  .sus-topicos { grid-column: 1 / -1; width: 0; min-width: 100%; max-height: 112px; overflow-y: auto; scrollbar-width: thin; }
+  .sus-topicos .ficha { max-width: 100%; }
+  .sus-topicos .ficha app-trazo { flex: none; color: var(--oro); }
+  .sus-topicos .ficha b { overflow: hidden; padding-block: 3px; font-weight: 600; text-overflow: ellipsis; color: var(--texto); }
+  .sus-topicos .ficha button { flex: none; }
 
   @media (min-width: 701px) {
     .acciones { grid-template-columns: auto auto; }
-    .que, .partes { grid-column: 1 / -1; }
+    /* Para que quepan en un renglón también cuando está el botón de quitar el resaltado. */
+    .hacer .ud-boton { gap: 6px; padding-inline: 8px; }
+    .que, .partes, .acciones app-topicos { grid-column: 1 / -1; }
   }
 
-  @media (min-width: 701px) { &.panel-encima main.encima .acciones { left: calc((100% - 380px) / 2); max-width: calc(100% - 404px); } }
+  @media (min-width: 701px) { &.panel-encima main.con-panel .acciones { left: calc((100% - var(--ancho-panel)) / 2); max-width: calc(100% - var(--ancho-panel) - 24px); } }
 
   @media (max-width: 760px) {
-    .rollo { padding: 134px 14px 60px; }
-    .hoja h1 { font-size: 30px; }
+    .rollo { --carril: 14px; padding-block: 134px 60px; }
+    /* En una pantalla angosta el texto la ocupa toda. */
+    .hoja { max-width: none; }
+    .a-los-lados { display: none; }
+    .senal { margin-block: -4px; }
+    .hoja h1 { font-size: calc(var(--titulo-letra) * .8); }
     .comparar .cabezas { padding-left: 0; }
     .comparar .celda { padding-left: 0; }
     .comparar .sigla { position: static; display: table; width: auto; margin-bottom: 2px; padding: 4px 9px; }
@@ -248,8 +341,10 @@ app-biblia {
     .cabezas label app-trazo { right: 3px; }
   }
   @media (max-width: 700px) {
-    .acciones { right: 0; bottom: 0; left: 0; translate: none; width: auto; max-width: none; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
-    .colores { justify-content: space-between; }
+    .acciones { right: 0; bottom: 0; left: 0; translate: none; width: auto; max-width: none; border-radius: 18px 18px 0 0; }
+    .acciones .colores { flex-wrap: wrap; justify-content: space-between; }
+    /* Con más colores ya no caben en un renglón. */
+    .acciones .colores:has(> button:nth-of-type(9)) { justify-content: flex-start; gap: 10px 12px; }
     .hacer { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
     .hacer .ud-boton { flex-direction: column; gap: 5px; height: 52px; padding: 0 2px; font-size: 12px; }
     .hacer .doble { display: contents; }

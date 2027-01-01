@@ -411,6 +411,11 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 - **RF-D33.** Un botón debe alternar el **modo compacto**. Sin él, cada postura muestra la pregunta que lleva a ella y su respuesta corta. Con él, solo el nombre.
 - **RF-D34.** Cada elemento de las listas debe caber en una línea. Si no cabe junto a otro, pasa a la siguiente.
 - **RF-D35.** «Limpiar selección» debe quitar todo lo marcado de inmediato, sin tocar las respuestas ni la rama explorada.
+- **RF-D36.** Cada tradición marcada debe mostrar «Filtrar posturas» junto a su nombre, en todos los recorridos donde las tradiciones están disponibles. La lista de posturas muestra entonces solo las que esa tradición sostiene, también las que no tienen nombre, bajo un aviso con el nombre de la tradición y una `✕` para quitar el filtro.
+- **RF-D37.** Al filtrar, el buscador debe vaciarse. Lo que se escriba después busca posturas solo entre las filtradas. La lista de tradiciones no cambia.
+- **RF-D38.** Si la tradición sostiene una sola postura, filtrar debe además marcarla y dejar a la vista su «Explorar». Si sostiene varias, no marca ninguna y lleva a la lista de posturas.
+- **RF-D39.** Solo puede haber un filtro. Se quita con la `✕`, al desmarcar la tradición, con «Limpiar selección» o al cerrar el panel. Marcar posturas no lo quita, y no se guarda al recargar.
+- **RF-D40.** En Edición y en Exploración libre, «Explorar» debe dejar abierto el camino aunque antes se haya elegido «No responder» en una de sus preguntas.
 
 ## D.2 Reglas y casos límite
 

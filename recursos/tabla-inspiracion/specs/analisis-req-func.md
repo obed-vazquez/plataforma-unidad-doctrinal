@@ -131,12 +131,12 @@ Lista de lo que hace hoy la tabla, para confirmar qué se queda. **Se queda** si
 - **RF-B9.** Un criterio debe poder fijarse. Pasa al inicio, junto al nombre de la postura y bajo el título «Fijadas», y no se pierde al desplazarse.
 - **RF-B10.** Los encabezados deben seguir a la vista al desplazarse hacia abajo.
 - **RF-B11.** Si lo fijado no dejaría espacio para desplazarse, la página debe impedirlo y avisar.
-- **RF-B12.** El ancho de cada columna debe poder ajustarse arrastrando su borde, y devolverse a su ancho automático.
+- **RF-B12.** El ancho de cada columna debe poder ajustarse arrastrando su borde, y devolverse a su ancho automático. El automático es el más angosto en que los textos de la columna, con su título, caben en tres líneas. Los controles del encabezado no la hacen más ancha.
 - **RF-B13.** Los controles de los encabezados deben poder usarse también en una pantalla táctil.
 
 **Voltear**
 
-- **RF-B14.** Debe poder voltearse la tabla: los criterios pasan a filas y las posturas a columnas.
+- **RF-B14.** Debe poder voltearse la tabla: los criterios pasan a filas y las posturas a columnas. Así, las diez posturas deben verse de una vez, sin desplazarse a los lados, en una pantalla de 1920 de ancho o más, como una 4K con cualquier escala usual.
 - **RF-B15.** Con la tabla volteada se fijan posturas en lugar de criterios.
 - **RF-B16.** Lo fijado y los anchos deben guardarse por separado para cada orientación, y voltear no debe perder ningún ajuste.
 
@@ -152,7 +152,7 @@ Lista de lo que hace hoy la tabla, para confirmar qué se queda. **Se queda** si
 - **(RF-B1 a RF-B4)** Quitar todas muestra el aviso. Agregar tres deja esas tres en su orden.
 - **(RF-B5, RF-B6)** Plenaria y Verbal deja dos posturas. Agregar Mecánica deja una. Después se puede sumar otra a mano.
 - **(RF-B7 a RF-B13)** Ocultar y volver a mostrar un grupo devuelve sus columnas al mismo lugar. Un criterio lejano, al fijarlo, aparece junto al nombre. Con demasiados fijados aparece el aviso.
-- **(RF-B14 a RF-B16)** Voltear dos veces deja todo igual.
+- **(RF-B14 a RF-B16)** Voltear dos veces deja todo igual. Volteada, con las diez posturas y una ventana de 1920, no hay desplazamiento horizontal.
 - **(RF-B17 a RF-B20)** Con dos posturas, «Solo diferencias» oculta exactamente los criterios de texto idéntico. Con las diez avisa que no hay nada que ocultar. En gris se distinguen los que coinciden.
 
 ---
@@ -161,7 +161,7 @@ Lista de lo que hace hoy la tabla, para confirmar qué se queda. **Se queda** si
 
 ## C.1 Requisitos
 
-- **RF-C1.** Al inicio la tabla debe ser compacta, con las celdas largas recortadas, y poder cambiarse a una vista cómoda con todo el texto.
+- **RF-C1.** Al inicio la tabla debe ser compacta, con tres líneas como máximo en todas las celdas, incluidos los nombres de las posturas en su columna, y las que no quepan, recortadas. Debe poder cambiarse a una vista cómoda con todo el texto.
 - **RF-C2.** Un clic en una celda debe abrir la ficha completa de esa postura, con los 19 criterios por grupo, incluidos los ocultos.
 - **RF-C3.** La ficha debe abrirse en el criterio pulsado, resaltado.
 - **RF-C4.** Los valores cortos que se repiten deben verse como etiquetas de color: dentro de la teopneustia (Sí, No) y atestiguación (Amplia, Moderada, Escasa, Histórica).
@@ -174,7 +174,7 @@ Lista de lo que hace hoy la tabla, para confirmar qué se queda. **Se queda** si
 
 ## C.2 Criterios de aceptación
 
-- **(RF-C1 a RF-C4)** En vista compacta ninguna celda pasa de las líneas definidas, y al pulsarla se lee completa, con los criterios ocultos incluidos.
+- **(RF-C1 a RF-C4)** En vista compacta ninguna celda pasa de tres líneas, y al pulsarla se lee completa, con los criterios ocultos incluidos.
 - **(RF-C5)** En un teléfono hay una ficha por postura, sin los criterios ocultos.
 - **(RF-C6, RF-C7)** El enlace abierto en otro navegador muestra la misma vista. Al volver sin enlace está la última usada.
 - **(RF-C8, RF-C9)** Con el servidor apagado se abre completa. Al cambiar de idioma siguen las mismas columnas.
