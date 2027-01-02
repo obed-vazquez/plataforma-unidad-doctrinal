@@ -301,6 +301,7 @@
       this.medidas = { width: this.svg.clientWidth, height: this.svg.clientHeight };
       new ResizeObserver(function (entradas) {
         self.medidas = entradas[0].contentRect;
+        self.mostrarLoCercano();
         self.actualizarMinimapaVista();
       }).observe(this.svg);
       this.registrarEventos();
@@ -324,22 +325,31 @@
 
     /* Cambiar la escala del dibujo obliga al navegador a acomodar otra vez todos
        los textos. Mientras se acerca o se aleja se escala la imagen ya dibujada, y
-       se dibuja nítida al detenerse, o antes si ya se nota. */
+       se dibuja nítida al detenerse, o antes si ya se nota. Al moverlo sin cambiar
+       la escala solo se desliza esa imagen: se vuelve a dibujar hasta que se acaba
+       la rejilla, que sobra una pantalla por lado. */
     aplicarCamara: function () {
       var self = this;
       var camara = this.camara;
       var hecha = this.dibujada;
       var r = hecha ? camara.k / hecha.k : 1;
       clearTimeout(this.esperaNitidez);
-      if (!hecha || r === 1 || r < 0.72 || r > 1.7) {
+      var dx = hecha ? Math.round(camara.x - hecha.x) : 0;
+      var dy = hecha ? Math.round(camara.y - hecha.y) : 0;
+      if (!hecha || r < 0.72 || r > 1.7 || !this.alcanzaLoDibujado()
+        || (r === 1 && (Math.abs(dx) > this.medidas.width || Math.abs(dy) > this.medidas.height))) {
         this.dibujarCamara();
+      } else if (r === 1) {
+        this.svg.style.transform = dx || dy ? 'translate(' + dx + 'px,' + dy + 'px)' : '';
       } else {
         this.svg.style.transform = 'translate(' + (camara.x - hecha.x * r) + 'px,'
           + (camara.y - hecha.y * r) + 'px) scale(' + r + ')';
         this.esperaNitidez = setTimeout(function () { self.dibujarCamara(); }, 110);
       }
-      if (this.minimapaEscala) {
-        this.minimapaEscala.textContent = Math.round(camara.k * 100) + ' %';
+      /* Cambiar un texto hace que el navegador revise otra vez los estilos de toda la página. */
+      var escala = Math.round(camara.k * 100) + ' %';
+      if (this.minimapaEscala && this.minimapaEscala.textContent !== escala) {
+        this.minimapaEscala.textContent = escala;
       }
       this.actualizarMinimapaVista();
       if (Arbol.EditMode) Arbol.EditMode.aplicarLod(camara.k);
@@ -353,6 +363,68 @@
       if (this.patron) this.patron.setAttribute('patternTransform', matriz);
       this.svg.style.transform = '';
       this.dibujada = { x: camara.x, y: camara.y, k: camara.k };
+      this.mostrarLoCercano();
+    },
+
+    /* Lo que está a más de una pantalla de distancia no se muestra: con el árbol
+       completo, mover cientos de tarjetas que no se ven traba el teléfono. */
+    mostrarLoCercano: function () {
+      var self = this;
+      var ancho = this.medidas.width;
+      var alto = this.medidas.height;
+      var c = this.dibujada;
+      if (!c || !ancho || !alto || !this.contexto) return;
+      var zona = this.zona = {
+        x1: (-ancho - c.x) / c.k, y1: (-alto - c.y) / c.k,
+        x2: (2 * ancho - c.x) / c.k, y2: (2 * alto - c.y) / c.k
+      };
+      var enfocado = document.activeElement;
+      function poner(el, x1, y1, x2, y2) {
+        var lejos = !(x2 >= zona.x1 && x1 <= zona.x2 && y2 >= zona.y1 && y1 <= zona.y2)
+          && !el.contains(enfocado);
+        if (lejos === el.hasAttribute('data-lejos')) return;
+        if (lejos) { el.setAttribute('data-lejos', ''); return; }
+        el.removeAttribute('data-lejos');
+        if (el.__alMostrar) global.requestAnimationFrame(el.__alMostrar);
+      }
+      function cajaDe(id) {
+        var punto = self.posiciones.get(id);
+        var caja = self.contexto.disposicion.get(id);
+        return punto && caja
+          ? { x1: punto.x, y1: punto.y, x2: punto.x + caja.ancho, y2: punto.y + caja.alto } : null;
+      }
+      this.nodosDOM.forEach(function (grupo, id) {
+        var b = cajaDe(id);
+        if (b) poner(grupo, b.x1 - 40, b.y1 - 40, b.x2 + 40, b.y2 + 40);
+      });
+      this.aristasDOM.forEach(function (grupo, id) {
+        var arista = self.contexto.grafo.aristas.get(id);
+        var a = arista && cajaDe(arista.desde);
+        var b = arista && cajaDe(arista.hasta);
+        /* 160: lo más que la curva se sale de sus dos tarjetas. */
+        if (a && b) {
+          poner(grupo, Math.min(a.x1, b.x1) - 160, Math.min(a.y1, b.y1) - 160,
+            Math.max(a.x2, b.x2) + 160, Math.max(a.y2, b.y2) + 160);
+        }
+      });
+      Array.from(this.mundo.querySelectorAll('#capa-etiquetas > .edit-arista-fo')).forEach(function (fo) {
+        var x = parseFloat(fo.getAttribute('x'));
+        var y = parseFloat(fo.getAttribute('y'));
+        poner(fo, x, y, x + parseFloat(fo.getAttribute('width')), y + parseFloat(fo.getAttribute('height')));
+      });
+      Array.from(this.mundo.querySelectorAll('#capa-asas > g')).forEach(function (g) {
+        var p = /translate\(([^,]+),([^)]+)\)/.exec(g.getAttribute('transform') || '');
+        if (p) poner(g, +p[1] - 20, +p[2] - 20, +p[1] + 20, +p[2] + 20);
+      });
+    },
+
+    /* Si lo que se dibujó todavía cubre toda la pantalla. */
+    alcanzaLoDibujado: function () {
+      var c = this.camara;
+      var z = this.zona;
+      return !z || (-c.x / c.k >= z.x1 && -c.y / c.k >= z.y1
+        && (this.medidas.width - c.x) / c.k <= z.x2
+        && (this.medidas.height - c.y) / c.k <= z.y2);
     },
 
     fijarCamara: function (camara) {
@@ -1023,6 +1095,8 @@
         'data-control': 'asa-nodo'
       }, 'asa-nodo' + (fijado ? ' anclada' : ''));
       g.appendChild(crear('rect', { x: 0, y: 0, width: 22, height: 20, rx: 6 }, 'asa-nodo-caja'));
+      /* En una pantalla táctil responde un poco más allá de los puntos, para atinarle con el dedo. */
+      g.appendChild(crear('rect', { x: -14, y: -14, width: 50, height: 42 }, 'asa-nodo-zona'));
       var agarre = crear('g', {}, 'asa-nodo-agarre');
       var puntos = [[8, 6], [14, 6], [8, 10], [14, 10], [8, 14], [14, 14]];
       puntos.forEach(function (p) {
@@ -1176,14 +1250,15 @@
       if (grupo) grupo.classList.add('cercana');
     },
 
-    dibujarAristas: function () {
+    /* Con `soloDe`, nada más las líneas de esa tarjeta: es lo que cambia al arrastrarla. */
+    dibujarAristas: function (soloDe) {
       var self = this;
       var contexto = this.contexto;
       var vistas = new Set();
 
       contexto.aristasIds.forEach(function (aristaId) {
         var arista = contexto.grafo.aristas.get(aristaId);
-        if (!arista) return;
+        if (!arista || (soloDe && arista.desde !== soloDe && arista.hasta !== soloDe)) return;
         if (!self.nodosDOM.has(arista.desde) || !self.nodosDOM.has(arista.hasta)) return;
         var extremos = self.anclas(arista.desde, arista.hasta, arista);
         if (!extremos) return;
@@ -1367,8 +1442,9 @@
       });
 
       if (contexto.divulgacion === 'edicion' && Arbol.EditMode) {
-        Arbol.EditMode.dibujarAsas(this);
+        Arbol.EditMode.dibujarAsas(this, soloDe);
       }
+      if (soloDe) return;
 
       var salientesAristas = [];
       this.aristasDOM.forEach(function (grupo, id) {
@@ -1405,6 +1481,7 @@
           self.aristasDOM.delete(item.id);
         }, retraso + SALIDA_ARISTA_MS + 40);
       });
+      this.mostrarLoCercano();
     },
 
     /* --------------------------------------------------------- minimapa -- */
@@ -1687,6 +1764,39 @@
       });
     },
 
+    /* Como en los mapas: al levantar un dedo, el que queda sigue moviendo el árbol desde donde está. */
+    soltarPellizco: function () {
+      this.pellizco = null;
+      this.ignorarSiguienteClic = true;
+      if (this.punteros.size >= 2) {
+        this.iniciarPellizco();
+        return;
+      }
+      var resto = Array.from(this.punteros.values())[0];
+      if (!resto) return;
+      this.panorama = {
+        inicioCliente: { x: resto.x, y: resto.y },
+        inicioCamara: { x: this.camara.x, y: this.camara.y },
+        movido: true
+      };
+    },
+
+    /* Mientras se elige con qué unir, el dedo solo mueve el árbol: el destino puede estar fuera de la pantalla. */
+    moverConElDedo: function (evento) {
+      if (!this.punteros) this.punteros = new Map();
+      this.punteros.set(evento.pointerId, { x: evento.clientX, y: evento.clientY });
+      if (this.punteros.size >= 2) {
+        this.iniciarPellizco();
+        return;
+      }
+      this._huboPellizco = false;
+      this.panorama = {
+        inicioCliente: { x: evento.clientX, y: evento.clientY },
+        inicioCamara: { x: this.camara.x, y: this.camara.y },
+        movido: false
+      };
+    },
+
     cancelarResalteLargo: function () {
       if (this._resalteLargo) {
         global.clearTimeout(this._resalteLargo);
@@ -1721,8 +1831,12 @@
 
       this.svg.addEventListener('pointerdown', function (evento) {
         if (evento.button != null && evento.button !== 0) return;
+        /* Con el dedo, arrastrar no termina en un clic: lo que se iba a ignorar no es el toque que sigue. */
+        if (evento.isPrimary) self.ignorarSiguienteClic = false;
+        var tactil = evento.pointerType === 'touch';
         if (Arbol.EditMode && Arbol.EditMode.hayEnlacePadre && Arbol.EditMode.hayEnlacePadre()) {
           evento.preventDefault();
+          if (evento.pointerType === 'touch') self.moverConElDedo(evento);
           return;
         }
         var bajo = elementoBajoPuntero(evento);
@@ -1752,6 +1866,8 @@
             evento.preventDefault();
             return;
           }
+          /* Las tarjetas están llenas de campos: desde ellos también se mueve el árbol, salvo del que se está escribiendo. */
+          if (tactil && evento.target !== document.activeElement) self.moverConElDedo(evento);
           return;
         }
         var nodoDOM = ancestro(bajo, '.nodo');
@@ -1759,11 +1875,11 @@
           || ancestro(bajo, '[data-sello]')
           || ancestro(bajo, '.edit-papelera') || ancestro(bajo, '.tipo-control-mas')
           || ancestro(bajo, '.tipo-control-eje')) {
+          if (tactil) self.moverConElDedo(evento);
           return;
         }
         evento.preventDefault();
         if ((evento.ctrlKey || evento.metaKey) && nodoDOM) return;
-        var tactil = evento.pointerType === 'touch';
         if (!self.punteros) self.punteros = new Map();
         self.punteros.set(evento.pointerId, { x: evento.clientX, y: evento.clientY });
         if (self.punteros.size >= 2) {
@@ -1772,7 +1888,8 @@
         }
 
         self._ultimoNodoPuntero = nodoDOM;
-        if (nodoDOM) {
+        /* Con el dedo, una tarjeta se mueve solo desde su asa: en cualquier otra parte se mueve el árbol. */
+        if (nodoDOM && (!tactil || ancestro(bajo, '.asa-nodo'))) {
           var id = nodoDOM.getAttribute('data-id');
           var punto = self.posiciones.get(id);
           if (!punto) return;
@@ -1783,23 +1900,24 @@
             movido: false,
             ctrl: evento.ctrlKey || evento.metaKey
           };
-          if (tactil) {
-            self.cancelarResalteLargo();
-            self._resalteLargo = global.setTimeout(function () {
-              self._resalteLargo = null;
-              if (!self.arrastre || self.arrastre.movido) return;
-              if (self.opciones.alResaltar) self.opciones.alResaltar(self.arrastre.id);
-              self.arrastre = null;
-              self.ignorarSiguienteClic = true;
-            }, 520);
-          }
         } else {
           self.panorama = {
             inicioCliente: { x: evento.clientX, y: evento.clientY },
             inicioCamara: { x: self.camara.x, y: self.camara.y },
             movido: false
           };
-          self.svg.classList.add('arrastrando');
+          /* Con el dedo no hay cursor que cambiar, y cambiarlo revisa los estilos de todas las tarjetas. */
+          if (!tactil) self.svg.classList.add('arrastrando');
+          if (nodoDOM) {
+            self.cancelarResalteLargo();
+            self._resalteLargo = global.setTimeout(function () {
+              self._resalteLargo = null;
+              if (!self.panorama || self.panorama.movido) return;
+              if (self.opciones.alResaltar) self.opciones.alResaltar(nodoDOM.getAttribute('data-id'));
+              self.panorama = null;
+              self.ignorarSiguienteClic = true;
+            }, 520);
+          }
         }
         if (!tactil) {
           try { self.svg.setPointerCapture(evento.pointerId); } catch (error) { /* nada */ }
@@ -1807,7 +1925,9 @@
       });
 
       this.svg.addEventListener('pointermove', function (evento) {
-        if (Arbol.EditMode && Arbol.EditMode.seguirProximidad) {
+        /* Con el dedo los controles de las líneas ya están a la vista, y mientras se mueve el árbol no hacen falta. */
+        if (Arbol.EditMode && Arbol.EditMode.seguirProximidad
+          && evento.pointerType !== 'touch' && !self.panorama && !self.arrastre) {
           Arbol.EditMode.seguirProximidad(evento, self);
         }
         if (Arbol.EditMode && Arbol.EditMode.hayGesto()) {
@@ -1827,6 +1947,7 @@
           var dyLienzo = evento.clientY - self.panorama.inicioCliente.y;
           if (Math.abs(dxLienzo) + Math.abs(dyLienzo) >= umbral) {
             self.panorama.movido = true;
+            self.cancelarResalteLargo();
           }
           self.fijarCamara({
             k: self.camara.k,
@@ -1847,19 +1968,27 @@
         var grupoMovido = self.nodosDOM.get(self.arrastre.id);
         var asaMovida = grupoMovido && grupoMovido.querySelector('.asa-nodo');
         if (asaMovida) asaMovida.classList.add('arrastrando');
-        self.posiciones.set(self.arrastre.id, {
+        var sitio = {
           x: self.arrastre.inicioNodo.x + dx / self.camara.k,
           y: self.arrastre.inicioNodo.y + dy / self.camara.k
-        });
-        self.aplicarPosiciones();
-        self.dibujarAristas();
+        };
+        self.posiciones.set(self.arrastre.id, sitio);
+        if (grupoMovido) grupoMovido.setAttribute('transform', 'translate(' + sitio.x + ',' + sitio.y + ')');
+        self.dibujarAristas(self.arrastre.id);
       });
 
       this.svg.addEventListener('pointerup', function (evento) {
         if (self.svg.hasPointerCapture && self.svg.hasPointerCapture(evento.pointerId)) {
           self.svg.releasePointerCapture(evento.pointerId);
         }
-        if (Arbol.EditMode && Arbol.EditMode.hayEnlacePadre && Arbol.EditMode.hayEnlacePadre()) {
+        /* Con una unión en curso, arrastrar o pellizcar mueve el árbol; solo un toque elige el destino. */
+        var movioElArbol = self.punteros && self.punteros.has(evento.pointerId)
+          && (self.pellizco || self._huboPellizco || (self.panorama && self.panorama.movido));
+        if (!movioElArbol && Arbol.EditMode && Arbol.EditMode.hayEnlacePadre
+          && Arbol.EditMode.hayEnlacePadre()) {
+          if (self.punteros) self.punteros.delete(evento.pointerId);
+          self.panorama = null;
+          self.svg.classList.remove('arrastrando');
           Arbol.EditMode.clicEnlacePadre(evento, self);
           self.ignorarSiguienteClic = true;
           return;
@@ -1878,9 +2007,7 @@
         if (self.punteros) self.punteros.delete(evento.pointerId);
         self.cancelarResalteLargo();
         if (self.pellizco) {
-          if (!self.punteros || self.punteros.size < 2) self.pellizco = null;
-          self.ignorarSiguienteClic = true;
-          self.svg.classList.remove('arrastrando', 'moviendo-nodo');
+          self.soltarPellizco();
           return;
         }
         self.svg.classList.remove('arrastrando', 'moviendo-nodo');
@@ -1917,9 +2044,12 @@
         }
         if (self.punteros) self.punteros.delete(evento.pointerId);
         self.cancelarResalteLargo();
+        if (self.pellizco) {
+          self.soltarPellizco();
+          return;
+        }
         self.arrastre = null;
         self.panorama = null;
-        self.pellizco = null;
         self.svg.classList.remove('arrastrando', 'moviendo-nodo');
       });
 

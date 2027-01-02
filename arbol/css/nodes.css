@@ -368,6 +368,8 @@
   fill: transparent;
   stroke: none;
 }
+.asa-nodo-zona { fill: transparent; stroke: none; pointer-events: none; }
+@media (hover: none) { .asa-nodo-zona { pointer-events: all; } }
 .asa-nodo-punto { fill: var(--texto-tenue); }
 .asa-nodo:hover .asa-nodo-punto { fill: var(--acento); }
 .asa-nodo-pin { display: none; }

@@ -1,7 +1,7 @@
-/* Los menús de la barra, los globos y los controles que comparten con el panel y los diálogos. */
+/* Los menús de la barra, el globo de las referencias y los controles que comparten con el panel y los diálogos. */
 
 app-biblia {
-  .menu, .globo {
+  .menu {
     position: fixed; z-index: 60; top: var(--y, 64px); left: var(--x, 12px);
     max-width: calc((100vw - 24px) / var(--pagina)); max-height: calc((100dvh - 84px) / var(--pagina));
     padding: 14px;
@@ -12,7 +12,7 @@ app-biblia {
     zoom: var(--pagina);
   }
   .menu { width: 340px; }
-  .menu.pasaje { width: 580px; }
+  .menu.pasaje { width: 880px; }
   .menu.version { width: 420px; }
 
   /* --------------------------------------------- renglones y fichas --- */
@@ -28,6 +28,7 @@ app-biblia {
   .opcion b { font-weight: 600; }
   .opcion app-trazo { color: var(--texto-3); }
   .opcion :is(small, kbd) { margin-left: auto; font: 500 14px/1.2 Figtree, sans-serif; color: var(--texto-3); }
+  .opcion .segmentos { flex: none; margin-left: auto; }
   @media (pointer: coarse) { .opcion kbd { display: none; } }
 
   .fichas { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -59,7 +60,7 @@ app-biblia {
   /* ----------------------------------------------------- controles --- */
 
   .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; padding: 4px 10px; font-weight: 600; cursor: pointer; }
-  .interruptor small { display: block; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--texto-3); }
+  :is(.interruptor, .opcion b) small { display: block; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--texto-3); }
   input[role="switch"] {
     appearance: none; flex: none;
     width: 42px; height: 24px; margin: 0; padding: 3px;
@@ -81,7 +82,7 @@ app-biblia {
 
   .campo { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--texto-2); }
   .campo small { font-weight: 400; line-height: 1.35; color: var(--texto-3); }
-  .campo :is(input, select), .cita input, .pedir-enlace input, .preguntar input {
+  .campo :is(input, select), .cita input, .pedir-enlace input {
     width: 100%; min-width: 0; min-height: 44px; padding: 0 12px;
     border: 0; border-radius: 10px;
     background: var(--fondo); box-shadow: inset 0 0 0 1px var(--linea-2);
@@ -105,32 +106,59 @@ app-biblia {
   .lectura-de-cita .opcion { min-height: 52px; background: var(--superficie-2); font-size: 18px; }
   .lectura-de-cita .opcion span { margin-left: auto; font-size: 15px; font-weight: 600; color: var(--oro); }
 
-  .migas { display: flex; align-items: center; gap: 2px; margin: 12px 0 4px; font-size: 15px; font-weight: 600; color: var(--texto-3); }
+  .migas { display: flex; align-items: center; gap: 2px; margin: 10px -6px; font-size: 15px; font-weight: 600; color: var(--texto-3); }
   .migas button { min-height: 34px; padding: 0 8px; border-radius: 8px; }
   .migas button:hover { background: var(--superficie-2); }
   .migas button[aria-current] { color: var(--oro); }
   .migas svg { width: 14px; height: 14px; }
 
   .menu h3 { margin: 12px 8px 6px; font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--texto-3); }
-  .libros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-  .libros button { min-height: 34px; padding: 4px 8px; border-radius: 8px; font-size: 15px; font-weight: 500; line-height: 1.15; }
+  /* Los dos testamentos lado a lado. Los libros de cada sección van en una caja con el fondo de su color, sin decir cuál es. */
+  .testamentos { display: grid; grid-template-columns: 4fr 3fr; gap: 18px; margin-top: 14px; }
+  .testamento { display: flex; flex-direction: column; gap: 6px; }
+  .menu .testamento h3 { margin: 0 2px 2px; font: 700 18px/1.3 Literata, Georgia, serif; color: var(--texto); }
+  .libros { display: grid; flex: var(--renglones) 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(31px, 1fr); padding: 4px; border-radius: 6px; background: color-mix(in srgb, var(--punto) 20%, var(--superficie)); }
+  .testamento:first-child .libros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .libros button { padding: 2px 6px; border-radius: 5px; font-size: 15px; font-weight: 500; line-height: 1.1; white-space: nowrap; color: var(--texto); }
+  /* En una pantalla baja, más juntos, para que sigan a la vista los 66. */
+  @media (min-width: 701px) and (max-height: 720px) {
+    .testamentos { margin-top: 10px; }
+    .libros { grid-auto-rows: minmax(27px, 1fr); }
+  }
+  [data-parte="ley"] { --tono: var(--naranja); --punto: var(--naranja-filo); }
+  [data-parte="historia"] { --tono: var(--verde); --punto: var(--verde-filo); }
+  [data-parte="poesia"] { --tono: var(--morado); --punto: var(--morado-filo); }
+  [data-parte="profetas"] { --tono: var(--azul); --punto: var(--azul-filo); }
+  [data-parte="menores"] { --tono: var(--celeste); --punto: var(--celeste-filo); }
+  [data-parte="evangelios"] { --tono: var(--rojo); --punto: var(--rojo-filo); }
+  [data-parte="pablo"] { --tono: var(--turquesa); --punto: var(--turquesa-filo); }
+  [data-parte="cartas"] { --tono: var(--amarillo); --punto: var(--amarillo-filo); }
   .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; }
-  .numeros.se-arrastra { -webkit-user-select: none; user-select: none; }
-  .como-elegir { margin: 0 2px 8px; font-size: 15px; color: var(--texto-3); }
+  .numeros.se-arrastra { -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+  .numeros.caben { touch-action: none; }
+  /* Se fija contando desde el relleno del menú, no desde su orilla. */
+  .para-elegir { --relleno: 14px; position: sticky; z-index: 1; top: calc(-1 * var(--relleno)); margin-top: calc(-1 * var(--relleno)); padding-top: var(--relleno); padding-bottom: 2px; background: var(--superficie); }
+  /* Sin su resplandor, que caía sobre el renglón de abajo. */
+  .para-elegir > .boton { width: 100%; margin: 0 0 12px; box-shadow: none; }
+  .con-salida { display: flex; align-items: center; gap: 6px; }
+  .con-salida .cita { flex: 1; }
+  .como-elegir { margin: 0 2px 10px; font-size: 15px; color: var(--texto-3); }
   .como-elegir b { color: var(--oro); }
-  @media (pointer: coarse) { .como-elegir { display: none; } }
   .numeros button { min-height: 42px; border-radius: 9px; background: var(--superficie-2); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
-  app-selector > .boton { width: 100%; margin: 6px 0 12px; }
-  :is(.libros, .numeros) button:hover { background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--linea-2); }
-  :is(.libros, .numeros) button[aria-pressed="true"] { background: var(--ud-oro-suave); color: var(--oro); }
+  .numeros button:hover { background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--linea-2); }
+  .numeros button[aria-pressed="true"] { background: var(--ud-oro-suave); color: var(--oro); }
+  .libros button:hover { background: color-mix(in srgb, var(--punto) 30%, var(--superficie)); }
+  .libros button[aria-pressed="true"] { background: var(--superficie); box-shadow: inset 0 0 0 2px var(--punto); font-weight: 700; }
 
   /* ------------------------------------------------- elegir versión --- */
 
-  .versiones { display: grid; gap: 8px; margin: 12px 0; }
-  .versiones li { padding: 4px 4px 8px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--linea); }
+  /* Cada una cabe en dos renglones: la sigla y el nombre, y debajo «Por defecto» y de dónde viene. */
+  .versiones { display: grid; gap: 5px; margin: 10px 0; }
+  .versiones li { position: relative; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--linea); }
   .versiones li.elegida { box-shadow: inset 0 0 0 1.5px var(--oro); }
-  .de-version { display: flex; align-items: center; gap: 4px; }
-  .de-version .opcion { flex: 1; min-width: 0; }
+  .de-version { position: absolute; top: 2px; right: 3px; display: flex; align-items: center; gap: 2px; }
+  .de-version .ud-boton { width: 30px; min-width: 30px; height: 28px; min-height: 28px; padding: 0; }
+  .de-version .mas-strong { height: 28px; }
   .al-lado[aria-pressed="true"] { color: var(--oro); }
   /* El «+» de Strong: se ve encendido cuando la versión se lee con sus números. */
   .mas-strong {
@@ -141,17 +169,15 @@ app-biblia {
   }
   .mas-strong:hover { background: var(--superficie-2); color: var(--texto); }
   .mas-strong[aria-pressed="true"] { background: var(--oro); color: var(--fondo); }
-  .versiones .opcion { align-items: baseline; gap: 14px; }
-  .versiones .opcion b { flex: none; width: 74px; }
-  .versiones .opcion span { font-weight: 500; color: var(--texto); }
+  .versiones .opcion { display: grid; grid-template: 26px 20px / 70px minmax(0, 1fr); align-items: center; gap: 0 6px; padding: 3px 10px 5px; }
+  .versiones .opcion b { font-size: 15px; }
+  .versiones .opcion span { margin-right: 54px; font-size: 15px; font-weight: 500; color: var(--texto); }
+  .versiones .opcion small { grid-column: 2; margin: 0; overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
   .versiones .pendiente .opcion :is(b, span) { color: var(--texto-3); }
   .versiones .opcion:disabled { cursor: default; }
-  .resumen { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin: -6px 8px 0 98px; font-size: 14px; color: var(--texto-3); }
-  .siempre { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; font-weight: 600; }
-  .siempre svg { width: 15px; height: 15px; opacity: 0; }
-  .siempre:hover { color: var(--texto); }
+  .siempre { position: absolute; bottom: 2px; left: 4px; height: 24px; padding: 0 6px; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--texto-3); }
+  .siempre:hover { background: var(--superficie-2); color: var(--texto); }
   .siempre[aria-pressed="true"] { color: var(--oro); }
-  .siempre[aria-pressed="true"] svg { opacity: 1; }
 
   .propias { display: grid; gap: 10px; margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--linea); }
   .propias h3 { margin-bottom: 0; }
@@ -182,35 +208,59 @@ app-biblia {
   .en-desuso b { color: var(--texto-3); }
   .limpiar { margin: 6px 10px 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--oro); text-decoration: underline; text-underline-offset: 3px; }
 
-  /* -------------------------------------------------------- globos --- */
+  /* ------------------------------------- globo de las referencias --- */
 
-  .globo { z-index: 65; width: 380px; max-height: 420px; padding: 12px 14px 14px; }
-  .globo header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-  .globo h2 { font-size: 16px; line-height: 1.3; letter-spacing: 0; }
-  .globo li button { display: block; width: calc(100% + 16px); margin-inline: -8px; padding: 8px; border-radius: 10px; }
-  .globo li button:hover { background: var(--superficie-2); }
-  .globo li b { display: flex; justify-content: space-between; color: var(--oro); }
-  .globo li small { font-weight: 500; color: var(--texto-3); }
-  .globo li span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: 400 16px/1.45 Literata, Georgia, serif; color: var(--texto-2); }
+  /* Se distingue del texto que tiene debajo por su fondo y por su recuadro. */
+  .globo {
+    position: fixed; z-index: 65; top: var(--y, 0); left: var(--x, 0);
+    display: flex; flex-wrap: wrap; gap: 2px;
+    width: max-content; max-width: 330px; padding: 6px;
+    border: 1.5px solid var(--linea-2); border-radius: 12px;
+    background: var(--superficie-2); box-shadow: var(--ud-sombra-panel);
+    zoom: var(--pagina);
+  }
+  .globo button { min-height: 30px; padding: 0 9px; border-radius: 7px; font: 400 15px/1.3 Figtree, sans-serif; color: var(--texto-2); }
+  .globo button:hover { background: var(--superficie); color: var(--oro); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ------------------------------------------------------- teléfono --- */
 
   @media (max-width: 700px) {
-    .menu, .globo {
+    .menu {
       --de-entrada: var(--al-abrir);
-      top: auto; right: 0; bottom: calc(var(--pie) / var(--pagina)); left: 0;
+      top: auto; right: 0; bottom: calc(var(--piso) / var(--pagina)); left: 0;
       width: auto !important; max-width: none; padding-bottom: 18px;
       min-height: calc(min(var(--alto-menu, 0px), var(--lo-mas-alto)) / var(--pagina));
       max-height: calc(min(var(--alto-menu, var(--de-entrada)), var(--lo-mas-alto)) / var(--pagina));
       border-radius: 18px 18px 0 0;
     }
-    .globo { --de-entrada: 54dvh; }
+    /* Elegir pasaje ocupa todo lo que no es el menú de abajo, para ver los libros sin buscarlos. */
+    /* No cambia con el tamaño de la interfaz: los nombres ya son del tamaño que cabe en la pantalla. */
+    .menu.pasaje { --pagina: 1; top: 0; min-height: 0; max-height: none; border-radius: 0; }
+    .para-elegir { --relleno: max(18px, env(safe-area-inset-top)); }
+    .menu.pasaje { padding-top: max(18px, env(safe-area-inset-top)); }
     .menu, .menu.opciones { padding-top: 18px; }
     /* Se fija contando desde el relleno del menú, no desde su orilla. */
     .menu .de-arriba { top: -18px; margin-top: -18px; margin-bottom: -2px; }
-    .globo .de-arriba { top: -12px; margin-top: -12px; margin-bottom: -8px; }
-    .libros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .libros button { min-height: 42px; }
+    .de-menu { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 4px 8px; }
+    .de-menu h2 { font-size: 17px; line-height: 1.3; letter-spacing: 0; }
+    /* El encabezado del panel ya dice qué es. */
+    .menu :is(app-recientes, app-marcadores) h2:not(:has(small)) { display: none; }
+    /* Los 66 libros a la vez: sus renglones se reparten lo alto de la pantalla, sin bajar de lo que se alcanza con el dedo. */
+    .menu.pasaje { padding-inline: 10px; padding-bottom: 8px; }
+    .menu.pasaje { display: flex; flex-direction: column; }
+    .menu.pasaje app-selector { flex: 1 0 auto; }
+    .menu.pasaje app-selector:has(.libros) { display: flex; flex-direction: column; }
+    .menu.pasaje .cita input { min-height: 38px; }
+    /* Los libros van juntos y los testamentos separados, para que se vea dónde termina uno y empieza el otro. */
+    .testamentos { --separa: clamp(8px, 2.2dvh, 20px); display: flex; flex: 1; flex-direction: column; gap: var(--separa); margin-top: var(--separa); }
+    .testamento { flex: var(--renglones) 0 auto; gap: 4px; }
+    /* Cada título queda pegado a sus libros y lejos de los del otro testamento. */
+    .menu .testamento h3 { margin: 0 4px clamp(0px, .5dvh, 4px); font-size: clamp(15px, 4.6vw, 19px); line-height: 1.2; }
+    /* Las cinco columnas miden lo mismo en todas las cajas, así que los nombres quedan en línea. La tercera y la quinta llevan los más largos. */
+    .testamento:nth-child(n) .libros { grid-template-columns: .97fr 1.05fr 1.3fr 1fr 1.22fr; grid-auto-rows: minmax(23px, 1fr); max-height: calc(var(--renglones) * 56px); padding: 0; background: color-mix(in srgb, var(--punto) 13%, var(--superficie)); }
+    .testamento:nth-child(n) .libros:lang(en) { grid-template-columns: .92fr 1.1fr 1.22fr 1.1fr 1.2fr; }
+    .libros button { min-width: 0; min-height: 0; padding: 0 0 0 5px; font-size: clamp(10.6px, 3vw, 14.5px); letter-spacing: -.03em; }
+    .numeros { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
     .opcion, .interruptor { min-height: 48px; }
   }
 }

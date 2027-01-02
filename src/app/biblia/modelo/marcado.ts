@@ -27,10 +27,14 @@ export interface Capa {
   hasta: number;
   id: string;
   color?: string;
+  /** No se conoce una relación directa entre estas palabras y las del original que se resaltaron. */
+  debil?: true;
 }
 
 export interface Trozo extends Tramo {
   capas: Capa[];
+  /** El tramo completo del que es parte, con sus números de Strong. */
+  tramo: Tramo;
 }
 
 const leidos = new Map<string, Verso>();
@@ -48,9 +52,7 @@ export function leerMarcado(marcado: string): Verso {
   let abierta = -1;
 
   const cierra = () => {
-    if (texto.length > desde) {
-      tramos.push({ desde, hasta: texto.length, texto: texto.slice(desde), anadida, cristo, strong: [] });
-    }
+    if (texto.length > desde) tramos.push({ desde, hasta: texto.length, texto: texto.slice(desde), anadida, cristo, strong: [] });
     desde = texto.length;
   };
 
@@ -113,9 +115,26 @@ export function sinRepetir(detalle: string, definicion: string): string {
   return secciones > 0 && letras(definicion).endsWith(letras(detalle.slice(0, secciones))) ? detalle.slice(secciones) : detalle;
 }
 
+/**
+ * Junta los trozos seguidos que se ven igual. Donde no se usan los números de Strong, no hace falta
+ * separar cada palabra: la página queda con muchas menos piezas y se prepara más rápido.
+ */
+export function juntar(trozos: Trozo[]): Trozo[] {
+  const juntos: Trozo[] = [];
+  for (const trozo of trozos) {
+    const ultimo = juntos.at(-1);
+    const igual =
+      ultimo?.hasta === trozo.desde && ultimo.anadida === trozo.anadida && ultimo.cristo === trozo.cristo &&
+      ultimo.capas.length === trozo.capas.length && ultimo.capas.every((capa, i) => capa === trozo.capas[i]);
+    if (igual) juntos[juntos.length - 1] = { ...ultimo, hasta: trozo.hasta, texto: ultimo.texto + trozo.texto };
+    else juntos.push({ ...trozo, strong: [] });
+  }
+  return juntos;
+}
+
 /** Parte los tramos donde empieza o termina cada capa, para que cada trozo se pinte de una forma. */
 export function partir({ tramos }: Verso, capas: Capa[]): Trozo[] {
-  if (!capas.length) return tramos.map((tramo) => ({ ...tramo, capas: [] }));
+  if (!capas.length) return tramos.map((tramo) => ({ ...tramo, tramo, capas: [] }));
   const cortes = [...new Set(capas.flatMap(({ desde, hasta }) => [desde, hasta]))].sort((a, b) => a - b);
   return tramos.flatMap((tramo) => {
     const puntos = [tramo.desde, ...cortes.filter((c) => c > tramo.desde && c < tramo.hasta), tramo.hasta];
@@ -123,6 +142,7 @@ export function partir({ tramos }: Verso, capas: Capa[]): Trozo[] {
       const desde = puntos[i];
       return {
         ...tramo,
+        tramo,
         desde,
         hasta,
         texto: tramo.texto.slice(desde - tramo.desde, hasta - tramo.desde),

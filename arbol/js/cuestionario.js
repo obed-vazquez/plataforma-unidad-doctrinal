@@ -220,12 +220,10 @@
      fuera de `raiz` porque el cuestionario se repinta entero en cada
      respuesta. Un clic lejos del campo la cierra (no hay botón de omitir);
      el margen amplio alrededor devuelve el foco al campo, para que un clic
-     cercano no la cierre por accidente. Aparece la primera vez y, ya
-     rellena, cada vez que el cuestionario empieza de cero (una vez por
-     carga o por «Repetir cuestionario»); el chip de la cabecera la abre en
-     cualquier momento. */
+     cercano no la cierre por accidente. Aparece sola una vez por navegador,
+     también si se dejó vacía; el chip de la cabecera la abre, ya rellena,
+     en cualquier momento. */
   var capaNombre = null;
-  var nombrePreguntadoEnCarga = false;
 
   var ICONO_PERSONA = '<svg class="quiz-nombre-icono" viewBox="0 0 24 24" aria-hidden="true">'
     + '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>'
@@ -235,16 +233,8 @@
     + '<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"'
     + ' stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  function quizAlInicio(estado) {
-    return !Object.keys(estado.respuestas || {}).length
-      && !Object.keys(estado.ramasSinRespuesta || {}).length
-      && !(estado.posturasExploradasCuestionario || []).length;
-  }
-
   function debePedirNombre(estado) {
-    if (capaNombre || estado.panelAbierto) return false;
-    if (!nombreGuardado()) return true;
-    return !nombrePreguntadoEnCarga && quizAlInicio(estado);
+    return !capaNombre && !estado.panelAbierto && !nombreGuardado();
   }
 
   function retirarCapaNombre(animar) {
@@ -277,7 +267,6 @@
 
   function mostrarCapaNombre() {
     if (capaNombre) return;
-    nombrePreguntadoEnCarga = true;
     var guardado = nombreGuardado();
     capaNombre = document.createElement('div');
     capaNombre.className = 'quiz-nombre-capa';
@@ -1838,16 +1827,7 @@
       return;
     }
     if (accion === 'atras') {
-      var anterior = historialPreguntas.pop();
-      preguntaElegida = null;
-      if (anterior) {
-        if (estado.ramasSinRespuesta && estado.ramasSinRespuesta[anterior]) {
-          delete estado.ramasSinRespuesta[anterior];
-          estado.emitir('respuesta');
-        } else {
-          estado.borrarRespuesta(anterior);
-        }
-      }
+      preguntaAnterior(estado);
       return;
     }
     if (accion === 'arbol') {
@@ -1879,11 +1859,22 @@
       });
       estado.ramasSinRespuesta = {};
       estado.certezas = {};
-      nombrePreguntadoEnCarga = false;
       estado.superpuestas = {};
       estado.rutasExploradas = {};
       estado.posturasExploradasCuestionario = [];
       estado.emitir('respuesta');
+    }
+  }
+
+  function preguntaAnterior(estado) {
+    var anterior = historialPreguntas.pop();
+    preguntaElegida = null;
+    if (!anterior) return;
+    if (estado.ramasSinRespuesta && estado.ramasSinRespuesta[anterior]) {
+      delete estado.ramasSinRespuesta[anterior];
+      estado.emitir('respuesta');
+    } else {
+      estado.borrarRespuesta(anterior);
     }
   }
 
@@ -1981,6 +1972,32 @@
       }
       mostrandoReporte = false;
       pintarEscena(estado);
+    },
+
+    /* Para el botón de regresar: una pregunta contestada por paso, la rama que se
+       eligió y lo que está encima. De lo de abajo a lo de encima. */
+    salidas: function (estado) {
+      if (!raiz || raiz.hidden) return [];
+      var salidas = historialPreguntas.map(function () {
+        return function () { preguntaAnterior(estado); };
+      });
+      if (raiz.querySelector('[data-accion="cambiar-rama"]')) {
+        salidas.push(function () { preguntaElegida = null; pintarEscena(estado); });
+      }
+      return salidas;
+    },
+
+    /* Lo que se abre encima de la pregunta, que también se ve con un panel abierto. */
+    encima: function () {
+      var salidas = [];
+      var aviso = raiz && raiz.querySelector('.quiz-problema.abierta[data-fijada]');
+      if (aviso) salidas.push(function () { cerrarZonaProblema(aviso); });
+      if (capaNombre) {
+        salidas.push(function () {
+          if (capaNombre) cerrarCapaNombre(capaNombre.querySelector('.quiz-nombre-campo').value);
+        });
+      }
+      return salidas;
     },
 
     reiniciarHistorial: function () {

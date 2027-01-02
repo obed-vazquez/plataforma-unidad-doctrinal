@@ -1,10 +1,7 @@
 const es = {
   titulo: 'Revisión',
   paraQue:
-    'Aquí se decide qué propuestas pasan a ser contenido oficial, qué documentos se publican, cómo se traduce cada texto y qué se hace con las notas que alguien reportó.',
-  correo: 'Correo',
-  contrasena: 'Contraseña',
-  entrar: 'Entrar',
+    'Aquí se decide qué propuestas pasan a ser contenido oficial, qué documentos se publican, cómo se traduce cada texto, qué se hace con las notas que alguien reportó y qué tópicos se sugieren en la Biblia.',
   conGoogle: 'Continuar con Google',
   salir: 'Salir',
   alDia: 'Lo publicado está al día',
@@ -15,15 +12,13 @@ const es = {
   documentos: 'Documentos',
   traducciones: 'Traducciones',
   notas: 'Notas',
+  topicos: 'Tópicos',
 };
 
 const en: typeof es = {
   titulo: 'Review',
   paraQue:
-    'This is where proposals become official content, documents get published, translations are checked and reported notes are dealt with.',
-  correo: 'Email',
-  contrasena: 'Password',
-  entrar: 'Sign in',
+    'This is where proposals become official content, documents get published, translations are checked, reported notes are dealt with and the topics suggested in the Bible are chosen.',
   conGoogle: 'Continue with Google',
   salir: 'Sign out',
   alDia: 'Published and up to date',
@@ -34,6 +29,7 @@ const en: typeof es = {
   documentos: 'Documents',
   traducciones: 'Translations',
   notas: 'Notes',
+  topicos: 'Topics',
 };
 
 export const TEXTOS = { es, en };

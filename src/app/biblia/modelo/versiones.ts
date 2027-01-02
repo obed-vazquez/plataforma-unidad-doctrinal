@@ -4,6 +4,9 @@
 import CON_TEXTO from '../../../../dist/datos/versiones.json';
 import { libroDe } from './libros';
 
+/** El Texto Recibido, el Crítico, o el Recibido con algunos versículos del Crítico. */
+export type Base = 'TR' | 'TC' | 'TR+TC';
+
 export interface Version {
   id: string;
   sigla: string;
@@ -12,6 +15,14 @@ export interface Version {
   idioma: IdiomaPlataforma | 'original';
   /** Tiene su pareja con números de Strong. */
   strong: boolean;
+  /** Algunas de sus palabras no tienen número: se advierte al activarlos. */
+  strongIncompleto?: true;
+  /** Las palabras sin número se ligan con el original por su significado y su lugar: así un resaltado pasa a las demás. Lo escribe scripts/liga-originales.mts, o lo calcula el servidor si el texto no se guarda. */
+  ligada?: true;
+  /** No se guarda su texto: cada capítulo se pide a quien tiene el permiso de entregarlo, y la busca él. */
+  porCapitulo?: true;
+  /** De qué texto griego se tradujo su Nuevo Testamento. Los originales no lo llevan. */
+  base?: Base;
   /** Lo que la distingue, en dos o tres palabras, para la lista de versiones. */
   resumen: Record<IdiomaPlataforma, string>;
   /** El permiso completo y de dónde salió, para «Fuentes y permisos». */
@@ -39,9 +50,28 @@ export const VERSIONES: Version[] = [
     nombre: 'Reina-Valera 1602 Purificada',
     idioma: 'es',
     strong: true,
+    base: 'TR',
     resumen: { es: 'Edición de 2019', en: '2019 edition' },
     licencia: { es: '© Iglesia Bautista Bíblica de la Gracia, edición de 2019', en: '© Iglesia Bautista Bíblica de la Gracia, 2019 edition' },
     creditos: [{ nombre: 'Biblioteca Hispana', direccion: 'https://bibliotecahispana.net/rv1602p-reina-valera-purificada-1602-strong-morfologias/' }],
+  },
+  {
+    id: 'rv1865',
+    sigla: 'RV1865',
+    nombre: 'Reina-Valera 1865',
+    idioma: 'es',
+    strong: false,
+    ligada: true,
+    base: 'TR',
+    resumen: { es: 'Dominio público', en: 'Public domain' },
+    licencia: {
+      es: 'Dominio público. Transcripción de Local Church Bible Publishers',
+      en: 'Public domain. Transcription by Local Church Bible Publishers',
+    },
+    creditos: [
+      { nombre: 'Internet Archive', direccion: 'https://archive.org/details/bub_gb_GMDUAAAAMAAJ' },
+      { nombre: 'Project Gutenberg', direccion: 'https://www.gutenberg.org/ebooks/5880' },
+    ],
   },
   {
     id: 'rv1909',
@@ -49,8 +79,14 @@ export const VERSIONES: Version[] = [
     nombre: 'Reina-Valera 1909',
     idioma: 'es',
     strong: true,
-    resumen: { es: 'Dominio público', en: 'Public domain' },
-    licencia: { es: 'Dominio público', en: 'Public domain' },
+    strongIncompleto: true,
+    ligada: true,
+    base: 'TR+TC',
+    resumen: { es: '«La Antigua»', en: '“La Antigua”' },
+    licencia: {
+      es: 'Conocida como «la Antigua». Dominio público. La hicieron la Sociedad Bíblica Americana y la Sociedad Bíblica Británica y Extranjera, hoy miembros de las Sociedades Bíblicas Unidas, y se publicó por primera vez en 1909',
+      en: 'Known as “la Antigua”. Public domain. Made by the American Bible Society and the British and Foreign Bible Society, now members of the United Bible Societies, and first published in 1909',
+    },
     creditos: [{ nombre: 'eBible.org', direccion: 'https://ebible.org/details.php?id=spaRV1909' }],
   },
   {
@@ -59,8 +95,68 @@ export const VERSIONES: Version[] = [
     nombre: 'Reina-Valera Gómez',
     idioma: 'es',
     strong: false,
-    resumen: { es: 'Con permiso', en: 'With permission' },
-    licencia: { es: 'Con permiso de sus editores', en: 'With permission from its publishers' },
+    ligada: true,
+    base: 'TR',
+    resumen: { es: 'Distribución gratuita', en: 'Free distribution' },
+    licencia: {
+      es: '© 2004, 2010, 2023 Dr. Humberto Gómez Caballero. Su titular permite distribuirla gratis, sin cambiar ninguna palabra y sin fines de lucro. Lectura en voz alta: © 2020 Ernesto Rodríguez Cruz, de GloriaDeJesucristo.com, que permite distribuirla gratis, sin modificarla y sin fines de lucro',
+      en: '© 2004, 2010, 2023 Dr. Humberto Gómez Caballero. Its owner allows free distribution, without changing any word and not for profit. Audio reading: © 2020 Ernesto Rodríguez Cruz, of GloriaDeJesucristo.com, who allows free distribution, unmodified and not for profit',
+    },
+    creditos: [
+      { nombre: 'eBible.org', direccion: 'https://ebible.org/sparvg/copyright.htm' },
+      { nombre: 'Reina Valera Gómez', direccion: 'https://reinavaleragomez.com/audio/' },
+    ],
+  },
+  {
+    id: 'rvr60',
+    sigla: 'RVR60',
+    nombre: 'Reina-Valera 1960',
+    idioma: 'es',
+    strong: true,
+    base: 'TR+TC',
+    resumen: { es: 'Sociedades Bíblicas', en: 'Bible Societies' },
+    licencia: {
+      es: 'Reina-Valera 1960® © Sociedades Bíblicas en América Latina, 1960. Renovado © Sociedades Bíblicas Unidas, 1988. Utilizado con permiso',
+      en: 'Reina-Valera 1960® © Sociedades Bíblicas en América Latina, 1960. Renewed © United Bible Societies, 1988. Used by permission',
+    },
+    creditos: [{ nombre: 'American Bible Society', direccion: 'https://bibles.com/pages/american-bible-society-rights-and-permissions' }],
+  },
+  {
+    id: 'nvi',
+    sigla: 'NVI',
+    nombre: 'Nueva Versión Internacional',
+    idioma: 'es',
+    strong: false,
+    porCapitulo: true,
+    ligada: true,
+    base: 'TC',
+    resumen: { es: 'Edición de 2025', en: '2025 edition' },
+    licencia: {
+      es: 'Santa Biblia, Nueva Versión Internacional® NVI® © 1999, 2015, 2022 por Biblica, Inc. Usado con permiso. Reservados todos los derechos en todo el mundo. La entrega YouVersion',
+      en: 'Santa Biblia, Nueva Versión Internacional® NVI® © 1999, 2015, 2022 by Biblica, Inc. Used by permission. All rights reserved worldwide. Provided by YouVersion',
+    },
+    creditos: [
+      { nombre: 'Biblica', direccion: 'https://www.biblica.com' },
+      { nombre: 'YouVersion', direccion: 'https://www.bible.com/versions/128' },
+    ],
+  },
+  {
+    id: 'pddpt',
+    sigla: 'PDDPT',
+    nombre: 'Palabra de Dios para ti',
+    idioma: 'es',
+    strong: false,
+    ligada: true,
+    base: 'TC',
+    resumen: { es: 'Edición de 2020', en: '2020 edition' },
+    licencia: {
+      es: '© 2020 Asociación Bíblica Latinoamericana, CC BY 4.0. También se llama Biblia Latinoamericana Textual. Se tradujo del Nuevo Testamento griego de Nestle-Aland, 27.ª edición, y de la Biblia Hebraica Stuttgartensia',
+      en: '© 2020 Asociación Bíblica Latinoamericana, CC BY 4.0. Also called Biblia Latinoamericana Textual. Translated from the Nestle-Aland Greek New Testament, 27th edition, and the Biblia Hebraica Stuttgartensia',
+    },
+    creditos: [
+      { nombre: 'eBible.org', direccion: 'https://ebible.org/find/details.php?id=spapddpt' },
+      { nombre: 'Creative Commons', direccion: 'https://creativecommons.org/licenses/by/4.0/deed.es' },
+    ],
   },
   {
     id: 'kjv',
@@ -68,6 +164,7 @@ export const VERSIONES: Version[] = [
     nombre: 'King James Version',
     idioma: 'en',
     strong: true,
+    base: 'TR',
     resumen: { es: 'Dominio público', en: 'Public domain' },
     licencia: {
       es: 'Dominio público. Los números de Strong son de CrossWire, de uso libre',
@@ -120,8 +217,8 @@ export const nombreDe = ({ nombre }: Pick<Version, 'nombre'>, idioma: IdiomaPlat
   typeof nombre === 'string' ? nombre : nombre[idioma];
 
 /** Las que ya tienen su texto; las demás se anuncian, pero todavía no se pueden abrir. */
-export const LEGIBLES = VERSIONES.filter(({ id }) =>
-  (id === 'original' ? Object.values(ORIGINAL) : [id]).every((carpeta) => (CON_TEXTO as string[]).includes(carpeta)),
+export const LEGIBLES = VERSIONES.filter(({ id, porCapitulo }) =>
+  porCapitulo || (id === 'original' ? Object.values(ORIGINAL) : [id]).every((carpeta) => (CON_TEXTO as string[]).includes(carpeta)),
 );
 
 /**
@@ -150,13 +247,16 @@ export function versionEn(id: string, libro: string, idioma: IdiomaPlataforma): 
 const CONOCIDAS: [RegExp, string, string, IdiomaPlataforma][] = [
   [/^(rvr?|reina.?valera).?(19)?60/i, 'RVR60', 'Reina-Valera 1960', 'es'],
   [/^(rvr?|reina.?valera).?(19)?09/i, 'RV1909', 'Reina-Valera 1909', 'es'],
+  [/^(rvr?|reina.?valera).?1865/i, 'RV1865', 'Reina-Valera 1865', 'es'],
   [/^(rvr?|reina.?valera).?(19)?95/i, 'RVR95', 'Reina-Valera 1995', 'es'],
   [/^(rv.?)?1602.?p/i, 'RV1602P', 'Reina-Valera 1602 Purificada', 'es'],
   [/^rvg/i, 'RVG', 'Reina-Valera Gómez', 'es'],
   [/^rva.?2015/i, 'RVA2015', 'Reina Valera Actualizada 2015', 'es'],
   [/^(n?bla|lbla)/i, 'LBLA', 'La Biblia de las Américas', 'es'],
   [/^nvi/i, 'NVI', 'Nueva Versión Internacional', 'es'],
-  [/^ntv/i, 'NTV', 'Nueva Traducción Viviente', 'es'],
+  [/^(tnm|nwt.?es|traducci[oó]n del nuevo mundo)/i, 'TNM', 'Traducción del Nuevo Mundo', 'es'],
+  [/^(pddpt|palabra de dios para ti)/i, 'PDDPT', 'Palabra de Dios para ti', 'es'],
+  [/^ntv/i,'NTV', 'Nueva Traducción Viviente', 'es'],
   [/^nkjv/i, 'NKJV', 'New King James Version', 'en'],
   [/^kjv/i, 'KJV', 'King James Version', 'en'],
   [/^esv/i, 'ESV', 'English Standard Version', 'en'],

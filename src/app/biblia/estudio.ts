@@ -1,7 +1,9 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { SEMILLA } from './datos/semilla';
+import type { Menu, Panel } from './lectura';
 import { FORMATO_INICIAL, FormatoDeCopia, conTodasLasPartes } from './modelo/copiar';
-import { Lugar, Pasaje } from './modelo/libros';
+import { Lugar, Pasaje, claveDe } from './modelo/libros';
+import { EnElOriginal } from './modelo/originales';
 import { POR_DEFECTO, VersionPropia, versionDe } from './modelo/versiones';
 
 export const COLORES = ['amarillo', 'verde', 'azul', 'rosa', 'naranja', 'morado'] as const;
@@ -15,17 +17,22 @@ const MAS_COLORES = 3;
 export interface Fragmento extends Lugar {
   version: string;
   desde: { versiculo: number; letra: number };
-  hasta: { versiculo: number; letra: number };
+  /** Lleva su lugar solo si termina en otro capítulo. */
+  hasta: { versiculo: number; letra: number } & Partial<Lugar>;
 }
+
+export const inicioDe = ({ libro, capitulo, desde }: Fragmento): string => claveDe(libro, capitulo, desde.versiculo);
+export const finDe = ({ libro, capitulo, hasta }: Fragmento): string => claveDe(hasta.libro ?? libro, hasta.capitulo ?? capitulo, hasta.versiculo);
 
 export interface ResaltadoParcial extends Fragmento {
   id: string;
   color: Color;
   /**
-   * Las palabras del texto original que quedaron resaltadas, por versículo. Por ellas se ve en las
-   * demás versiones; sin números de Strong no se conocen, y se ve solo donde se hizo.
+   * Las palabras del texto original que quedaron resaltadas, por versículo: con su número, o con su
+   * clave los de otro capítulo que el primero. Por ellas se ve en las demás versiones; si no se
+   * conocen, se ve solo donde se hizo.
    */
-  original?: { texto: string; palabras: Record<number, number[]> };
+  original?: { texto: string; palabras: Record<string, EnElOriginal> };
 }
 
 export interface Nota {
@@ -69,6 +76,8 @@ export interface Ajustes {
   corrido: boolean;
   columnas: number;
   rojo: boolean;
+  /** Los títulos de sección. Los encabezados de los salmos son parte del texto y siempre se ven. */
+  verTitulos: boolean;
   verNotas: boolean;
   verTopicos: boolean;
   verReferencias: boolean;
@@ -77,13 +86,15 @@ export interface Ajustes {
   /** El nombre del capítulo. */
   tituloLetra: number;
   tituloPeso: number;
-  /** Los títulos que son parte del texto, como los de los salmos. */
+  /** Los títulos dentro del texto: los de sección y los encabezados de los salmos. */
   subtituloLetra: number;
   subtituloPeso: number;
   strongFuente: Fuente;
   strongLetra: number;
   strongPeso: number;
   strongColor: Color | 'gris';
+  /** La de las definiciones de Strong, en su panel. */
+  definicionLetra: number;
   /** El tamaño de los controles, en porcentaje. */
   pagina: number;
 }
@@ -111,14 +122,19 @@ export interface Datos {
   vista: 'paralelo' | 'comparar' | 'alternar';
   /** Cuántos colores se ofrecen además de los de siempre. */
   masColores: number;
+  /** Cuántas veces se ha resaltado con cada color: el menú del clic derecho ofrece los dos más usados. */
+  usoDeColores: Partial<Record<Color, number>>;
   /** Las que se leen con sus números de Strong. */
   conStrong: string[];
+  /** En lugar de mostrar los números, cada palabra da su definición. Mientras tanto no se eligen versículos. */
+  strongEnLinea: boolean;
+  /** Las versiones sin números propios pueden leerse con los que calculó la plataforma, que no son oficiales. */
+  strongCalculado: boolean;
   /** El idioma de las definiciones de Strong; «null» es el de la página. */
   idiomaStrong: IdiomaPlataforma | null;
   propias: VersionPropia[];
   copia: FormatoDeCopia;
   ajustes: Ajustes;
-  ia: string | null;
   /** Los recientes y los marcadores están a la vista junto al texto; sin esto, cada uno es un ícono. */
   riel: boolean;
   /** Lo ancho del panel de la derecha, en pixeles. */
@@ -126,10 +142,18 @@ export interface Datos {
   /** Lo ancho de los recientes y los marcadores. */
   anchoRiel: number;
   altos: Altos;
+  /** Lo que mide la ventana de la nota, en pixeles, si la persona la estiró. */
+  ventana: { ancho: number; alto: number } | null;
 }
 
-/** Lo alto, en el teléfono, de lo que se abre abajo; «null» es lo que necesite. El del formato va aparte: necesita más. */
-export type Altos = Record<'panel' | 'formato' | 'menu' | 'nota', number | null>;
+/** Lo alto, en el teléfono, de cada cosa que se abre abajo. Sin el suyo, mide lo que necesite. */
+export type Altos = Partial<Record<Panel | Menu | 'nota', number | null>>;
+
+/** Lo más chica y lo más grande que puede ser la letra del texto. */
+export const LETRA = { menor: 11, mayor: 60 };
+export const DEFINICION = { menor: 10, mayor: 32 };
+
+const EN_TELEFONO = matchMedia('(max-width: 700px)').matches;
 
 /** Lo más que se separan los renglones. */
 export const RENGLON_MAYOR = 200;
@@ -146,6 +170,7 @@ export const AJUSTES_INICIALES: Ajustes = {
   corrido: false,
   columnas: 1,
   rojo: true,
+  verTitulos: true,
   verNotas: true,
   verTopicos: true,
   verReferencias: true,
@@ -158,11 +183,12 @@ export const AJUSTES_INICIALES: Ajustes = {
   strongLetra: 12,
   strongPeso: 700,
   strongColor: 'azul',
-  pagina: 100,
+  definicionLetra: EN_TELEFONO ? 14 : 17,
+  pagina: EN_TELEFONO ? 90 : 100,
 };
 
 /** Lo que solo existe con una cuenta, todavía vacío. */
-const DE_LA_CUENTA = { enteros: {}, parciales: [], notas: [], marcadores: [], votos: {}, reportadas: [], propias: [], ia: null };
+const DE_LA_CUENTA = { enteros: {}, parciales: [], notas: [], marcadores: [], votos: {}, reportadas: [], propias: [] };
 
 export const CUENTA_INICIAL = { nombre: '', correo: 'persona@ejemplo.com' };
 export const MAXIMO_DE_MARCADORES = 10;
@@ -188,16 +214,19 @@ function iniciales(): Datos {
     versiones: [primera],
     vista: 'paralelo',
     masColores: 0,
+    usoDeColores: {},
     conStrong: [],
+    strongEnLinea: false,
+    strongCalculado: false,
     idiomaStrong: null,
     propias: [],
     copia: FORMATO_INICIAL,
     ajustes: AJUSTES_INICIALES,
-    ia: null,
     riel: true,
     anchoPanel: 360,
     anchoRiel: 240,
-    altos: { panel: null, formato: null, menu: null, nota: null },
+    altos: {},
+    ventana: null,
     ...SEMILLA(),
   };
 }
@@ -259,7 +288,7 @@ export class Estudio {
 
   /** Quita lo que guardó la persona y conserva cómo le gusta leer. */
   borrarCuenta(): void {
-    const { ajustes, lectura, preferida, versiones, vista, masColores, conStrong, idiomaStrong, copia, riel, anchoPanel, anchoRiel, altos } = this.todo();
+    const { ajustes, lectura, preferida, versiones, vista, masColores, conStrong, strongEnLinea, strongCalculado, idiomaStrong, copia, riel, anchoPanel, anchoRiel, altos, ventana } = this.todo();
     this.todo.set({
       ...iniciales(),
       ...DE_LA_CUENTA,
@@ -271,12 +300,15 @@ export class Estudio {
       vista,
       masColores,
       conStrong,
+      strongEnLinea,
+      strongCalculado,
       idiomaStrong,
       copia,
       riel,
       anchoPanel,
       anchoRiel,
       altos,
+      ventana,
     });
   }
 
@@ -290,6 +322,16 @@ export class Estudio {
   });
   readonly hayMasColores = computed(() => this.colores().length < PALETA.length);
 
+  /** Los dos con que más se resalta; mientras no haya, los primeros que se ofrecen. */
+  readonly masUsados = computed<Color[]>(() => {
+    const { usoDeColores } = this.datos();
+    return [...PALETA].sort((a, b) => (usoDeColores[b] ?? 0) - (usoDeColores[a] ?? 0)).slice(0, 2);
+  });
+
+  private contarColor(color: Color): void {
+    this.cambiar(({ usoDeColores }) => ({ usoDeColores: { ...usoDeColores, [color]: (usoDeColores[color] ?? 0) + 1 } }));
+  }
+
   /** Agrega otros o, cuando ya están todos, vuelve a los de siempre. */
   cambiarColores(): void {
     const masColores = this.hayMasColores() ? this.datos().masColores + MAS_COLORES : 0;
@@ -297,6 +339,7 @@ export class Estudio {
   }
 
   resaltarEnteros(claves: string[], color: Color | null): void {
+    if (color) this.contarColor(color);
     this.cambiar(({ enteros }) => {
       const nuevos = { ...enteros };
       for (const clave of claves) {
@@ -309,6 +352,7 @@ export class Estudio {
 
   resaltarParte(fragmento: Fragmento, color: Color): string {
     const id = nuevoId();
+    this.contarColor(color);
     this.cambiar(({ parciales }) => ({ parciales: [...parciales, { ...fragmento, id, color }] }));
     return id;
   }
@@ -320,6 +364,7 @@ export class Estudio {
   }
 
   cambiarParte(id: string, color: Color | null): void {
+    if (color) this.contarColor(color);
     this.cambiar(({ parciales }) => ({
       parciales: color
         ? parciales.map((parcial) => (parcial.id === id ? { ...parcial, color } : parcial))
@@ -329,13 +374,13 @@ export class Estudio {
 
   // --------------------------------------------------------- notas ---
 
-  crearNota(pasaje: Pasaje, { titulo = '', texto = '' } = {}): string {
+  crearNota(pasajes: Pasaje[], { titulo = '', texto = '' } = {}): string {
     const id = nuevoId();
     const nota: Nota = {
       id,
       titulo,
       texto,
-      pasajes: [pasaje],
+      pasajes,
       publica: this.todo().notasNuevas !== 'privadas',
       creada: ahora(),
       cambiada: ahora(),
@@ -397,10 +442,13 @@ export class Estudio {
 
   // ------------------------------------------------------- lectura ---
 
-  /** Pasar al capítulo que sigue o al anterior no agrega nada al historial: es la misma lectura. */
-  visitar(visita: Visita): void {
+  /**
+   * Pasar al capítulo que sigue o al anterior no agrega nada al historial: es la misma lectura.
+   * Con «deCorrido» se llegó recorriendo el texto, que también pasa de un libro a otro.
+   */
+  visitar(visita: Visita, deCorrido = false): void {
     this.cambiar(({ historial, lectura, marcadores }) => {
-      const vecino = lectura.libro === visita.libro && Math.abs(lectura.capitulo - visita.capitulo) <= 1;
+      const vecino = deCorrido || (lectura.libro === visita.libro && Math.abs(lectura.capitulo - visita.capitulo) <= 1);
       const [ultima, ...anteriores] = historial;
       const sigue = ultima && vecino && ultima.libro === lectura.libro && ultima.capitulo === lectura.capitulo;
       const otras = (sigue ? anteriores : historial).filter(

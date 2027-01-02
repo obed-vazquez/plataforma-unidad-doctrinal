@@ -1,5 +1,10 @@
 /* Cómo se acomoda la Biblia: lo que está a la mano, el texto y lo que lo acompaña. */
 
+/* Solo se recorre el texto, nunca la página. En un teléfono, 100vh no descuenta la barra del navegador: la página
+   quedaba más alta que la pantalla y, al terminar el capítulo, se recorría y despegaba del fondo el menú de abajo. */
+html:has(app-biblia) { overscroll-behavior: none; }
+app-root:has(app-biblia) { min-height: 0; }
+
 app-biblia {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -82,6 +87,13 @@ app-biblia {
     font-size: 16px; font-weight: 600; line-height: 1.35;
   }
   .aviso .enlace-chico { color: inherit; }
+  /* Una advertencia que no pide nada: se lee, pero no compite con el texto. */
+  .aviso.discreto {
+    padding: 8px 14px;
+    background: var(--superficie); color: var(--texto-2);
+    box-shadow: 0 0 0 1px var(--linea-2);
+    font-size: 15px; font-weight: 500; text-align: center;
+  }
   main:has(.acciones) ~ .avisos { bottom: 190px; }
 
   /* -------------------------------------------------------- tamaños --- */
@@ -95,10 +107,19 @@ app-biblia {
   }
 
   @media (max-width: 700px) {
-    .ud-barra .ud-propios { display: none; }
-    .ud-barra > .ud-centro { grid-column: 1 / 4; justify-self: stretch; }
-    .ud-centro .elegir { flex: 1 1 auto; min-width: 0; }
-    .ud-centro .elegir[data-menu="version"] { flex-grow: 0; }
+    /* Una sola barra, para dejarle el lugar al texto: el idioma y el tema están en Configuración. */
+    .ud-barra :is(.ud-propios, ud-ajustes) { display: none; }
+    .ud-barra ud-menu { --menu-nombre: none; }
+    .ud-barra > ud-menu { grid-area: 1 / 1; }
+    .ud-barra > .ud-centro { grid-area: 1 / 2 / 2 / 4; justify-self: stretch; }
+    /* Las flechas de capítulo caben porque la versión y el pasaje no llevan la suya. */
+    .ud-centro > .ud-boton:not(.elegir, .mas-strong) { flex: none; width: 32px; min-width: 32px; padding: 0; }
+    .ud-centro :is(.elegir app-trazo, .ud-raya) { display: none; }
+    .ud-centro .elegir { flex: 1 1 auto; min-width: 0; padding: 0 2px; }
+    .ud-centro .elegir[data-menu="version"] { flex-grow: 0; padding: 0 5px 0 6px; font-size: 14px; }
+    /* Con varias versiones, lo que se acorta son sus siglas: el capítulo siempre se ve. */
+    .ud-centro .elegir[data-menu="pasaje"] { flex-shrink: 0; }
+    .ud-centro .elegir span { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
     .elegir b { max-width: none; }
 
     .al-pie {
@@ -120,12 +141,14 @@ app-biblia {
 
     /* Lo que se abre abajo termina donde empieza el menú, que siempre queda a la vista. */
     --pie: calc(57px + max(4px, env(safe-area-inset-bottom)));
-    --lo-mas-alto: calc(100dvh - var(--pie) - 70px);
+    /* Con el teclado abierto, que tapa el menú, termina donde empieza el teclado. */
+    --piso: max(var(--pie), var(--teclado, 0px));
+    --lo-mas-alto: calc(100dvh - var(--piso) - 70px);
     /* Al abrirse, con el menú de abajo, nada pasa de tres cuartas partes de la pantalla. */
     --al-abrir: calc(75dvh - var(--pie));
 
     &.panel-encima aside {
-      top: auto; bottom: calc(var(--pie) / var(--pagina)); left: 0;
+      top: auto; bottom: calc(var(--piso) / var(--pagina)); left: 0;
       width: auto; padding-bottom: 24px;
       min-height: calc(min(var(--alto-panel, 0px), var(--lo-mas-alto)) / var(--pagina));
       max-height: calc(min(var(--alto-panel, 58dvh), var(--lo-mas-alto)) / var(--pagina));
@@ -139,7 +162,7 @@ app-biblia {
     }
     /* Con el panel abierto se sigue viendo el texto; las acciones esperan debajo. */
     main.con-panel .acciones { display: none; }
-    .regreso { top: 122px; right: 12px; left: auto; translate: none; }
+    .regreso { top: 70px; right: 12px; left: auto; translate: none; }
     .avisos { bottom: calc(var(--pie) + 20px); }
     main:has(.acciones) ~ .avisos { bottom: calc(var(--pie) + 205px); }
 

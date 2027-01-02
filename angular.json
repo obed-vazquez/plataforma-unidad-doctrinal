@@ -46,6 +46,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "scripts/servidor-local.mjs" },
           "configurations": {
             "production": { "buildTarget": "plataforma:build:production" },
             "development": { "buildTarget": "plataforma:build:development" }

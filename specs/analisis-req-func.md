@@ -127,7 +127,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 - **RF-B10.** La barra de arriba debe ser la misma en todas las funcionalidades: grupos de controles que flotan sobre la página, con la forma que ya tiene en la línea del tiempo y las mismas medidas en todas.
 - **RF-B11.** Debe llevar el menú a la izquierda, lo que se está viendo al centro (la era, la vista del árbol, el capítulo) y, a la derecha, los controles propios de la funcionalidad.
 - **RF-B12.** Idioma, música y tema deben ir siempre en ese orden y en la esquina superior derecha. Donde no hay música, no aparece su control.
-- **RF-B13.** En un teléfono debe ocupar a lo más dos renglones fijos: arriba el menú, el idioma, la música y el tema; abajo, lo que se está viendo y los controles propios. Sin nada que poner abajo, queda solo el primero.
+- **RF-B13.** En un teléfono debe ocupar a lo más dos renglones fijos: arriba el menú, el idioma, la música y el tema; abajo, lo que se está viendo y los controles propios. Sin nada que poner abajo, queda solo el primero. La Biblia es la excepción: para dejarle el espacio al texto usa un solo renglón, con el menú sin el nombre de la funcionalidad y lo que se está leyendo, y el idioma y el tema pasan a su configuración.
 
 ## B.2 Reglas y casos límite
 
@@ -140,7 +140,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 - **(RF-B1 a RF-B4)** Se pasa del árbol a la línea del tiempo y de ahí a un documento sin volver al inicio. El menú no cambia de lugar ni de aspecto.
 - **(RF-B5 a RF-B7)** En el árbol, con la lista abierta, `T` y `R` no hacen nada. Al cerrarla, sí.
 - **(RF-B8, RF-B9)** En un teléfono, el menú cabe en la barra sin tapar los demás botones. En un documento, el logo lleva a la página de inicio y «Subir», al documento que lo contiene.
-- **(RF-B10 a RF-B13)** Al pasar por todas las funcionalidades, en computadora y en teléfono, el menú y el control del tema caen en el mismo punto de la pantalla. Ningún grupo se encima con otro ni se sale.
+- **(RF-B10 a RF-B13)** Al pasar por todas las funcionalidades, en computadora y en teléfono, el menú y el control del tema caen en el mismo punto de la pantalla, salvo el tema de la Biblia en un teléfono. Ningún grupo se encima con otro ni se sale.
 
 ---
 
@@ -268,7 +268,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 ## F.1 Requisitos
 
 - **RF-F1.** Dar el nombre debe ser opcional. Quien no lo da aparece como «anónimo».
-- **RF-F2.** Debe pedirse de forma discreta, sin interrumpir, solo al empezar un cuestionario o al enviar una propuesta.
+- **RF-F2.** Debe pedirse de forma discreta, sin interrumpir, solo al empezar un cuestionario o al enviar una propuesta, y una sola vez en cada navegador. Se vuelve a pedir únicamente si se borran los datos del navegador.
 - **RF-F3.** Debe ser el mismo en toda la plataforma, recordarse en ese navegador y poder cambiarse o borrarse.
 - **RF-F4.** Al pedirlo debe decirse para qué se usa: se guarda con el resultado o la propuesta, y se muestra si la propuesta se publica. Vale un apodo.
 - **RF-F5.** Cambiar el nombre no debe cambiar el de las propuestas ya enviadas.
@@ -276,7 +276,7 @@ Lista de lo compartido que existe hoy, para confirmar qué se queda.
 
 ## F.2 Criterios de aceptación
 
-- **(RF-F1 a RF-F4)** El nombre dado en el cuestionario aparece ya lleno al proponer un evento. Sin nombre también se puede enviar.
+- **(RF-F1 a RF-F4)** El nombre dado en el cuestionario aparece ya lleno al proponer un evento, y no se vuelve a pedir al recargar. Sin nombre también se puede enviar.
 - **(RF-F5)** Una propuesta enviada conserva el nombre con que se envió.
 - **(RF-F6)** En el árbol y en la línea del tiempo el nombre se lee como leyenda. Se toca, se cambia, y el nuevo aparece en las dos.
 
@@ -480,6 +480,10 @@ Cómo se ve una propuesta sobre la página, y cómo se pasa de revisarla a corre
 - **RF-I20.** En la página de revisión debe haber una sección con las notas públicas de la Biblia que alguien reportó, y decir cuántas faltan por revisar. De cada una se ve el texto, su autor, los versículos a los que está ligada y cuántas personas la reportaron.
 - **RF-I21.** Con cada nota reportada debe poder decidirse si se deja publicada o se quita para todos. La decisión puede cambiarse después.
 
+**Tópicos que se sugieren**
+
+- **RF-I22.** En la página de revisión debe haber una sección con los temas que la Biblia puede sugerir como tópicos, que salen de los títulos de los documentos. El Product Owner decide cuáles no deben sugerirse. De cada uno se ve de qué documentos sale, y se pueden buscar y filtrar. La decisión puede cambiarse después. Las reglas están en el análisis de la Biblia (RF-D23).
+
 ## I.2 Estados de una propuesta
 
 | Estado | Quién la ve | Puede pasar a |
@@ -508,6 +512,7 @@ Corregirla no es un estado: es una marca que la acompaña.
 - **(RF-I15, RF-I16)** Se elimina un evento y se recupera completo.
 - **(RF-I17 a RF-I19)** Se deshace un cambio que no es el último, y después se deshace eso. Todo aparece en el historial.
 - **(RF-I20, RF-I21)** Se reporta una nota en la Biblia y aparece por revisar. Al quitarla, otra persona deja de verla.
+- **(RF-I22)** Se bloquea un tema, y en la Biblia deja de sugerirse.
 
 ---
 

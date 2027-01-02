@@ -1,0 +1,33 @@
+:host { display: block; }
+section { margin-top: 40px; }
+section > p { max-width: 760px; margin-top: 8px; font-size: 16px; color: var(--texto-2); }
+h2 { font-size: 24px; letter-spacing: -.018em; }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 20px 0 10px; }
+.filtros input { flex: 1 1 280px; height: 48px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--superficie); font: inherit; font-size: 16px; }
+.filtros input::placeholder { color: var(--texto-3); opacity: 1; }
+.filtros input:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+.filtros div { display: flex; flex-wrap: wrap; gap: 4px; }
+.filtros button { min-height: 44px; padding: 0 13px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--texto-2); }
+.filtros button b { margin-left: 3px; font-weight: 500; color: var(--texto-3); }
+.filtros button:hover { background: var(--superficie); }
+.filtros button[aria-pressed="true"] { background: var(--seleccion); color: var(--oro); }
+
+ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+li { border-top: 1px solid var(--linea); }
+label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 8px 2px; font-size: 17px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+label span { min-width: 0; overflow-wrap: anywhere; }
+small { display: block; margin-top: 2px; font-size: 14.5px; font-weight: 400; color: var(--texto-3); }
+.bloqueado span { font-weight: 500; color: var(--texto-3); }
+.nada { grid-column: 1 / -1; padding: 22px 0; color: var(--texto-2); }
+
+input[role="switch"] { flex: none; width: 42px; height: 24px; padding: 3px; border-radius: 12px; appearance: none; background: var(--linea-2); cursor: pointer; transition: background .15s; }
+input[role="switch"]::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--fondo); transition: translate .15s; }
+input[role="switch"]:checked { background: var(--oro); }
+input[role="switch"]:checked::before { translate: 18px; }
+input[role="switch"]:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+
+@container pagina (max-width: 760px) {
+  .filtros input { flex-basis: 100%; }
+  ul { grid-template-columns: minmax(0, 1fr); }
+}

@@ -31,6 +31,7 @@ function cabecera(estilos, raiz, idioma) {
 <script src="/compartido/plataforma.js"></script>
 <script src="/compartido/iconos.js"></script>
 <script src="/compartido/menu.js"></script>
+<script src="/compartido/atras.js"></script>
 <script src="/compartido/ajustes.js"></script>
 <script defer src="/compartido/rotulos.js"></script>
 <link rel="manifest" href="/aplicacion.webmanifest">
@@ -64,7 +65,11 @@ function enlacesDirectos(html) {
     decodeURIComponent(direccion).replace(/&(?!amp;)/g, '&amp;').replace(/"/g, '%22'));
 }
 
-const LETRAS = { lt: '<', gt: '>', quot: '"', amp: '&', nbsp: ' ' };
+const LETRAS = {
+  lt: '<', gt: '>', quot: '"', amp: '&', nbsp: ' ', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', laquo: '«', raquo: '»',
+  mdash: '—', ndash: '–', hellip: '…', iexcl: '¡', iquest: '¿', middot: '·', bull: '•', ordf: 'ª', ordm: 'º', deg: '°',
+  rarr: '→', larr: '←', shy: '',
+};
 const ACENTOS = { acute: '\u0301', grave: '\u0300', uml: '\u0308', tilde: '\u0303', circ: '\u0302', cedil: '\u0327' };
 
 function textoPlano(html) {
@@ -86,7 +91,19 @@ function cuerpoDe(original) {
   return textoPlano(original.replace(/^[\s\S]*?<\/head>/, '').replace(PREGUNTAS, '').replace(/<(script|style)[\s\S]*?<\/\1>/g, ''));
 }
 
-const DE_ESPANOL = /(?<!\p{L})(de|la|el|que|en|los|las|del|por|con|una|para|es|se|no)(?!\p{L})/giu;
+/** Cada párrafo, título o celda de lo que se lee, en su orden. Las letras de una palabra pueden venir en varias etiquetas. */
+export function enBloques(original) {
+  const cuerpo = original
+    .replace(/^[\s\S]*?<\/head>/, '')
+    .replace(PREGUNTAS, '')
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+  return cuerpo
+    .split(/(?=<(?:p|li|h[1-6]|td|th|div|tr|ul|ol|table)\b)|<\/(?:p|li|h[1-6]|td|th|div|tr|ul|ol|table)>|<br\s*\/?>/i)
+    .map((parte) => ({ titulo: /^<h[1-6]\b/i.test(parte), texto: textoPlano(parte.replace(/<[^>]+>/g, '')) }))
+    .filter(({ texto }) => texto);
+}
+
+const DE_ESPANOL =/(?<!\p{L})(de|la|el|que|en|los|las|del|por|con|una|para|es|se|no)(?!\p{L})/giu;
 const DE_INGLES = /(?<!\p{L})(the|of|and|to|in|that|is|for|with|was|it|as|this|are)(?!\p{L})/giu;
 
 /** El idioma en que está escrito, por las palabras más comunes de cada uno. */

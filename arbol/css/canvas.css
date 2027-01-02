@@ -26,6 +26,8 @@ html, body {
 #aplicacion {
   position: relative;
   height: 100%;
+  /* El árbol sobresale de la pantalla: sin esto, escribir cerca de la orilla recorre la página entera. */
+  overflow: clip;
   /* El fondo vive aquí y no en el SVG: la cita de bienvenida se sienta
      entre ambos y el nodo raíz la tapa, como un banner detrás del objeto. */
   background:
@@ -82,14 +84,22 @@ body.en-cuestionario .btn-volver {
   z-index: 6;
   cursor: grab;
   touch-action: none;
+  /* Lo que queda fuera de la pantalla también se dibuja: al mover el árbol ya está ahí. */
+  overflow: visible;
   transform-origin: 0 0;
   will-change: transform;
 }
+/* Su contorno sería un cuadro que se desliza con el árbol. Solo recibe el foco desde el programa o con un clic. */
+#lienzo:focus { outline: none; }
+#lienzo [data-lejos] { display: none; }
+/* El dedo mueve el árbol también desde un campo, salvo en el que se está escribiendo. */
+#lienzo .edit-fo :not(:focus) { touch-action: none; }
 #lienzo.arrastrando { cursor: grabbing; }
 #lienzo.moviendo-nodo { cursor: grabbing; }
 
 .rejilla-punto { fill: var(--rejilla); }
-#fondo-rejilla { pointer-events: none; }
+/* Recibe el puntero: al mover el árbol el lienzo se desliza, y la parte de la pantalla que deja solo la cubre la rejilla. */
+#fondo-rejilla { pointer-events: all; }
 
 .punta-flecha { fill: var(--arista); }
 .punta-flecha-eje { fill: var(--arista-eje); }

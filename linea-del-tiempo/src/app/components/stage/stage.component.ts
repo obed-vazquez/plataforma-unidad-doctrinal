@@ -33,6 +33,7 @@ import {
 import { themed } from '../../utils/color.util';
 import { lazyImages } from '../../utils/lazy-images.util';
 import { LINE_PART, readPlace, withPart, within } from '../../utils/place.util';
+import { editsInForm, isPortrait } from '../../utils/screen.util';
 
 /** Edit mode: a place on an axis where an event can be added. */
 interface AxisPlus {
@@ -820,7 +821,7 @@ export class StageComponent implements AfterViewInit, OnDestroy {
       return;
     }
     if (!n || n.kind === 'title') return;
-    if (this.nav.current()?.id === id && !n.glimpse) {
+    if (this.nav.current()?.id === id && !n.glimpse && !this.opensForm(n)) {
       // a second click on an event goes from its header view to its detail view
       if (n.kind === 'event') this.nav.goTo(withPart(id, 'leer'));
       return;
@@ -831,8 +832,14 @@ export class StageComponent implements AfterViewInit, OnDestroy {
   /** A click on something: goes to it. An event of the main timeline inside an inner one is seen in its own place. */
   private enter(n: SceneNode | undefined): void {
     if (!n) return;
-    if (n.glimpse) this.nav.leaveLine(n.host!.id, n.item!.id);
+    if (this.opensForm(n)) this.proposals.form.set({ id: n.item!.id });
+    else if (n.glimpse) this.nav.leaveLine(n.host!.id, n.item!.id);
     else this.nav.goTo(n.id);
+  }
+
+  /** Edit mode on a phone: touching an event changes it. To get closer there is the pinch. */
+  private opensForm(n: SceneNode): boolean {
+    return this.proposals.editing() && editsInForm() && (n.kind === 'event' || n.kind === 'read') && this.proposals.canCorrect(n.item ?? null);
   }
 
   /** Event whose dot or bar is under the pointer (or very near it). */
@@ -1009,7 +1016,7 @@ export class StageComponent implements AfterViewInit, OnDestroy {
   }
 
   private pickOrientation(): Orientation {
-    return window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? 'v' : 'h';
+    return isPortrait() ? 'v' : 'h';
   }
 
   private readColors(): void {

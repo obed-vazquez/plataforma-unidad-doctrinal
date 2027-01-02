@@ -1,4 +1,4 @@
-/* El panel de la derecha: notas, comunidad, análisis, búsqueda, ajustes del texto y preguntas. */
+/* El panel de la derecha: notas, comunidad, análisis, búsqueda y ajustes del texto. */
 
 app-biblia {
   aside app-lateral > header {
@@ -14,7 +14,7 @@ app-biblia {
   aside h2 { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
   aside h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--texto-3); }
 
-  :is(app-notas, app-comunidad, app-enlaces, app-buscador, app-mis-notas, app-asistente, app-ajustes-texto) { display: grid; gap: 16px; padding-top: 14px; }
+  :is(app-notas, app-comunidad, app-enlaces, app-buscador, app-mis-notas, app-ajustes-texto) { display: grid; gap: 16px; padding-top: 14px; }
   app-enlaces section { display: grid; gap: 6px; }
   :is(app-resaltados, app-enlazados) { display: grid; gap: 6px; padding-top: 14px; }
 
@@ -29,12 +29,51 @@ app-biblia {
   .enlace ud-icono { --tam: 30px; }
   .enlace small { display: block; font-size: 15px; font-weight: 400; color: var(--texto-2); }
   .enlace small.de-la-biblia { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; font: 400 16px/1.4 Literata, Georgia, serif; }
+  /* Cada lugar donde un documento o un evento lo cita, con las palabras que lo rodean. */
+  .lo-cita { display: grid; gap: 2px; }
+  .lo-cita ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .lo-cita li a { display: block; padding: 7px 12px 7px 14px; border-left: 2px solid var(--linea); font: 400 16px/1.45 Literata, Georgia, serif; color: var(--texto-2); text-decoration: none; overflow-wrap: anywhere; }
+  .lo-cita li a:hover { border-color: var(--oro); color: var(--texto); }
+  .lo-cita li small { display: block; margin-bottom: 2px; font: 600 13.5px/1.3 Figtree, sans-serif; color: var(--texto-3); }
+  .lo-cita mark { background: none; font-weight: 700; color: var(--oro); }
+  .lo-cita > .enlace-chico { justify-self: start; margin-left: 14px; }
+  app-referencias { display: grid; gap: 10px; padding-top: 6px; }
+  .abrir-todos { display: flex; gap: 6px; }
+  .abrir-todos button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 0 8px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--linea-2); font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .abrir-todos button:hover:not(:disabled) { background: var(--superficie-2); color: var(--texto); }
+  .abrir-todos button:disabled { opacity: .45; cursor: default; }
+  .abrir-todos svg { width: 18px; height: 18px; }
+  /* Un recuadro por versículo: su cita en la franja de arriba, y adentro, con letra menor, a dónde lleva. */
+  .de-un-versiculo { overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--linea-2); }
+  .de-un-versiculo h3 button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 0 10px 0 14px; background: var(--superficie-2); font-size: 16px; font-weight: 700; text-align: left; color: var(--texto); }
+  .de-un-versiculo h3 button:hover span { color: var(--oro); }
+  .de-un-versiculo h3 button:focus-visible { outline-offset: -3px; }
+  .de-un-versiculo h3 small { margin-left: auto; font-size: 13.5px; font-weight: 500; color: var(--texto-3); }
+  .de-un-versiculo h3 svg { width: 20px; height: 20px; color: var(--texto-3); }
+  .por-llegar { min-height: 160px; }
+  .de-un-versiculo ul { margin: 0; padding: 4px 14px; list-style: none; }
+  .de-un-versiculo li { padding: 9px 0 10px; }
+  .de-un-versiculo li + li { border-top: 1px solid var(--linea); }
+  .de-un-versiculo li p { margin-top: 2px; font: 400 14.5px/1.5 Literata, Georgia, serif; color: var(--texto-2); }
+  .de-un-versiculo .ir, .solo-citas button { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--oro); }
+  .de-un-versiculo .ir:hover, .solo-citas button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .solo-citas { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 7px 14px 9px; }
+  .solo-citas button { min-height: 28px; }
   .enlace app-trazo { margin-left: auto; color: var(--texto-3); }
   .muestra-de-color { flex: none; align-self: stretch; width: 6px; margin: 0 -2px 0 -4px; border-radius: 4px; }
 
-  app-resaltados .colores { flex-wrap: wrap; justify-content: flex-start; margin-block: 4px; }
-  app-resaltados .colores > button { width: 28px; height: 28px; }
-  .de-topicos { margin-top: 4px; }
+  /* Un renglón por filtro, con su nombre a la izquierda. Lo que ordena la lista va aparte, sobre ella. */
+  .filtros { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--superficie-2) 55%, transparent); }
+  .filtros h3 { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .filtros .colores { flex-wrap: wrap; justify-content: flex-start; margin: 0; }
+  .filtros .colores > button { width: 28px; height: 28px; }
+  .filtros .tenue { font-size: 14px; }
+  .por-topico { display: grid; gap: 8px; }
+  .por-topico .ficha { padding: 6px 4px 6px 12px; border-radius: 12px; line-height: 1.25; white-space: normal; }
+  .de-color app-trazo svg { width: 16px; height: 16px; }
+  .cuantos-y-orden { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-block: 4px; }
+  .cuantos-y-orden p { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .cuantos-y-orden .segmentos span { height: 28px; font-size: 13.5px; line-height: 28px; }
   .de-color { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
   .de-color i { width: 12px; height: 12px; border-radius: 50%; }
 
@@ -74,22 +113,33 @@ app-biblia {
   .topicos .opcion { font-size: 16px; }
   .topicos .opcion b { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
   .topicos .opcion small { flex: none; font-size: 14px; color: var(--texto-3); }
+  .topicos .opcion b small { display: block; font-weight: 400; }
   .topicos .opcion:is(:hover, .activa) { background: var(--superficie-2); }
 
-  /* La nota que se escribe: una ventana que se mueve desde su encabezado y se estira de la esquina. */
+  /* La nota que se escribe: una ventana que se mueve desde su encabezado y se estira de cualquier orilla o esquina. */
   .ventana {
     position: fixed; z-index: 55;
     display: flex; flex-direction: column;
-    width: 420px; min-width: 300px; max-width: calc((100vw - 24px) / var(--pagina));
+    width: 580px; min-width: 320px; max-width: calc((100vw - 24px) / var(--pagina));
     min-height: 240px; max-height: calc((100dvh - 90px) / var(--pagina));
     border-radius: 16px;
     background: var(--superficie); box-shadow: 0 0 0 1.5px var(--oro), var(--ud-sombra-panel);
     font-size: 16px; line-height: 1.45;
-    overflow: auto; resize: both; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+    overflow: hidden;
     zoom: var(--pagina);
   }
+  .tirador { --grueso: 7px; position: absolute; z-index: 7; touch-action: none; }
+  @media (pointer: coarse) { .tirador { --grueso: 14px; } }
+  .tirador:is([data-lado="n"], [data-lado="s"]) { right: 0; left: 0; height: var(--grueso); cursor: ns-resize; }
+  .tirador:is([data-lado="e"], [data-lado="o"]) { top: 0; bottom: 0; width: var(--grueso); cursor: ew-resize; }
+  .tirador:is([data-lado="no"], [data-lado="se"]) { width: 16px; height: 16px; cursor: nwse-resize; }
+  .tirador:is([data-lado="ne"], [data-lado="so"]) { width: 16px; height: 16px; cursor: nesw-resize; }
+  .tirador[data-lado^="n"] { top: 0; }
+  .tirador[data-lado^="s"] { bottom: 0; }
+  .tirador[data-lado$="e"] { right: 0; }
+  .tirador[data-lado$="o"] { left: 0; }
   .ventana > header {
-    position: sticky; z-index: 6; top: 0; flex: none;
+    flex: none;
     display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px;
     border-bottom: 1px solid var(--linea); background: var(--superficie);
     cursor: grab; touch-action: none; user-select: none;
@@ -98,18 +148,21 @@ app-biblia {
   .ventana > header app-trazo { color: var(--oro); }
   .ventana > header .ud-boton app-trazo { color: inherit; }
   .ventana > header h3 { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ventana app-editor { flex: 1 0 auto; display: flex; }
+  .ventana app-editor { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent; }
+  /* Sin estirarla, ya deja escribir varios renglones. */
+  .ventana .hoja-de-nota { min-height: 210px; }
+  .ventana.estirada .hoja-de-nota { min-height: 90px; }
+  .cita-puesta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--texto-3); }
+  .cita-puesta .enlace-chico { font-size: inherit; }
   .quien-la-lee { font-size: 14px; line-height: 1.4; color: var(--texto-3); }
   .quien-la-lee .enlace-chico { font-size: inherit; }
 
-  .editor { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 14px; }
+  .editor { flex: 1 0 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 14px; }
   .editor > .escribir { flex: 1 0 auto; display: flex; flex-direction: column; }
   .editor > .escribir > :is(.hoja-de-nota, textarea) { flex: 1 0 auto; }
   .editor > footer { display: flex; align-items: center; gap: 8px; }
   .editor > footer > span { flex: 1; }
-  .sugerencia { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; color: var(--texto-2); }
-  .sugerencia app-trazo { color: var(--oro); }
-  .sugerencia b { color: var(--texto); }
+  .editor > footer .eliminar { gap: 6px; color: var(--peligro); }
   .ligados { display: flex; flex-wrap: wrap; gap: 6px; }
   .ligados button.ficha { background: none; box-shadow: inset 0 0 0 1px var(--linea-2); color: var(--oro); }
 
@@ -176,7 +229,7 @@ app-biblia {
   }
   .muestra > small { display: block; margin-top: 8px; font-size: 13px; color: var(--texto-3); }
   .muestra .botones { padding: 8px 10px 4px; }
-  .muestra .verso { grid-template-columns: 20px minmax(0, 1fr); padding-right: 0; }
+  .muestra :is(.verso, .encabezado) { grid-template-columns: 20px minmax(0, 1fr); padding-right: 0; }
   .muestra .hoja:not(.corrido) .referencia { margin-inline-end: 0; }
   .muestra .titulo { margin: 0 0 8px; }
   .muestra .hoja h1 { font-size: var(--titulo-letra); }
@@ -204,19 +257,6 @@ app-biblia {
   app-ajustes-texto > .boton { justify-self: start; }
   app-ajustes-texto .colores { flex-wrap: wrap; justify-content: flex-start; }
 
-  /* ----------------------------------------------------- preguntar --- */
-
-  app-asistente > .boton { justify-self: start; }
-  .contexto { display: grid; gap: 8px; }
-  .platica { display: grid; gap: 10px; }
-  .platica:empty { display: none; }
-  .pregunta { justify-self: end; max-width: 88%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--superficie-2); }
-  .respuesta { max-width: 94%; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); color: var(--texto-2); }
-  .respuesta svg { float: left; width: 17px; height: 17px; margin: 3px 8px 0 0; color: var(--oro); }
-  .preguntar { position: relative; }
-  .preguntar input { padding-right: 48px; }
-  .preguntar .ud-boton { position: absolute; top: 4px; right: 4px; }
-
   /* ------------------------------------------------- palabra original --- */
 
   app-strong {
@@ -225,16 +265,18 @@ app-biblia {
     .elegir-seccion .boton { overflow: hidden; min-width: 0; }
     .elegir-seccion .segmentos { flex: none; margin-left: auto; }
     section + section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
-    .original { font: 400 34px/1.3 Literata, "Times New Roman", serif; }
-    .pronunciacion { margin-bottom: 4px; font-weight: 600; }
-    .definicion { margin-bottom: 12px; font: 400 17px/1.6 Literata, Georgia, serif; }
+    /* Todo se mide con la letra que se eligió para las definiciones. */
+    .original { font: 400 2em/1.3 Literata, "Times New Roman", serif; }
+    .pronunciacion { margin-bottom: .25em; font-size: .95em; font-weight: 600; }
+    .definicion { margin-bottom: .7em; font: 400 1em/1.6 Literata, Georgia, serif; }
+    .tenue { font-size: .9em; }
     /* Las palabras de otro idioma, también como se pronuncian, y los números. En el breve, lo que va en negritas es la palabra. */
     .original, .pronunciacion, .otro-idioma, .definicion i, .breve strong { color: var(--otro-idioma); }
     .definicion i { font-style: normal; }
     .numero-strong { font-weight: 600; color: var(--strong-color); }
     a.numero-strong { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; cursor: pointer; }
     a.numero-strong:hover { text-decoration-color: currentColor; }
-    h4 { margin: 14px 0 4px; font: 700 15px/1.3 Figtree, sans-serif; color: var(--oro); }
+    h4 { margin: .9em 0 .25em; font: 700 .9em/1.3 Figtree, sans-serif; color: var(--oro); }
     .definicion p + p { margin-top: 8px; }
     .definicion > p + p { color: var(--texto-2); }
 
@@ -242,14 +284,14 @@ app-biblia {
     details { border-top: 1px solid var(--linea); }
     .detalle, h4 ~ details:first-of-type { margin-top: 14px; }
     details:last-of-type { border-bottom: 1px solid var(--linea); }
-    summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-inline: -8px; padding: 0 12px 0 8px; border-radius: 10px; font: 600 16px/1.3 Figtree, sans-serif; cursor: pointer; }
+    summary { display: flex; align-items: center; justify-content: space-between; min-height: max(34px, 2.6em); margin-inline: -8px; padding: 0 12px 0 8px; border-radius: 10px; font: 600 .95em/1.3 Figtree, sans-serif; cursor: pointer; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid var(--texto-3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
     details[open] > summary { color: var(--oro); }
     details[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
     summary:hover { background: var(--superficie-2); }
     details > :last-child:not(summary) { margin-bottom: 16px; }
-    :is(.datos, .formas) p { font: 400 15px/1.5 Figtree, sans-serif; }
+    :is(.datos, .formas) p { font: 400 .9em/1.5 Figtree, sans-serif; }
     :is(.datos, .formas) p + p { margin-top: 5px; }
     .datos strong { font-weight: 600; color: var(--texto-2); }
   }
@@ -263,15 +305,36 @@ app-biblia {
   /* En el teléfono la nota ocupa la parte de abajo, y arriba se sigue leyendo. */
   @media (max-width: 700px) {
     .muestra { max-height: 190px; }
+    /* La definición, junta: la palabra original y cómo se pronuncia van en el mismo renglón, pegadas al encabezado. */
+    aside app-lateral:has(app-strong) > header { padding-bottom: 2px; }
+    aside app-lateral > header app-idioma-strong { flex: none; margin-left: auto; }
+    app-idioma-strong .segmentos span { height: 26px; padding: 0 8px; font-size: 13px; line-height: 26px; }
+    app-strong {
+      .elegir-seccion { padding-bottom: 4px; }
+      section + section { margin-top: 10px; padding-top: 8px; }
+      :is(.original, .pronunciacion) { display: inline; }
+      .original { margin-right: 6px; font-size: 1.6em; line-height: 1.25; }
+      .definicion { margin-bottom: .4em; line-height: 1.4; }
+      .definicion p + p { margin-top: .3em; }
+      h4 { margin: .6em 0 .1em; }
+      .detalle, h4 ~ details:first-of-type { margin-top: 6px; }
+      details > :last-child:not(summary) { margin-bottom: 8px; }
+      :is(.datos, .formas) p { line-height: 1.4; }
+      :is(.datos, .formas) p + p { margin-top: 2px; }
+    }
     .ventana {
-      inset: auto 0 calc(var(--pie) / var(--pagina)) 0 !important;
+      inset: auto 0 calc(var(--piso) / var(--pagina)) 0 !important;
       width: auto !important; height: auto !important; max-width: none;
       min-height: calc(min(var(--alto-nota, 0px), var(--lo-mas-alto)) / var(--pagina));
       max-height: calc(min(var(--alto-nota, 50dvh), var(--lo-mas-alto)) / var(--pagina));
-      border-radius: 18px 18px 0 0; resize: none;
+      border-radius: 18px 18px 0 0;
     }
+    .ventana > .tirador { display: none; }
     .ventana > header { padding-top: 14px; cursor: auto; touch-action: auto; }
     .ventana .hoja-de-nota { min-height: 84px; }
+    /* Con el teclado abierto queda poco alto: los botones siguen a la vista y lo demás se recorre detrás. */
+    .ventana .editor { padding-bottom: 0; }
+    .ventana .editor > footer { position: sticky; bottom: 0; z-index: 1; margin-inline: -16px; padding: 8px 16px 10px; background: var(--superficie); }
     main:has(~ app-nota-abierta .ventana) .hoja { padding-bottom: var(--alto-nota, 50dvh); }
   }
 }

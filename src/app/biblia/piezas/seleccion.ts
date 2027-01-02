@@ -1,23 +1,31 @@
-import { Fragmento } from '../estudio';
+import { Fragmento, finDe, inicioDe } from '../estudio';
+
+/** Una letra del texto: de qué versículo es y cuántas tiene antes. */
+interface Letra {
+  clave: string;
+  letra: number;
+}
 
 export interface Seleccion {
   version: string;
-  desde: Fragmento['desde'];
-  hasta: Fragmento['hasta'];
+  desde: Letra;
+  hasta: Letra;
   texto: string;
-  rango: Range;
+  /** Uno por cada trozo: lo que hay entre un versículo y otro, como los títulos, no es parte de lo seleccionado. */
+  rangos: Range[];
 }
 
 /** Selecciona en la página una parte del texto, como si se hubiera hecho con el puntero. */
-export function seleccionar(raiz: HTMLElement, { version, desde, hasta }: Fragmento): void {
+export function seleccionar(raiz: HTMLElement, parte: Fragmento): void {
   /** El trozo que tiene esa letra. Con «final», una letra en la orilla es del trozo que termina ahí. */
-  const orilla = ({ versiculo, letra }: Fragmento['desde'], final: boolean) => {
-    const trozos = [...raiz.querySelectorAll<HTMLElement>(`[data-v="${versiculo}"] [data-version="${version}"] .t`)];
+  const orilla = ({ clave, letra }: Letra, final: boolean) => {
+    const trozos = [...raiz.querySelectorAll<HTMLElement>(`[data-v="${clave}"] [data-version="${parte.version}"] .t`)];
     const dentro = trozos.filter((trozo) => (final ? Number(trozo.dataset['i']) < letra : Number(trozo.dataset['i']) <= letra)).at(-1);
     const nodo = dentro?.firstChild;
     return nodo && { nodo, letra: Math.min(letra - Number(dentro.dataset['i']), nodo.textContent!.length) };
   };
-  const [inicio, fin] = [orilla(desde, false), orilla(hasta, true)];
+  const inicio = orilla({ clave: inicioDe(parte), letra: parte.desde.letra }, false);
+  const fin = orilla({ clave: finDe(parte), letra: parte.hasta.letra }, true);
   if (inicio && fin) getSelection()?.setBaseAndExtent(inicio.nodo, inicio.letra, fin.nodo, fin.letra);
 }
 
@@ -28,7 +36,7 @@ export function leerSeleccion(raiz: HTMLElement): Seleccion | null {
   const rango = seleccion.getRangeAt(0);
   if (!rango.intersectsNode(raiz)) return null;
 
-  const partes: { version: string; versiculo: number; desde: number; texto: string }[] = [];
+  const partes: { version: string; clave: string; desde: number; texto: string; rango: Range }[] = [];
   for (const trozo of raiz.querySelectorAll<HTMLElement>('.t')) {
     if (!rango.intersectsNode(trozo)) continue;
     const letras = trozo.textContent ?? '';
@@ -39,9 +47,13 @@ export function leerSeleccion(raiz: HTMLElement): Seleccion | null {
     if (desde >= hasta) continue;
     const { version } = trozo.closest<HTMLElement>('[data-version]')!.dataset as { version: string };
     if (partes.length && partes[0].version !== version) continue;
+    const suRango = document.createRange();
+    suRango.setStart(trozo.firstChild!, desde);
+    suRango.setEnd(trozo.firstChild!, hasta);
     partes.push({
+      rango: suRango,
       version,
-      versiculo: Number(trozo.closest<HTMLElement>('[data-v]')!.dataset['v']),
+      clave: trozo.closest<HTMLElement>('[data-v]')!.dataset['v']!,
       desde: Number(trozo.dataset['i']) + desde,
       texto: letras.slice(desde, hasta),
     });
@@ -56,12 +68,12 @@ export function leerSeleccion(raiz: HTMLElement): Seleccion | null {
   const sobra = primera.texto.length - primera.texto.trimStart().length;
   return {
     version: primera.version,
-    desde: { versiculo: primera.versiculo, letra: primera.desde + sobra },
-    hasta: { versiculo: ultima.versiculo, letra: ultima.desde + ultima.texto.trimEnd().length },
+    desde: { clave: primera.clave, letra: primera.desde + sobra },
+    hasta: { clave: ultima.clave, letra: ultima.desde + ultima.texto.trimEnd().length },
     texto: partes
-      .map((parte, i) => (i && partes[i - 1].versiculo !== parte.versiculo ? ' ' : '') + parte.texto)
+      .map((parte, i) => (i && partes[i - 1].clave !== parte.clave ? ' ' : '') + parte.texto)
       .join('')
       .trim(),
-    rango: rango.cloneRange(),
+    rangos: partes.map((parte) => parte.rango),
   };
 }

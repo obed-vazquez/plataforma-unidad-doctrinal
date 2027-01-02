@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
 import { Idioma } from '../../plataforma/idioma';
 import { Tema } from '../../plataforma/tema';
-import { AJUSTES_INICIALES, Ajustes, COLORES, Estudio, Fuente, RENGLON_MAYOR } from '../estudio';
+import { AJUSTES_INICIALES, Ajustes, COLORES, DEFINICION, Estudio, Fuente, LETRA, RENGLON_MAYOR } from '../estudio';
 import { Lectura } from '../lectura';
 import { TEXTOS } from '../textos';
 import { FUENTES, colorDeStrong, traerFuentes } from './fuentes';
@@ -22,14 +22,15 @@ const conSigno = (valor: number) => (valor > 0 ? `+${valor}` : `${valor}`.replac
 
 /** Hasta dónde se puede mover cada barra. */
 const MEDIDAS = {
-  letra: { menor: 11, mayor: 60, paso: 1 },
+  letra: { ...LETRA, paso: 1 },
   tituloLetra: { menor: 18, mayor: 80, paso: 1 },
   subtituloLetra: { menor: 11, mayor: 40, paso: 1 },
   strongLetra: { menor: 9, mayor: 24, paso: 1 },
   tono: { menor: -10, mayor: 10, paso: 1, dice: conSigno },
   entreLetras: { menor: -10, mayor: 15, paso: 1, dice: conSigno },
   entreRenglones: { menor: 90, mayor: RENGLON_MAYOR, paso: 5, dice: (valor: number) => (valor / 100).toFixed(2) },
-  pagina: { menor: 90, mayor: 130, paso: 10, dice: (valor: number) => `${valor}%` },
+  definicionLetra: { ...DEFINICION, paso: 1 },
+  pagina: { menor: 60, mayor: 130, paso: 5, dice: (valor: number) => `${valor}%` },
 } satisfies Record<string, Limites>;
 
 /** De qué tipo de letra es cada grosor: llega hasta donde ese tipo lo tiene. */
@@ -169,7 +170,7 @@ export class TiposDeLetra {
         <section>
           <h3>{{ t().grupos.seMuestra }}</h3>
           @for (opcion of seMuestra; track opcion) {
-            <label class="interruptor"><span>{{ t().ajustes[opcion] }}@if (opcion === 'rojo') { <small>{{ t().rojoAyuda }}</small> }</span>
+            <label class="interruptor"><span>{{ t().ajustes[opcion] }}@if (opcion === 'rojo') { <small>{{ t().rojoAyuda }}</small> } @else if (opcion === 'verTitulos') { <small>{{ t().titulosAyuda }}</small> }</span>
               <input type="checkbox" role="switch" [checked]="a[opcion]" (change)="alternar(opcion)"></label>
           }
         </section>
@@ -206,6 +207,11 @@ export class TiposDeLetra {
           <app-barra-de campo="strongLetra" [nombre]="t().tamano" />
           <app-barra-de campo="strongPeso" [nombre]="t().grosor" />
         </section>
+        <section>
+          <h3>{{ t().definiciones }}</h3>
+          <app-barra-de campo="definicionLetra" [nombre]="t().tamano" />
+          <p class="de-strong" [style.font-size.px]="a.definicionLetra"><b lang="el">λόγος</b> lógos: {{ t().palabraDeEjemplo }}</p>
+        </section>
       }
       @case ('interfaz') {
         <section>
@@ -235,7 +241,7 @@ export class AjustesTexto {
 
   protected readonly secciones = ['texto', 'titulos', 'strong', 'interfaz'] as const;
   protected readonly seccion = signal<(typeof this.secciones)[number]>('texto');
-  protected readonly seMuestra = ['rojo', 'verNotas', 'verTopicos', 'verReferencias'] as const;
+  protected readonly seMuestra = ['verTitulos', 'rojo', 'verNotas', 'verTopicos', 'verReferencias'] as const;
   protected readonly temas = ['oscuro', 'claro'] as const;
   protected readonly colores = [...COLORES, 'gris'] as const;
   protected readonly colorDeStrong = colorDeStrong;

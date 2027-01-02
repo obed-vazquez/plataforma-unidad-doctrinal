@@ -7,7 +7,7 @@ import { TagPickerComponent } from './tag-picker.component';
 import { TextToolsComponent } from './text-tools.component';
 import { I18nService } from '../../services/i18n.service';
 import { NavigationService } from '../../services/navigation.service';
-import { EventInput, Fate, ProposalsService } from '../../services/proposals.service';
+import { EventForm, EventInput, Fate, ProposalsService } from '../../services/proposals.service';
 import { TimelineDataService } from '../../services/timeline-data.service';
 import { InnerLine, TimelineItem } from '../../models/timeline.models';
 import { readDate } from '../../utils/date-input.util';
@@ -20,6 +20,9 @@ const SHORT_MAX = 180;
 const EMPTY: EventInput = {
   title: '', year: '', yearText: '', tags: [], shortDesc: '', fullDesc: '', image: '', imageCredit: '',
 };
+
+/** Which window it is, in which language. */
+const keyOf = (form: EventForm, lang: Lang) => JSON.stringify([form.id, form.year, form.host, form.line, lang]);
 
 /**
  * The window of an event, in the standard format: data and texts, with no charts, videos or
@@ -209,12 +212,14 @@ export class EventFormComponent {
         this.tried.set(false);
         this.imageBad.set(false);
         if (!form) return;
-        const input = form.id ? this.proposals.inputOf(form.id) : { ...EMPTY, year: form.year ?? '' };
+        const left = this.left?.of === keyOf(form, lang) ? this.left : null;
+        this.left = null;
+        const input = left?.input ?? (form.id ? this.proposals.inputOf(form.id) : { ...EMPTY, year: form.year ?? '' });
         this.input.set(input);
-        this.lineTitle.set('');
-        this.known.set(false);
-        this.knownTitle.set('');
-        this.inMain.set(!!this.corrected()?.main);
+        this.lineTitle.set(left?.lineTitle ?? '');
+        this.known.set(left?.known ?? false);
+        this.knownTitle.set(left?.knownTitle ?? '');
+        this.inMain.set(left?.inMain ?? !!this.corrected()?.main);
         setTimeout(() => {
           const el = this.text()?.nativeElement;
           if (el) el.innerHTML = input.fullDesc;
@@ -223,6 +228,20 @@ export class EventFormComponent {
         });
       });
     });
+  }
+
+  /** What was written in the window that the back button closed: it is there when the same window is opened again. */
+  private left: { of: string; input: EventInput; lineTitle: string; known: boolean; knownTitle: string; inMain: boolean } | null = null;
+
+  leave(): void {
+    const form = this.proposals.form();
+    if (!form) return;
+    this.left = {
+      of: keyOf(form, this.i18n.lang()),
+      input: { ...this.input(), fullDesc: this.text()?.nativeElement.innerHTML ?? '' },
+      lineTitle: this.lineTitle(), known: this.known(), knownTitle: this.knownTitle(), inMain: this.inMain(),
+    };
+    this.close();
   }
 
   put(some: Partial<EventInput>): void {

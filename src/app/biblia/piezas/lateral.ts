@@ -1,16 +1,16 @@
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { Idioma } from '../../plataforma/idioma';
 import { IrA } from '../../plataforma/ir-a';
-import { enlacesDe } from '../enlaces';
 import { Lectura, Panel } from '../lectura';
-import { claveDe } from '../modelo/libros';
+import { citaDeVarios, compararClaves, pasajesDe } from '../modelo/libros';
 import { TEXTOS } from '../textos';
 import { AjustesTexto } from './ajustes-texto';
-import { Asistente } from './asistente';
 import { Buscador } from './buscador';
 import { Ambito, Comunidad, Notas } from './notas';
+import { Pellizco } from './pellizco';
+import { Referencias } from './referencias';
 import { Resaltados } from './resaltados';
-import { Strong } from './strong';
+import { IdiomaStrong, Strong } from './strong';
 import { Trazo } from './trazo';
 
 /** Con qué se enlaza un versículo en las demás herramientas de la plataforma. */
@@ -20,31 +20,48 @@ import { Trazo } from './trazo';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @for (versiculo of enlaces(); track versiculo.clave) {
-      @if (versiculo.eventos.length) {
-        <section>
-          <h3>{{ t().enTiempo }}</h3>
-          @for (enlace of versiculo.eventos; track enlace.dentro) {
+    @let todo = l.enlacesDeLoElegido();
+    @if (todo.documentos.length) {
+      <section>
+        <h3>{{ t().enDocumentos }}</h3>
+        @for (enlace of todo.documentos; track enlace.dentro) {
+          <div class="lo-cita">
+            <a class="enlace" irA="docs" [dentro]="enlace.citas[0].dentro"><ud-icono nombre="docs"></ud-icono><span>{{ enlace.titulo }}<small>{{ t().citas(enlace.citas.length) }}</small></span></a>
+            @let abierto = abiertos().has(enlace.dentro);
+            <ul>
+              @for (cita of abierto ? enlace.citas : enlace.citas.slice(0, primeras); track $index) {
+                <li><a irA="docs" [dentro]="cita.dentro">@if (cita.seccion && cita.seccion !== enlace.titulo) { <small>{{ cita.seccion }}</small> }{{ cita.texto[0] }}<mark>{{ cita.texto[1] }}</mark>{{ cita.texto[2] }}</a></li>
+              }
+            </ul>
+            @if (!abierto && enlace.citas.length > primeras) {
+              <button type="button" class="enlace-chico" (click)="abrir(enlace.dentro)">{{ t().verLasDemas(enlace.citas.length - primeras) }}</button>
+            }
+          </div>
+        }
+      </section>
+    }
+    @if (todo.eventos.length) {
+      <section>
+        <h3>{{ t().enTiempo }}</h3>
+        @for (enlace of todo.eventos; track enlace.dentro) {
+          <div class="lo-cita">
             <a class="enlace" irA="tiempo" [dentro]="enlace.dentro"><ud-icono nombre="tiempo"></ud-icono><span>{{ enlace.titulo }}<small>{{ enlace.anio }}</small></span></a>
-          }
-        </section>
-      }
-      @if (versiculo.posturas.length) {
-        <section>
-          <h3>{{ t().enArbol }}</h3>
-          @for (enlace of versiculo.posturas; track enlace.dentro) {
-            <a class="enlace" irA="arbol" [dentro]="enlace.dentro"><ud-icono nombre="arbol"></ud-icono><span>{{ enlace.titulo }}</span></a>
-          }
-        </section>
-      }
-      @if (versiculo.documentos.length) {
-        <section>
-          <h3>{{ t().enDocumentos }}</h3>
-          @for (enlace of versiculo.documentos; track enlace.dentro) {
-            <a class="enlace" irA="docs" [dentro]="enlace.dentro"><ud-icono nombre="docs"></ud-icono><span>{{ enlace.titulo }}<small>{{ t().citas(enlace.veces) }}</small></span></a>
-          }
-        </section>
-      }
+            <ul>
+              @for (cita of enlace.citas; track $index) {
+                <li><a irA="tiempo" [dentro]="cita.dentro">{{ cita.texto[0] }}<mark>{{ cita.texto[1] }}</mark>{{ cita.texto[2] }}</a></li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
+    @if (todo.posturas.length) {
+      <section>
+        <h3>{{ t().enArbol }}</h3>
+        @for (enlace of todo.posturas; track enlace.dentro) {
+          <a class="enlace" irA="arbol" [dentro]="enlace.dentro"><ud-icono nombre="arbol"></ud-icono><span>{{ enlace.titulo }}</span></a>
+        }
+      </section>
     }
     @if (!hay()) { <p class="tenue">{{ t().sinEnlaces }}</p> }
     <section>
@@ -54,20 +71,21 @@ import { Trazo } from './trazo';
   `,
 })
 export class Enlaces {
-  private readonly l = inject(Lectura);
-  private readonly idioma = inject(Idioma).actual;
+  protected readonly l = inject(Lectura);
   protected readonly t = inject(Idioma).textos(TEXTOS);
+  /** Cuántas citas de cada documento se ven sin pedir las demás. */
+  protected readonly primeras = 2;
 
-  protected readonly enlaces = computed(() => {
-    const { libro, capitulo, versiculos } = this.l.pasaje();
-    return versiculos.map((n) => {
-      const clave = claveDe(libro, capitulo, n);
-      return { clave, ...enlacesDe(clave, this.idioma()) };
-    });
+  protected readonly hay = computed(() => {
+    const { eventos, documentos } = this.l.enlacesDeLoElegido();
+    return eventos.length + documentos.length > 0;
   });
-  protected readonly hay = computed(() =>
-    this.enlaces().some(({ eventos, posturas, documentos }) => eventos.length + posturas.length + documentos.length),
-  );
+  /** Los documentos de los que se pidió ver todo; al elegir otra cosa se olvidan. */
+  protected readonly abiertos = linkedSignal({ source: () => this.l.elegidos().join(), computation: () => new Set<string>() });
+
+  protected abrir(documento: string): void {
+    this.abiertos.update((antes) => new Set([...antes, documento]));
+  }
 }
 
 /** Los versículos del capítulo que aparecen en las demás herramientas de la plataforma. */
@@ -76,8 +94,8 @@ export class Enlaces {
   imports: [Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @for (fila of filas(); track fila.numero) {
-      <button type="button" class="enlace" (click)="ver(fila.numero)">
+    @for (fila of filas(); track fila.clave) {
+      <button type="button" class="enlace" (click)="ver(fila.clave)">
         <span>{{ l.titulo() }}:{{ fila.numero }}<small>{{ t().enlaces(fila.enlaces) }}</small></span>
         <app-trazo n="derecha" />
       </button>
@@ -91,28 +109,29 @@ export class Enlazados {
   protected readonly t = inject(Idioma).textos(TEXTOS);
   protected readonly filas = computed(() => this.l.filas().filter(({ enlaces }) => enlaces));
 
-  protected ver(numero: number): void {
-    this.l.mostrar(numero);
+  protected ver(clave: string): void {
+    this.l.mostrar([clave]);
     this.l.abrirPanel('analisis');
   }
 }
 
-/** Lo que acompaña a la lectura: notas, búsqueda, ajustes del texto o preguntas. */
+/** Lo que acompaña a la lectura: notas, búsqueda o ajustes del texto. */
 @Component({
   selector: 'app-lateral',
-  imports: [AjustesTexto, Ambito, Asistente, Buscador, Comunidad, Enlaces, Enlazados, Notas, Resaltados, Strong, Trazo],
+  imports: [AjustesTexto, Ambito, Buscador, Comunidad, Enlaces, Enlazados, IdiomaStrong, Notas, Pellizco, Referencias, Resaltados, Strong, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header>
       <h2>{{ titulo() }}</h2>
+      @if (l.telefono() && l.panel() === 'strong') { <app-idioma-strong /> }
       <button type="button" class="ud-boton" (click)="l.panel.set(null)" [title]="t().cerrar" [attr.aria-label]="t().cerrar"><app-trazo n="cerrar" /></button>
     </header>
     @switch (l.panel()) {
       @case ('resaltados') { <app-resaltados /> }
       @case ('buscar') { <app-buscador /> }
       @case ('texto') { <app-ajustes-texto /> }
-      @case ('ia') { <app-asistente /> }
-      @case ('strong') { <app-strong /> }
+      @case ('strong') { <app-strong appPellizco="definicionLetra" /> }
+      @case ('referencias') { <app-referencias /> }
       @case ('topicos') { <app-notas de="topicos" /> }
       @case ('analisis') {
         <app-ambito />
@@ -133,9 +152,12 @@ export class Lateral {
   protected readonly l = inject(Lectura);
   protected readonly t = inject(Idioma).textos(TEXTOS);
 
+  private readonly idioma = inject(Idioma).actual;
+
   protected readonly titulo = computed(() => {
     const t = this.t();
     const palabra = this.l.palabra();
+    const referido = this.l.referido();
     const titulos: Record<Panel, string> = {
       resaltados: t.resaltados,
       notas: t.notas,
@@ -143,7 +165,9 @@ export class Lateral {
       analisis: t.analisis,
       buscar: t.buscar,
       texto: t.formatoDelTexto,
-      ia: t.preguntarAIa,
+      referencias: t.referenciasDe(
+        referido || this.l.elegidos().length ? citaDeVarios(pasajesDe([...this.l.conSusReferencias()].sort(compararClaves)), this.idioma()) : this.l.cita(),
+      ),
       strong: palabra?.texto ? t.entreComillas(palabra.texto) : `Strong ${palabra?.numeros[0]}`,
     };
     return titulos[this.l.panel()!];

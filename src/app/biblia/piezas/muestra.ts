@@ -38,10 +38,16 @@ const LLEVAN: { senales: Senal[]; referencia: string; entero?: Color; parte?: Co
       @if (de() === 'titulos') { <div class="titulo"><h1>{{ titulo() }}</h1></div> }
       <div class="capitulo">
         @for (verso of versos(); track verso.numero) {
+          @let deSeccion = a.verTitulos ? verso.seccion : '';
+          @if (de() !== 'strong' && (deSeccion || verso.titulo)) {
+            <div class="encabezado"><div [lang]="lengua()">
+              @if (deSeccion) { <span class="titulo-del-texto">{{ deSeccion }}</span> }
+              @if (verso.titulo) { <span class="titulo-del-texto">{{ verso.titulo }}</span> }
+            </div></div>
+          }
           <div class="verso" [style.--entero]="conMarcas && verso.entero ? 'var(--' + verso.entero + ')' : null">
             <span class="numero">{{ verso.numero }}</span>
             <div class="celda" [lang]="lengua()">
-              @if (verso.titulo && de() !== 'strong') { <span class="titulo-del-texto">{{ verso.titulo }}</span> }
               @if (conMarcas) {
                 <span class="senales">
                   @for (senal of verso.senales; track senal) {
@@ -103,7 +109,7 @@ export class Muestra {
       // Se resalta desde la última coma o punto y coma: una frase completa.
       const desde = Math.max(0, verso.texto.search(/[^,;:]*$/));
       const capas = parte ? [{ id: 'muestra', color: parte, desde, hasta: verso.texto.length }] : [];
-      return { ...lleva, numero: i + 1, titulo: salmo.titulos[i + 1] ?? '', trozos: partir(verso, capas) };
+      return { ...lleva, numero: i + 1, titulo: salmo.titulos[i + 1] ?? '', seccion: salmo.secciones[i + 1] ?? '', trozos: partir(verso, capas) };
     });
     if (this.de() !== 'texto' || typeof evangelio !== 'object') return versos;
     // Va primero, para que se vea al abrir. En la muestra sus palabras se distinguen siempre, también
@@ -114,13 +120,13 @@ export class Muestra {
     const trozos = partir(dicho, []);
     const yaVienen = trozos.some(({ cristo }) => cristo);
     const deCristo = trozos.map((trozo) => ({ ...trozo, cristo: yaVienen ? trozo.cristo : empiezan >= 0 && trozo.desde > empiezan }));
-    return [{ senales: [], referencia: '', entero: undefined, numero: DICHO_POR_CRISTO, titulo: '', trozos: deCristo }, ...versos];
+    return [{ senales: [], referencia: '', entero: undefined, numero: DICHO_POR_CRISTO, titulo: '', seccion: '', trozos: deCristo }, ...versos];
   });
 
   constructor() {
     effect(() => {
       const { id } = this.version();
-      for (const { libro } of [SALMO, CRISTO]) void this.biblioteca.pedir(id, libro);
+      for (const lugar of [SALMO, CRISTO]) void this.biblioteca.pedir(id, lugar);
     });
   }
 

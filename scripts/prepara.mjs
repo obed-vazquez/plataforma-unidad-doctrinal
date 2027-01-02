@@ -6,12 +6,15 @@
      dist/datos/revision.json  los textos con su traducción y los eventos que se sugiere vincular
      dist/datos/versiones.json    las versiones de la Biblia que tienen su texto
      dist/datos/voces.json     las que tienen audio para leerse en voz alta
+     dist/datos/citas/         dónde se cita cada versículo en los documentos y en la línea del tiempo
+     dist/datos/temas.json     los temas de los documentos que pueden sugerirse como tópicos
    Lo ejecutan «npm start» y «npm run build». */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prepararDocumentos } from '../unidad-doctrinal/scripts/prepara-documentos.mjs';
+import { prepararCitas } from './prepara-citas.mjs';
 import { prepararEventos } from './prepara-eventos.mjs';
 import { prepararRevision } from './prepara-revision.mjs';
 
@@ -96,4 +99,6 @@ if (!versiones.includes('rv1602p')) {
 const documentos = prepararDocumentos(join(RAIZ, 'dist/documentos'));
 writeFileSync(join(RAIZ, 'dist/datos/documentos.json'), JSON.stringify(documentos));
 writeFileSync(join(RAIZ, 'dist/datos/revision.json'), JSON.stringify(prepararRevision(arbol, eventos, documentos)));
-console.log(`Listo: el círculo de la página de inicio y ${documentos.length} documentos.`);
+const { cuantas: citas, temas } = prepararCitas(join(RAIZ, 'dist/datos/citas'), arbol, documentos, join(RAIZ, 'unidad-doctrinal/documentos'));
+writeFileSync(join(RAIZ, 'dist/datos/temas.json'), JSON.stringify(temas));
+console.log(`Listo: el círculo de la página de inicio, ${documentos.length} documentos y ${citas} citas de la Biblia.`);

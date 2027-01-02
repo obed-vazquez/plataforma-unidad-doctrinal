@@ -5,18 +5,32 @@ app-biblia {
   .escuchando {
     .rollo { -webkit-user-select: none; user-select: none; }
     .verso { cursor: pointer; transition: opacity .3s; }
-    .verso:not(.leyendose, :hover) { opacity: .5; }
+    .verso:not(.leyendose, :hover), .encabezado { opacity: .5; }
     .leyendose .numero { color: var(--oro); }
     .senales, .referencia, .poner-marcador, .strong, .del-texto { display: none; }
   }
 
   .lector {
     position: fixed; z-index: 50; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; translate: -50%;
-    display: flex; align-items: center; gap: 6px; padding: 6px;
-    border-radius: 16px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linea-2), var(--ud-sombra-panel);
+    display: flex; align-items: center; gap: 6px; padding: 8px;
+    border-radius: 999px; background: var(--superficie-2);
+    box-shadow: 0 0 0 2px var(--oro), 0 0 0 7px color-mix(in srgb, var(--oro) 18%, transparent), 0 14px 40px rgb(0 0 0 / .45);
   }
-  .lector span { min-width: 88px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
-  .lector .velocidad { width: auto; min-width: 52px; padding-inline: 8px; font-weight: 600; }
+  .lector span { min-width: 96px; padding-inline: 4px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; color: var(--texto); }
+  .lector .ud-boton { color: var(--texto); }
+  .lector .tocar { width: 46px; height: 46px; border-radius: 50%; background: var(--oro); color: var(--fondo); }
+  .lector .tocar:hover { background: color-mix(in srgb, var(--oro) 85%, var(--texto)); color: var(--fondo); }
+  .lector .velocidad { width: auto; min-width: 56px; padding-inline: 8px; font-size: 16px; font-weight: 700; }
+
+  /* Dice un momento lo que hizo el dedo, del lado donde se tocó. */
+  .senal-de-voz {
+    position: fixed; z-index: 54; top: 84px; left: 50%; translate: -50%;
+    width: max-content; max-width: calc(100vw - 32px); padding: 9px 16px;
+    border-radius: 999px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linea-2), var(--ud-sombra-panel);
+    font-size: 15px; font-weight: 600; text-align: center; pointer-events: none;
+  }
+  .senal-de-voz.adelanta { top: 45%; left: 78%; }
+  .senal-de-voz.regresa { top: 45%; left: 22%; }
 
   /* Sale centrado en donde se hizo clic, para que un doble clic baste. */
   .leer-desde {

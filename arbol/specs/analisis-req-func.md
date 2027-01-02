@@ -212,7 +212,7 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 - **RF-B1.** La rueda del ratón debe acercar y alejar, sin otra tecla, hacia el punto donde está el cursor.
 - **RF-B2.** El texto debe verse nítido a cualquier escala.
 - **RF-B3.** Arrastrar el fondo debe mover la vista.
-- **RF-B4.** En pantallas táctiles, un dedo debe mover la vista y dos deben acercar o alejar.
+- **RF-B4.** En pantallas táctiles, un dedo debe mover la vista y dos deben acercar o alejar, también cuando empiezan sobre una tarjeta, un botón o un campo de Edición. Un toque sin arrastrar sigue eligiendo lo que se tocó. En el campo en que se está escribiendo, el dedo sirve para el texto. Se pasa de un gesto al otro sin levantar la mano: si de dos dedos se levanta uno, el que queda sigue moviendo la vista.
 - **RF-B5.** Debe haber una acción para ajustar a la ventana todo lo visible.
 - **RF-B6.** Debe haber un minimapa en la esquina inferior izquierda con todo lo desplegado, el recuadro de lo que se está viendo y el porcentaje de zoom.
 - **RF-B7.** Debe haber una línea discreta que recuerde los gestos principales.
@@ -228,7 +228,7 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 
 **Mover tarjetas**
 
-- **RF-B14.** Cualquier tarjeta debe poder arrastrarse, incluidas las atenuadas, y sus líneas deben seguirla. Al soltarla queda **anclada** y muestra una chincheta.
+- **RF-B14.** Cualquier tarjeta debe poder arrastrarse, incluidas las atenuadas, y sus líneas deben seguirla. Al soltarla queda **anclada** y muestra una chincheta. Con el ratón se arrastra desde cualquier parte. Con el dedo, solo desde la zona de arriba a la derecha (RF-G13), para no moverla sin querer al recorrer el árbol.
 - **RF-B15.** Los nodos que se abran desde una tarjeta anclada deben acomodarse alrededor de ella.
 - **RF-B16.** Un solo clic en la chincheta debe regresar la tarjeta a su lugar automático.
 - **RF-B17.** «Reorganizar» debe regresar todas las tarjetas ancladas a su lugar, con animación.
@@ -270,7 +270,7 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 **Calidad**
 
 - **RNF-B1.** Acomodar unos 300 nodos visibles debe tardar menos de 3 segundos en cualquier vista.
-- **RNF-B2.** Mover la vista, acercar y arrastrar debe sentirse fluido con el árbol completo abierto.
+- **RNF-B2.** Mover la vista, acercar y arrastrar debe sentirse fluido con el árbol completo abierto, también en Edición y en un teléfono.
 
 ## B.2 Reglas y casos límite
 
@@ -280,12 +280,12 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 
 ## B.3 Criterios de aceptación
 
-- **(RF-B1 a RF-B4)** La rueda acerca hacia el cursor. A la escala máxima el texto se ve nítido. En un teléfono se puede mover y acercar.
+- **(RF-B1 a RF-B4)** La rueda acerca hacia el cursor. A la escala máxima el texto se ve nítido. En un teléfono se mueve con un dedo, se agrega otro para acercar, se levanta cualquiera de los dos y se sigue moviendo, sin saltos. Arrastrar el dedo sobre una tarjeta o un campo de Edición mueve el árbol, y la tarjeta se queda en su lugar.
 - **(RF-B5 a RF-B7)** «Ajustar» deja a la vista todo lo desplegado, y el minimapa refleja la posición y el zoom.
 - **(RF-B8)** Abrir una rama que cabe en pantalla no mueve la vista. Abrir una junto a la orilla sí la acomoda.
 - **(RF-B9 a RF-B12)** Una prueba automática abre el árbol rama por rama, en distintos órdenes, y no encuentra tarjetas encimadas ni cruces.
 - **(RF-B13)** La animación de Árbol completo no hace pausas visibles.
-- **(RF-B14 a RF-B17)** Una tarjeta arrastrada queda anclada, sus ramas nuevas se acomodan junto a ella, el **primer** clic en la chincheta la regresa y «Reorganizar» las regresa todas.
+- **(RF-B14 a RF-B17)** Una tarjeta arrastrada queda anclada, sus ramas nuevas se acomodan junto a ella, el **primer** clic en la chincheta la regresa y «Reorganizar» las regresa todas. En un teléfono solo se mueve desde los puntos de arriba a la derecha.
 - **(RF-B18 a RF-B20)** Una postura con una pregunta ocupa una tarjeta. Una con dos ocupa tres. Una pregunta compartida va aparte, con `&`.
 - **(RF-B21, RF-B22)** Antes de responder se ven las dos versiones de la pregunta. Después, la coloquial y la respuesta.
 - **(RF-B23 a RF-B25)** En una rama con convergencia, el número coincide con los nodos distintos. Con empate, ninguna respuesta se aclara. La ayuda explica el número.
@@ -294,7 +294,7 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 - **(RF-B33 a RF-B36)** Pasar el cursor sin detenerse no muestra la ayuda de la tarjeta. Sobre un botón solo aparece la del botón.
 - **(RF-B37)** Una postura con artículo muestra su definición y su fuente. Una sin artículo lo dice.
 - **(RF-B38, RF-B39)** Al deshacer una respuesta desaparece su rama y la tarjeta vuelve a mostrar la pregunta completa.
-- **(RNF-B1, RNF-B2)** Una prueba automática con unos 300 nodos abiertos falla si el acomodo tarda 3 segundos o más.
+- **(RNF-B1, RNF-B2)** Una prueba automática con unos 300 nodos abiertos falla si el acomodo tarda 3 segundos o más. Otra recorre el árbol completo en Edición, en tamaño de teléfono y con el procesador 4 veces más lento, y falla si el árbol se queda atrás del dedo más de 2 segundos en un recorrido de 2.5.
 
 ---
 
@@ -321,6 +321,11 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 - **RF-C7.** Un nodo deshabilitado en una vista no debe quedar deshabilitado en otra.
 - **RF-C8.** La vista debe poder cambiarse desde un menú de la barra y con el teclado.
 - **RF-C9.** Debe haber una flecha para regresar a la vista anterior dentro del árbol. No sustituye al menú de la plataforma.
+- **RF-C18.** El botón de **regresar** del navegador o del teléfono debe salir primero de lo que está abierto, una cosa a la vez, empezando por la de encima. Solo sin nada abierto sale del árbol.
+  - En el Cuestionario regresa a la pregunta anterior, igual que su flecha.
+  - En una tarjeta que se edita, sale del campo y conserva lo escrito.
+  - También cierra el panel, el envío y la revisión de propuestas, los criterios, el nombre, los menús, las ventanas de confirmación, que se cancelan, y la lista de herramientas.
+  - Si se llegó a la vista desde otra, regresa a esa.
 
 **Abrir y cerrar ramas** (Exploración libre y Edición)
 
@@ -346,6 +351,7 @@ Lista de lo que hace hoy el árbol, para confirmar qué se queda. **Se queda** s
 - **(RF-C4, RF-C7)** La postura no elegida muestra su ayuda y puede moverse, pero sus respuestas no aceptan clic. En Exploración libre responde con normalidad.
 - **(RF-C5, RF-C6)** Lo abierto en Exploración libre sigue abierto al pasar por Limpio e Indagatorio. Al pasar por Árbol completo y volver, solo está abierto lo de antes.
 - **(RF-C8, RF-C9)** El menú muestra las seis vistas en orden y la flecha regresa a la anterior.
+- **(RF-C18)** En un teléfono se contestan tres preguntas y se abre el panel de creencias. Regresar cierra el panel, y las tres siguientes veces lleva a la pregunta anterior. Después sale del árbol. Al editar el nombre de una postura, regresar sale del campo y el nombre queda guardado.
 - **(RF-C10 a RF-C13)** Con hijos y nietos abiertos, cerrar y abrir un nivel los restaura. Tras «Colapsar todo», abrir un nivel muestra solo a los hijos.
 - **(RF-C14 a RF-C16)** Los controles quedan en los extremos de la tarjeta y nunca se salen de ella ni pasan a otra línea.
 - **(RF-C17)** Al recargar y abrir una rama cerrada se restaura su profundidad.
@@ -519,10 +525,10 @@ Los casos siguientes cubren RF-D10 a RF-D35. Cada uno empieza sin datos guardado
 
 **Nombre**
 
-- **RF-F17.** Al empezar un cuestionario nuevo debe pedirse el nombre, con un campo flotante y agradable que no es obligatorio. Es el mismo nombre de toda la plataforma.
-- **RF-F18.** El campo debe decir en una línea que vale un apodo, que el nombre se guarda con el resultado y que se puede borrar.
+- **RF-F17.** La primera vez que se entra al Cuestionario debe pedirse el nombre, con un campo flotante y agradable que no es obligatorio. Es el mismo nombre de toda la plataforma. Queda guardado en ese navegador y no se vuelve a pedir, aunque se haya cerrado vacío, se recargue la página o se repita el cuestionario. Solo se pide otra vez si se borran los datos del navegador.
+- **RF-F18.** El campo debe decir en una línea que vale un apodo, que el nombre se guarda con el resultado y que se puede borrar. Mientras está abierto, lo que hay detrás se atenúa y se desenfoca lo suficiente, en los dos temas, para que no se confunda con ese texto.
 - **RF-F19.** Debe cerrarse con `Enter`, `Esc`, su botón o un clic lejos. Un clic cerca le devuelve el foco, porque suele ser un clic mal apuntado.
-- **RF-F20.** Si ya hay un nombre, el campo debe aparecer lleno y seleccionado. El nombre se puede cambiar en cualquier momento desde el Cuestionario.
+- **RF-F20.** El nombre se puede cambiar en cualquier momento desde el Cuestionario. Al abrirlo, el campo debe aparecer lleno y seleccionado.
 - **RF-F21.** El campo no debe cubrir la barra superior ni sus menús.
 
 **Reporte**
@@ -567,7 +573,7 @@ Los casos siguientes cubren RF-D10 a RF-D35. Cada uno empieza sin datos guardado
 - **(RF-F9 a RF-F12)** Mover la barra no avanza. Responder después guarda ese nivel. Una respuesta desde el árbol aparece como segura.
 - **(RF-F13)** Ver el caso 12 de la parte D.
 - **(RF-F14 a RF-F16)** El enlace no responde la pregunta. La primera opción deja la pregunta a la vista en Edición, aunque su rama estuviera cerrada. El formulario se abre con los datos llenos.
-- **(RF-F17 a RF-F21)** Sin nombre, el campo aparece al empezar. Un clic a pocos píxeles no lo cierra y uno lejano sí. La barra se puede usar con el campo abierto.
+- **(RF-F17 a RF-F21)** El campo aparece la primera vez. Después de contestarlo o cerrarlo no vuelve a aparecer al recargar ni al repetir el cuestionario. Un clic a pocos píxeles no lo cierra y uno lejano sí. La barra se puede usar con el campo abierto.
 - **(RF-F22 a RF-F25)** Las siete secciones salen en orden. Con tres respuestas inseguras, se listan de menor a mayor certeza, y reconsiderar una borra su rama.
 - **(RF-F26 a RF-F29)** Una tradición con 17 de 17 coincidencias aparece en «encajan» y no en «afines», aunque haya habido dudas. Una con una sola diferencia aparece solo en «a una respuesta de distancia». Ningún conteo muestra decimales.
 - **(RF-F30 a RF-F32)** Los renglones tienen la misma altura con nombres largos y cortos. El enlace copiado reproduce el recorrido.
@@ -597,7 +603,7 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 - **RF-G6.** Deben poder editarse el nombre de la postura, sus religiones, la pregunta formal, la coloquial, la respuesta y su aclaración.
 - **RF-G7.** El nombre de la postura debe verse siempre, más grande que los títulos de los campos, y editarse al hacerle clic.
 - **RF-G8.** Cada tarjeta debe mostrar solo los campos con contenido y un **+** para agregar los que faltan.
-- **RF-G9.** Debe poder vincularse una postura o una pregunta con uno o varios documentos de Unidad Doctrinal, buscándolos por su título, y quitarse ese vínculo. El documento vinculado aparece en el detalle y en el análisis profundo.
+- **RF-G9.** Debe poder vincularse una postura o una pregunta con uno o varios documentos de Unidad Doctrinal, buscándolos por su título, y quitarse ese vínculo. En la lista se elige con un clic o con un toque, que nunca llega a lo que hay detrás de ella. Lo mismo con los eventos. El documento vinculado aparece en el detalle y en el análisis profundo.
 - **RF-G33.** *(Propuesta)* De la misma manera debe poder vincularse con uno o varios eventos de la línea del tiempo, que aparecen como dice RF-H14.
 - **RF-G10.** El título de cada campo debe ir completo sobre su borde, en letra pequeña. Las tradiciones se muestran como «Religiones», en etiquetas individuales.
 - **RF-G11.** Las tarjetas y sus campos deben crecer para mostrar todo el texto, sin cortarlo ni usar barras de desplazamiento. La persona también puede cambiar el tamaño de la tarjeta.
@@ -623,7 +629,7 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 - **RF-G25.** El **+** debe funcionar con dos clics o arrastrando hasta el destino. Mientras dura, los destinos válidos se distinguen. Un destino inválido avisa y sigue esperando. Un clic en el vacío o `Esc` cancelan. Soltar un arrastre en el vacío no cancela.
 - **RF-G26.** Una postura no puede unirse dos veces a la misma pregunta. Si se mueve una línea a una postura ya unida, las dos se funden en una.
 - **RF-G27.** Para quitar una unión debe haber una **✕** en cada extremo, o se arrastra al vacío. La pregunta y las demás uniones no cambian. Si era la última, aplica RF-G21.
-- **RF-G28.** El **+** y la **✕** de las líneas deben aparecer cuando el cursor se acerca, antes de estar encima, y no estorbar para soltar algo sobre una tarjeta.
+- **RF-G28.** El **+** y la **✕** de las líneas deben aparecer cuando el cursor se acerca, antes de estar encima, y no estorbar para soltar algo sobre una tarjeta. En una pantalla táctil, donde no hay cursor, deben estar siempre a la vista mientras las tarjetas se ven completas. Al tocar el **+**, un aviso dice qué tarjeta hay que tocar después, y mientras tanto se puede mover y acercar el árbol para encontrarla.
 - **RF-G29.** Una pregunta compartida debe reconocerse sin seleccionarla, en cuanto se crea. Al seleccionar la pregunta o una de sus posturas se resalta todo el grupo.
 
 **Teclado y deshacer**
@@ -666,10 +672,10 @@ Las tarjetas, estados y controles de Edición son exclusivos de esta vista y no 
 - **(RF-G1, RF-G2)** Un visitante cambia un nombre, recarga y lo sigue viendo. Lo envía sin descargar nada.
 - **(RF-G3, RF-G4)** El Product Owner ve la propuesta sobre el árbol y, al aprobarla, el árbol oficial solo cambia en eso.
 - **(RF-G5 a RF-G8, RF-G10 a RF-G14)** Una postura con una pregunta ocupa dos tarjetas. Un texto cuya última línea tiene una sola palabra se ve completo. Al alejarse queda solo el título.
-- **(RF-G9, RF-G33)** Al escribir parte de un título aparece el documento, se vincula y se ve en el detalle y en el análisis. Al quitarlo desaparece de ambos. Lo mismo con un evento.
+- **(RF-G9, RF-G33)** Al escribir parte de un título aparece el documento, se vincula y se ve en el detalle y en el análisis. Al quitarlo desaparece de ambos. Lo mismo con un evento, y las dos cosas también en un teléfono, tocando la lista.
 - **(RF-G15 a RF-G17)** Al crear una postura se puede escribir su respuesta de inmediato, y un texto largo se ve completo mientras se escribe y al terminar.
 - **(RF-G18 a RF-G23)** Unir pregunta con pregunta no se permite. Al desconectar un nodo con hijos aparecen las tres opciones, y «Asignar padre» funciona o se cancela sin perder nada. La raíz no ofrece borrarse.
-- **(RF-G24 a RF-G29)** La unión se logra por todas las formas. Los intentos inválidos no cambian nada. Quitar una de tres uniones deja las otras dos.
+- **(RF-G24 a RF-G29)** La unión se logra por todas las formas. Los intentos inválidos no cambian nada. Quitar una de tres uniones deja las otras dos. En un teléfono se une una pregunta a una postura que estaba fuera de la pantalla, y se quita esa unión.
 - **(RF-G30, RF-G31)** Cada operación anterior se deshace y se rehace.
 - **(RF-G32)** Explorar una postura profunda en Edición deja abierta la ruta completa.
 - **(RF-G34 a RF-G37)** Se agrega una postura con su respuesta, se corrige otra respuesta, se une una pregunta a otra postura y se borra una rama de tres tarjetas. El resumen dice cada cambio con su nombre, y cada tarjeta y cada línea llevan su color. Mover una tarjeta no suma ningún cambio.

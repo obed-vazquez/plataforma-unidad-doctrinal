@@ -3,6 +3,7 @@ import { ChangeData, ChangeLayer, ChangeTexts, EventChange, ItemMark } from '../
 import { InnerLine, TimelineItem } from '../models/timeline.models';
 import { LINE_PART, withPart } from '../utils/place.util';
 import { cleanHtml, plainText, webAddress } from '../utils/rich-text.util';
+import { editsInForm } from '../utils/screen.util';
 import { I18nService } from './i18n.service';
 import { LinesService } from './lines.service';
 import { NavigationService } from './navigation.service';
@@ -125,6 +126,11 @@ export class ProposalsService {
     });
   }
 
+  /** Closes the panel of the platform that is open beside the canvas. */
+  closePanel(): void {
+    this.bar?.cerrar();
+  }
+
   /** Turns edit mode on or off. What was being reviewed or compared is put away: it is edited over the visitor's own view. */
   toggleEditing(): void {
     const on = !this.editing();
@@ -156,7 +162,7 @@ export class ProposalsService {
       },
       quitar: (change) => this.undo(change.nodo),
       editando: () => this.editing(),
-      pista: () => (this.reviewer() ? '' : this.i18n.t('editHint')),
+      pista: () => (this.reviewer() ? '' : this.i18n.t(editsInForm() ? 'editHintPhone' : 'editHint')),
       acciones: () => [
         { id: 'nuevo', texto: this.i18n.t('newEvent'), icono: 'mas', hacer: () => this.form.set({ id: null }) },
         ...(this.reviewer()

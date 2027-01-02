@@ -11,7 +11,7 @@ app-biblia {
   dialog::backdrop { background: rgba(6, 10, 20, .62); }
 
   .cuadro { outline: none; zoom: var(--pagina); }
-  .cuadro, .cuadro .formulario, .cuadro > :is(app-formato-copia, app-cargar-version, app-cuenta, app-limpiar) { display: grid; gap: 14px; font-size: 16px; line-height: 1.45; }
+  .cuadro, .cuadro > :is(app-formato-copia, app-cargar-version, app-cuenta, app-limpiar) { display: grid; gap: 14px; font-size: 16px; line-height: 1.45; }
   .cuadro > :is(app-configuracion, app-fuentes) { display: grid; gap: 22px; }
   .cuadro app-configuracion section { display: grid; gap: 8px; }
   .bloqueadas { display: grid; }
@@ -53,8 +53,6 @@ app-biblia {
   .flechas button:disabled { opacity: .3; cursor: default; }
   .flechas svg { width: 17px; height: 17px; }
   .con-google svg { width: 20px; height: 20px; }
-  .o-bien { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--texto-3); }
-  .o-bien::before, .o-bien::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
   .ordenar label { display: flex; flex: 1; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
   .ordenar input { margin: 0; }
   .ordenar small { font-size: 14px; color: var(--texto-3); }

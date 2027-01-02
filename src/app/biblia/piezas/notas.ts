@@ -119,7 +119,7 @@ export class MisNotas {
                 <button type="button" class="opcion" (click)="borrar(nota)"><app-trazo n="borrar" />{{ topicos ? t().borrarTopico : t().borrarNota }}</button>
               </div>
             }
-            <div class="con-formato" [innerHTML]="nota.html"></div>
+            <div class="con-formato" [innerHTML]="nota.html" (click)="l.seguirEnlace($event)"></div>
             @if (nota.titulo) {
               <div class="fichas">
                 @for (pasaje of nota.ligados; track pasaje.cita) {
@@ -184,16 +184,9 @@ export class Notas {
     this.estudio.cambiarNota(id, { publica: true });
   }
 
-  protected borrar({ id, titulo }: Nota): void {
+  protected borrar(nota: Nota): void {
     this.abierta.set(null);
-    this.l.dialogo.set({
-      tipo: 'confirmar',
-      titulo: titulo ? this.t().borrarTopico : this.t().borrarNota,
-      texto: titulo ? this.t().borrarTopicoTexto : this.t().borrarNotaTexto,
-      si: this.t().borrar,
-      peligro: true,
-      hacer: () => this.estudio.borrarNota(id),
-    });
+    this.l.eliminarNota(nota);
   }
 }
 
@@ -242,7 +235,7 @@ export class Ambito {
           }
         </div>
         @if (nota.titulo) { <h4>{{ nota.titulo }}</h4> }
-        <div class="con-formato" [lang]="nota.lengua" [innerHTML]="nota.html"></div>
+        <div class="con-formato" [lang]="nota.lengua" [innerHTML]="nota.html" (click)="l.seguirEnlace($event)"></div>
         @if (nota.traducible) {
           <p class="traducida">{{ nota.original ? t().original : t().traducidaDel[nota.idioma] }}
             <button type="button" class="enlace-chico" (click)="alternar(nota.id)">{{ nota.original ? t().verTraduccion : t().verOriginalDeNota }}</button></p>

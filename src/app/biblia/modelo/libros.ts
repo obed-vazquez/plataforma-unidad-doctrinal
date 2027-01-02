@@ -2,11 +2,17 @@
 
 type EnCadaIdioma = Record<'es' | 'en', string>;
 
+/** Las secciones de la lista de libros. Hechos va con los evangelios y Apocalipsis con las cartas, para que ninguna caja sea de un solo libro. */
+export type Parte = 'ley' | 'historia' | 'poesia' | 'profetas' | 'menores' | 'evangelios' | 'pablo' | 'cartas';
+
 export interface Libro {
   /** El mismo de Libros de la Biblia. */
   id: string;
   testamento: 'AT' | 'NT';
+  parte: Parte;
   nombre: EnCadaIdioma;
+  /** El nombre, o uno más breve si es muy largo para la lista de libros. */
+  enLista: EnCadaIdioma;
   abreviatura: EnCadaIdioma;
   /** Como va en la dirección: /bible/john/3/16. */
   ruta: string;
@@ -90,12 +96,26 @@ stg|Santiago|Stg|James|Jas|sant jac jm
 jud|Judas|Jud|Jude|Jude|jd
 ap|Apocalipsis|Ap|Revelation|Rev|apo rv`;
 
+/** Con qué libro empieza cada parte, en el orden de la Biblia. */
+const PARTES: Record<string, Parte> = {
+  gen: 'ley', jos: 'historia', job: 'poesia', isa: 'profetas', os: 'menores',
+  mt: 'evangelios', rom: 'pablo', heb: 'cartas',
+};
+
+const MAS_BREVE: Record<string, string> = { Tesalonicenses: 'Tesal.', Thessalonians: 'Thess.', 'Song of Solomon': 'Song of Sol.' };
+const enLista = (nombre: string) => nombre.replace(/Tesalonicenses|Thessalonians|Song of Solomon/, (largo) => MAS_BREVE[largo]);
+
+let parte: Parte = 'ley';
+
 export const LIBROS: Libro[] = LISTA.trim().split('\n').map((renglon, i) => {
   const [id, es, corta, en, short] = renglon.split('|');
+  parte = PARTES[id] ?? parte;
   return {
     id,
     testamento: i < 39 ? 'AT' : 'NT',
+    parte,
     nombre: { es, en },
+    enLista: { es: enLista(es), en: enLista(en) },
     abreviatura: { es: corta, en: short },
     ruta: en.toLowerCase().replaceAll(' ', '-'),
   };
@@ -204,6 +224,13 @@ export function direccionDe({ libro, capitulo, versiculos }: Pasaje): string {
   return versiculos.length ? `${base}/${rangos(versiculos, ',')}` : base;
 }
 
+/** Al revés: el pasaje de una dirección de la plataforma, o «null» si es de otra cosa. */
+export function pasajeDeDireccion(ruta: string): Pasaje | null {
+  const [, libro = '', capitulo = '1', versiculos = ''] = /^\/bible\/([^/]+)(?:\/(\d+))?(?:\/([\d,-]+))?\/?$/.exec(decodeURIComponent(ruta)) ?? [];
+  const suyo = buscarLibro(libro)?.id;
+  return suyo ? { libro: suyo, capitulo: +capitulo, versiculos: leerVersiculos(versiculos) } : null;
+}
+
 export const claveDe = (libro: string, capitulo: number, versiculo: number): string => `${libro}.${capitulo}.${versiculo}`;
 
 /** Los versículos de un pasaje que todavía no están entre otros, o «null» si ya están todos. */
@@ -236,4 +263,79 @@ export function conVersiculo(pasajes: Pasaje[], { libro, capitulo }: Lugar, nume
 export function deClave(clave: string): Pasaje {
   const [libro, capitulo, versiculo] = clave.split('.');
   return { libro, capitulo: +capitulo, versiculos: [+versiculo] };
+}
+
+// ------------------------------------- de un capítulo a otro ---
+
+export const mismoLugar = (a: Lugar, b: Lugar): boolean => a.libro === b.libro && a.capitulo === b.capitulo;
+
+const ORDEN = new Map(LIBROS.map(({ id }, i) => [id, i]));
+
+/** Cuál va primero en la Biblia: negativo si es el primero, como lo pide «sort». */
+export function compararClaves(a: string, b: string): number {
+  const [x, y] = [deClave(a), deClave(b)];
+  return ORDEN.get(x.libro)! - ORDEN.get(y.libro)! || x.capitulo - y.capitulo || x.versiculos[0] - y.versiculos[0];
+}
+
+/** El capítulo de antes y el que sigue, aunque sean de otro libro. `capitulos` dice cuántos versículos tiene cada uno. */
+export function vecinosDe({ libro, capitulo }: Lugar, capitulos: (libro: string) => number[]): { anterior: Lugar | null; siguiente: Lugar | null } {
+  const i = ORDEN.get(libro)!;
+  const [antes, despues] = [LIBROS[i - 1]?.id, LIBROS[i + 1]?.id];
+  return {
+    anterior: capitulo > 1 ? { libro, capitulo: capitulo - 1 } : antes ? { libro: antes, capitulo: capitulos(antes).length } : null,
+    siguiente: capitulo < capitulos(libro).length ? { libro, capitulo: capitulo + 1 } : despues ? { libro: despues, capitulo: 1 } : null,
+  };
+}
+
+/** Todos los versículos entre dos, con ellos, aunque estén en capítulos o en libros distintos. */
+export function tramoEntre(desde: string, hasta: string, capitulos: (libro: string) => number[]): string[] {
+  const [inicio, fin] = [deClave(desde), deClave(hasta)];
+  const claves: string[] = [];
+  for (let lugar: Lugar | null = inicio; lugar; lugar = vecinosDe(lugar, capitulos).siguiente) {
+    const ultimo = mismoLugar(lugar, fin);
+    const primero = mismoLugar(lugar, inicio) ? inicio.versiculos[0] : 1;
+    const hastaAqui = ultimo ? fin.versiculos[0] : capitulos(lugar.libro)[lugar.capitulo - 1];
+    for (let n = primero; n <= hastaAqui; n++) claves.push(claveDe(lugar.libro, lugar.capitulo, n));
+    if (ultimo) break;
+  }
+  return claves;
+}
+
+export const clavesDe = ({ libro, capitulo, versiculos }: Pasaje): string[] => versiculos.map((n) => claveDe(libro, capitulo, n));
+
+/** Los versículos, juntos por capítulo y en el orden de la Biblia. */
+export function pasajesDe(claves: string[]): Pasaje[] {
+  const pasajes: Pasaje[] = [];
+  for (const clave of [...claves].sort(compararClaves)) {
+    const este = deClave(clave);
+    const ultimo = pasajes.at(-1);
+    if (ultimo && mismoLugar(ultimo, este)) ultimo.versiculos.push(...este.versiculos);
+    else pasajes.push(este);
+  }
+  return pasajes;
+}
+
+/** «Lucas 1:78-80; 2:1-3». El libro se dice una vez. */
+export function citaDeVarios(pasajes: Pasaje[], idioma: 'es' | 'en', corto = false): string {
+  return pasajes
+    .map((pasaje, i) => {
+      const seguido = pasajes[i - 1]?.libro === pasaje.libro;
+      return seguido ? `${pasaje.capitulo}${pasaje.versiculos.length ? `:${rangos(pasaje.versiculos)}` : ''}` : citaDe(pasaje, idioma, corto);
+    })
+    .join('; ');
+}
+
+/** Lo que un enlace agrega a su primer pasaje: «luke.2.1-3~john.1.1». */
+export const masPasajes = (pasajes: Pasaje[]): string =>
+  pasajes.map(({ libro, capitulo, versiculos }) => `${libroDe(libro).ruta}.${capitulo}.${rangos(versiculos, ',')}`).join('~');
+
+/** Al revés. Lo que no exista se deja fuera. */
+export function leerMasPasajes(texto: string, capitulos: (libro: string) => number[]): Pasaje[] {
+  return texto.split('~').flatMap((parte) => {
+    const [ruta = '', capitulo = '', versiculos = ''] = parte.split('.');
+    const libro = buscarLibro(ruta)?.id;
+    const cuantos = libro && capitulos(libro)[+capitulo - 1];
+    const hay = cuantos ? leerVersiculos(versiculos).filter((n) => n <= cuantos) : [];
+    return hay.length ? [{ libro: libro!, capitulo: +capitulo, versiculos: hay }] : [];
+  });
 }

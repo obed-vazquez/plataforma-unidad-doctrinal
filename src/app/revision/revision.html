@@ -25,11 +25,6 @@
   <main class="entrada">
     <h1>{{ t().titulo }}</h1>
     <p>{{ t().paraQue }}</p>
-    <form (submit)="$event.preventDefault(); ponRevision(true)">
-      <label><span>{{ t().correo }}</span><input type="email" autocomplete="username" required></label>
-      <label><span>{{ t().contrasena }}</span><input type="password" autocomplete="current-password" required></label>
-      <button type="submit" class="boton principal">{{ t().entrar }}</button>
-      <button type="button" class="boton borde" (click)="ponRevision(true)">{{ t().conGoogle }}</button>
-    </form>
+    <button type="button" class="boton principal" (click)="ponRevision(true)">{{ t().conGoogle }}</button>
   </main>
 }

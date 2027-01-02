@@ -1512,6 +1512,8 @@ button.quiz-trad-enlace:hover { text-decoration: underline; }
   align-items: center;
   justify-content: center;
   background: radial-gradient(ellipse at center, rgba(10, 14, 21, 0.62), rgba(10, 14, 21, 0.82));
+  /* Lo de atrás se adivina, pero no se lee: así no se confunde con la nota. */
+  backdrop-filter: blur(5px);
   animation: quiz-nombre-aparecer 220ms ease both;
 }
 
@@ -1522,7 +1524,8 @@ body:has(.quiz-nombre-capa) #barra {
 }
 
 :root[data-tema="claro"] .quiz-nombre-capa {
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fondo) 40%, transparent), color-mix(in srgb, var(--fondo) 82%, transparent));
+  /* Un velo claro apaga menos que uno oscuro: necesita cubrir más, y sobre todo al centro, donde está la nota. */
+  background: color-mix(in srgb, var(--fondo) 88%, transparent);
 }
 
 .quiz-nombre-capa.saliendo {
@@ -1532,9 +1535,13 @@ body:has(.quiz-nombre-capa) #barra {
 .quiz-nombre-zona {
   padding: 88px;
 }
+@media (max-width: 700px) {
+  .quiz-nombre-zona { padding-inline: 7vw; }
+}
 
 .quiz-nombre-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 16px;
   width: min(520px, 86vw);

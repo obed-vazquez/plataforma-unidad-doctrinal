@@ -7,18 +7,16 @@ const AIRE = 12;
 export function espacioLibre(rollo: HTMLElement, telefono: boolean): { arriba: number; abajo: number } {
   const marco = rollo.getBoundingClientRect();
   const barra = document.querySelector('.ud-barra')?.getBoundingClientRect().bottom ?? marco.top;
-  // Los nombres de las versiones se quedan debajo de la barra al bajar.
-  const cabezas = rollo.querySelector<HTMLElement>('.cabezas')?.offsetHeight ?? 0;
   const techos = [...document.querySelectorAll(telefono ? ENCIMA_EN_TELEFONO : ENCIMA)]
     .map((encima) => encima.getBoundingClientRect())
     .filter(({ height }) => height)
     .map(({ top }) => top);
-  return { arriba: Math.max(marco.top, barra) + cabezas + AIRE, abajo: Math.min(marco.bottom, ...techos) - AIRE };
+  return { arriba: Math.max(marco.top, barra) + AIRE, abajo: Math.min(marco.bottom, ...techos) - AIRE };
 }
 
 /** Lleva unos versículos al centro de lo que se ve. Si no caben todos, el que esté más cerca de ahí. */
-export function centrar(rollo: HTMLElement, numeros: number[], telefono: boolean): void {
-  const versos = numeros.flatMap((numero) => rollo.querySelector(`[data-v="${numero}"]`)?.getBoundingClientRect() ?? []);
+export function centrar(rollo: HTMLElement, claves: string[], telefono: boolean): void {
+  const versos = claves.flatMap((clave) => rollo.querySelector(`[data-v="${clave}"]`)?.getBoundingClientRect() ?? []);
   if (!versos.length) return;
   const { arriba, abajo } = espacioLibre(rollo, telefono);
   const centro = (arriba + abajo) / 2;

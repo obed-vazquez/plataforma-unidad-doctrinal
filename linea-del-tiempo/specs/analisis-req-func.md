@@ -219,6 +219,7 @@ El comportamiento de referencia es [Prezi](https://support.prezi.com/hc/en-us/ar
 - **RF-C8.** En un evento, el primer clic debe mostrar su encabezado y el segundo, su lectura completa. También se entra con un clic en su punto o su barra.
 - **RF-C9.** Un clic fuera del elemento debe regresar al nivel anterior.
 - **RF-C10.** El clic derecho debe salir un nivel, salvo sobre un enlace, un campo o un texto seleccionado, donde se conserva el menú del navegador.
+- **RF-C29.** El botón de **regresar** del navegador o del teléfono debe salir primero de lo que está abierto, una cosa a la vez, empezando por la de encima: la lista de herramientas, una ventana, el buscador, los filtros, un panel, y después cada nivel, del texto al evento, a su era y a la vista general. Si se llegó por un enlace de otro evento, regresa a ese. Solo desde la vista general sale de la página. Lo escrito en la ventana de un evento que se cierra así sigue ahí al volver a abrirla.
 
 **Botones y teclado**
 
@@ -268,6 +269,7 @@ El comportamiento de referencia es [Prezi](https://support.prezi.com/hc/en-us/ar
 - **(RF-C1 a RF-C5)** Cada gesto se prueba sobre el fondo, un texto, una imagen, una gráfica y un video, en computadora, panel táctil y teléfono.
 - **(RF-C6)** No se puede dejar la pantalla vacía.
 - **(RF-C7 a RF-C10)** Dos clics llevan del punto de un evento a su texto. El clic derecho y `Esc` salen un nivel. Sobre un enlace, el clic derecho abre el menú del navegador.
+- **(RF-C29)** En un teléfono se entra a un evento y se abren los filtros. Regresar los cierra, después sale del evento, nivel por nivel, y desde la vista general sale de la página. Se escribe un título en «Evento nuevo», se regresa y se abre otra vez: el título sigue ahí.
 - **(RF-C11, RF-C12)** Cada botón y cada tecla de la tabla funciona. Al escribir en el buscador, las teclas no mueven el diagrama.
 - **(RF-C13 a RF-C15)** El diagrama llena la ventana y la pantalla completa. La ayuda describe los gestos.
 - **(RF-C16 a RF-C21)** En una gráfica dentro de un evento, la barra indica era, año, evento y detalle, y cada nivel se puede pulsar. En la vista general está vacía.
@@ -529,7 +531,7 @@ El envío, los límites, la revisión y la publicación de las propuestas están
 - **RF-H24.** Un evento nuevo debe escribirse en una ventana al centro, sobre la gráfica. Son obligatorios el título, la fecha, el resumen y el texto completo, y opcionales las categorías, la imagen y su crédito. Si falta algo, dice qué. Al terminar, la vista va al evento, ya en su lugar y marcado como nuevo, y desde ahí se cambia como cualquier otro.
 - **RF-H25.** Dentro de un evento debe haber acceso a su texto completo, a su imagen, a agregar un evento dentro de él y, si tiene cambios sin enviar, a deshacer solo los suyos. El Product Owner tiene además dar por revisado (RF-H14) y borrar.
 - **RF-H26.** La marca de un evento debe verse en su tarjeta y también de lejos, en su nombre y en su punto o su barra. La fecha, las categorías y la imagen se señalan aparte cuando son lo que cambió.
-- **RF-H27.** En un teléfono, donde no se puede escribir con comodidad sobre la tarjeta, «Editar este evento» debe abrir todos sus datos en una ventana como la de RF-H24.
+- **RF-H27.** En un teléfono, donde no se puede escribir con comodidad sobre la tarjeta, «Editar este evento» debe abrir todos sus datos en una ventana como la de RF-H24. Con el modo de edición encendido, tocar un evento abre esa misma ventana en lugar de acercarse a él, y para acercarse se pellizca. Un evento que esa persona no puede corregir se abre como siempre.
 - **RF-H29.** En la barra, en el resumen y al revisar debe contar como un cambio cada evento, era, categoría o guía que se agregó, se corrigió o se borró. De un evento se dice qué cambió de su título, fecha, texto de la fecha, categorías, resumen, texto, imagen, crédito y a qué evento pertenece.
 - **RF-H30.** Al revisar, la vista debe ir al evento, la era o la guía de cada cambio. Una categoría no tiene un lugar en la gráfica, así que se lee en la lista, y su color y su nombre se ven en los eventos que la llevan.
 
@@ -568,7 +570,7 @@ El envío, los límites, la revisión y la publicación de las propuestas están
 - **(RF-H19 a RF-H22)** Se enciende el modo de edición dentro de un evento y la vista no se mueve. Se cambian su título, su fecha, sus categorías y su imagen sin salir de él. `Esc` en cada uno deja lo que había. Un título borrado por completo vuelve a decir lo de antes.
 - **(RF-H23, RF-H24)** Con el cursor sobre la línea aparece el «+» con su año. El evento que se crea ahí tiene ya esa fecha, y el que se crea en la línea de otro evento queda dentro de él. Si falta el resumen, lo dice y no se agrega.
 - **(RF-H25, RF-H26)** En un evento corregido se deshacen solo sus cambios. Su tarjeta, su punto y su fecha dejan de estar marcados.
-- **(RF-H27)** En un teléfono se corrigen todos los datos de un evento desde una ventana.
+- **(RF-H27)** En un teléfono se corrigen todos los datos de un evento desde una ventana, que se abre al tocarlo con el modo de edición encendido y sin que la vista se mueva. Con el modo apagado, tocarlo se acerca a él.
 - **(RF-H28)** El Product Owner cambia el nombre de una era, ordena las categorías y da por revisado un texto. Hasta que lo guarda como oficial, desde otro navegador no se ve.
 - **(RF-H29, RF-H30)** Una propuesta que corrige un evento y agrega una categoría dice «2 cambios». Al abrirla, la vista va al evento, y la categoría se lee en la lista.
 - **(RF-H8)** El Product Owner compara el antes y el después sin salir de la línea.

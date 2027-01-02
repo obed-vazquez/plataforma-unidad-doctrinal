@@ -7,23 +7,53 @@ import { TEXTOS } from '../textos';
 import { colorDeStrong } from './fuentes';
 import { Trazo } from './trazo';
 
+/** En qué idioma se leen las definiciones. En el teléfono va en el encabezado del panel, para no ocupar otro renglón. */
+@Component({
+  selector: 'app-idioma-strong',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="segmentos" role="radiogroup" [attr.aria-label]="t().idiomaDeDefiniciones">
+      @for (cual of idiomas; track cual) {
+        <label [title]="t().idiomas[cual]"><input type="radio" name="idioma-strong" [checked]="cual === elegido()" (change)="elegir(cual)"><span>{{ cual.toUpperCase() }}</span></label>
+      }
+    </div>
+  `,
+})
+export class IdiomaStrong {
+  private readonly estudio = inject(Estudio);
+  private readonly idioma = inject(Idioma).actual;
+  protected readonly t = inject(Idioma).textos(TEXTOS);
+  protected readonly idiomas: IdiomaPlataforma[] = ['es', 'en'];
+  protected readonly elegido = inject(Lectura).idiomaStrong;
+
+  /** Elegir el de la página es volver a seguirla. */
+  protected elegir(cual: IdiomaPlataforma): void {
+    this.estudio.cambiar({ idiomaStrong: cual === this.idioma() ? null : cual });
+  }
+}
+
 /** La palabra original que se tocó, con lo que dice de ella el diccionario de Strong. */
 @Component({
   selector: 'app-strong',
-  imports: [Trazo],
+  imports: [IdiomaStrong, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style.--strong-color]': 'colorDelNumero()', '(click)': 'alTocar($event)', '(auxclick)': 'alTocar($event)' },
+  host: {
+    '[style.--strong-color]': 'colorDelNumero()',
+    '[style.font-size.px]': 'estudio.ajustes().definicionLetra',
+    '(click)': 'alTocar($event)',
+    '(auxclick)': 'alTocar($event)',
+  },
   template: `
-    <div class="elegir-seccion">
-      @if (l.palabra()?.anterior; as anterior) {
-        <button type="button" class="boton chico" (click)="l.palabra.set(anterior)"><app-trazo n="volver" />{{ t().volverA(anterior.texto ? t().entreComillas(anterior.texto) : anterior.numeros[0]) }}</button>
-      }
-      <div class="segmentos" role="radiogroup" [attr.aria-label]="t().idiomaDeDefiniciones">
-        @for (cual of idiomas; track cual) {
-          <label [title]="t().idiomas[cual]"><input type="radio" name="idioma-strong" [checked]="cual === idiomaStrong()" (change)="elegirIdioma(cual)"><span>{{ cual.toUpperCase() }}</span></label>
+    @let anterior = l.palabra()?.anterior;
+    @if (anterior || !l.telefono()) {
+      <div class="elegir-seccion">
+        @if (anterior) {
+          <button type="button" class="boton chico" (click)="l.palabra.set(anterior)"><app-trazo n="volver" />{{ t().volverA(anterior.texto ? t().entreComillas(anterior.texto) : anterior.numeros[0]) }}</button>
         }
+        @if (!l.telefono()) { <app-idioma-strong /> }
       </div>
-    </div>
+    }
+    @if (l.palabra()?.calculado; as sigla) { <p class="tenue">{{ t().numerosCalculados(sigla) }}</p> }
     @for (palabra of palabras.value(); track palabra.numero) {
       <section>
         @if (palabra.dice; as dice) {
@@ -49,21 +79,13 @@ import { Trazo } from './trazo';
 export class Strong {
   protected readonly l = inject(Lectura);
   private readonly biblioteca = inject(Biblioteca);
-  private readonly idioma = inject(Idioma).actual;
   protected readonly estudio = inject(Estudio);
   protected readonly t = inject(Idioma).textos(TEXTOS);
 
   /** El mismo color que tienen los números en el texto. */
   protected readonly colorDelNumero = computed(() => colorDeStrong(this.estudio.ajustes().strongColor));
 
-  protected readonly idiomas: IdiomaPlataforma[] = ['es', 'en'];
-  /** El de las definiciones: el de la página, mientras no se elija otro. */
-  protected readonly idiomaStrong = computed(() => this.estudio.datos().idiomaStrong ?? this.idioma());
-
-  /** Elegir el de la página es volver a seguirla. */
-  protected elegirIdioma(cual: IdiomaPlataforma): void {
-    this.estudio.cambiar({ idiomaStrong: cual === this.idioma() ? null : cual });
-  }
+  protected readonly idiomaStrong = this.l.idiomaStrong;
 
   /** El número de otra palabra, dentro de una definición, abre la suya aquí mismo. */
   protected alTocar(evento: MouseEvent): void {

@@ -1,0 +1,26 @@
+<section>
+  <h2>{{ t().titulo }}</h2>
+  <p>{{ t().ayuda }}</p>
+
+  <div class="filtros">
+    <input type="search" [placeholder]="t().buscar" [attr.aria-label]="t().buscar" (input)="escrito.set($any($event.target).value)">
+    <div>
+      @for (opcion of filtros; track opcion) {
+        <button type="button" [attr.aria-pressed]="filtro() === opcion" (click)="filtro.set(opcion)">{{ t().filtros[opcion] }} <b>{{ cuantos()[opcion] }}</b></button>
+      }
+    </div>
+  </div>
+
+  <ul>
+    @for (tema of lista(); track tema.titulo) {
+      <li>
+        <label [class.bloqueado]="!tema.sugerido">
+          <span>{{ tema.titulo }}<small>{{ tema.documentos.slice(0, 3).join(' · ') }}</small></span>
+          <input type="checkbox" role="switch" [checked]="tema.sugerido" [attr.aria-label]="t().sugerir(tema.titulo)" (change)="temas.bloquear(tema.titulo, tema.sugerido)">
+        </label>
+      </li>
+    } @empty {
+      <li class="nada">{{ t().nada }}</li>
+    }
+  </ul>
+</section>

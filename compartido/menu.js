@@ -32,7 +32,8 @@
       nombre: { es: 'Línea del tiempo de las Escrituras', en: 'Scripture Timeline' },
       corto: { es: 'Línea del tiempo', en: 'Timeline' }
     },
-    { id: 'biblia', nombre: { es: 'Biblia', en: 'Bible' }, corto: { es: 'Biblia', en: 'Bible' } },
+    // La aplicación de la Biblia tiene su propio nombre, que es el que se ve al estar en ella.
+    { id: 'biblia', nombre: { es: 'Biblia', en: 'Bible' }, corto: { es: 'Truth and Bible', en: 'Truth and Bible' } },
     {
       id: 'libros',
       nombre: { es: 'Libros de la Biblia', en: 'Books of the Bible' },
@@ -213,9 +214,12 @@
 
     get abierta() { return !!this.lista && !this.lista.hidden; }
 
-    abrir(si) {
+    /** Con «sale» se cierra porque se va a otra página: no se avisa, para que nada se mueva en el historial. */
+    abrir(si, sale) {
       this.lista.hidden = !si;
       this.boton.setAttribute('aria-expanded', String(si));
+      UD.atras.salir(!!sale);
+      if (!sale) this.dispatchEvent(new CustomEvent('ud-lista', { bubbles: true, detail: { abierta: si } }));
       if (!si) return;
       // Quien lee no la necesita: solo aparece dentro de la revisión.
       this.lista.querySelector('.revision').hidden = this.getAttribute('actual') !== 'revision';
@@ -270,14 +274,16 @@
         return;
       }
       var enLista = this.lista.contains(enlace);
-      if (enLista) this.abrir(false);
       // En un documento o en una herramienta pequeña, la marcada lleva a su portada.
       var pagina = this.getAttribute('actual');
-      if (enLista && enlace.hasAttribute('aria-current') && pagina !== 'docs' && !DENTRO_DE[pagina]) {
+      var yaEsta = enLista && enlace.hasAttribute('aria-current') && pagina !== 'docs' && !DENTRO_DE[pagina];
+      var aparte = evento.button || evento.ctrlKey || evento.metaKey || evento.shiftKey;
+      if (enLista) this.abrir(false, !yaEsta && !aparte);
+      if (yaEsta) {
         evento.preventDefault();
         return;
       }
-      if (evento.button || evento.ctrlKey || evento.metaKey || evento.shiftKey || !enlace.dataset.id) return;
+      if (aparte || !enlace.dataset.id) return;
       var sigue = this.dispatchEvent(new CustomEvent('ud-ir', {
         cancelable: true,
         detail: { id: enlace.dataset.id, href: enlace.href }

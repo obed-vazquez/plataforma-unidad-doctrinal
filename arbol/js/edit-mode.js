@@ -276,12 +276,15 @@
           return;
         }
         var valor = valorCampo(postura, null, campo);
-        var alto = altoDeTexto(valor, anchoInterno);
+        var nombres = campo === 'traditions' ? nombresDeTradiciones(postura) : null;
+        var alto = nombres
+          ? altoDeChips('religiones', nombres, anchoInterno, function () { return cajaDeReligiones(nombres); })
+          : altoDeTexto(valor, anchoInterno);
         partes.push({
           k: 'editCampo', y: y, alto: alto, campo: campo,
           etiqueta: etiquetaCampo(campo), valor: valor,
           posturaId: postura.id, preguntaId: null, ancho: anchoInterno,
-          nombres: campo === 'traditions' ? nombresDeTradiciones(postura) : null
+          nombres: nombres
         });
         y += alto + GAP;
       });
@@ -642,23 +645,26 @@
     return JSON.stringify(nombres);
   }
 
-  function pintarChipsReligiones(div, parte) {
-    div.classList.add('tiene-valor');
+  function cajaDeReligiones(nombres) {
     var wrap = document.createElement('div');
     wrap.className = 'edit-chips';
-    var iniciales = (parte.nombres && parte.nombres.length)
-      ? parte.nombres
-      : parseChips(parte.valor);
-    iniciales.forEach(function (nombre) {
-      wrap.appendChild(crearChip(nombre));
-    });
+    nombres.forEach(function (nombre) { wrap.appendChild(crearChip(nombre)); });
     var input = document.createElement('input');
     input.type = 'text';
     input.className = 'edit-chip-input';
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function pintarChipsReligiones(div, parte) {
+    div.classList.add('tiene-valor');
+    var wrap = cajaDeReligiones((parte.nombres && parte.nombres.length)
+      ? parte.nombres
+      : parseChips(parte.valor));
+    var input = wrap.querySelector('.edit-chip-input');
     input.setAttribute('data-edit-campo', parte.campo);
     if (parte.posturaId) input.setAttribute('data-edit-postura', parte.posturaId);
     input.setAttribute('aria-label', parte.etiqueta);
-    wrap.appendChild(input);
     engancharEscape(input);
     var label = document.createElement('label');
     label.className = 'edit-campo-label';
@@ -800,10 +806,16 @@
   }
 
   function altoDeVinculos(campo, vinculos, ancho) {
-    var clave = 'vinculos\0' + ancho + '\0' + vinculos.map(function (v) { return v.titulo; }).join('\0');
+    return altoDeChips('vinculos', vinculos.map(function (v) { return v.titulo; }), ancho,
+      function () { return cajaDeVinculos(campo, vinculos); });
+  }
+
+  /* Las etiquetas ocupan los renglones que les toquen: se mide la caja de verdad. */
+  function altoDeChips(tipo, textos, ancho, hacerCaja) {
+    var clave = tipo + '\0' + ancho + '\0' + textos.join('\0');
     var hit = cacheAltoCampo.get(clave);
     if (hit != null) return hit;
-    var caja = cajaDeVinculos(campo, vinculos);
+    var caja = hacerCaja();
     caja.style.cssText = 'position:fixed;left:-9999px;top:0;min-height:0;visibility:hidden;width:' + ancho + 'px;';
     document.body.appendChild(caja);
     var alto = Math.max(42, Math.ceil(caja.offsetHeight) + 2);
@@ -1269,10 +1281,8 @@
   function foDeArista(aristaId, grupo) {
     var capa = document.getElementById('capa-etiquetas');
     if (capa) {
-      var lista = capa.querySelectorAll('.edit-arista-fo');
-      var i;
-      for (i = 0; i < lista.length; i++) {
-        if (lista[i].getAttribute('data-arista-fo') === aristaId) return lista[i];
+      for (var fo = capa.firstElementChild; fo; fo = fo.nextElementSibling) {
+        if (fo.getAttribute('data-arista-fo') === aristaId) return fo;
       }
     }
     return grupo ? grupo.querySelector('.edit-arista-fo') : null;
@@ -1301,14 +1311,21 @@
     return medidorEtiqueta;
   }
 
+  /* Medir obliga al navegador a acomodar otra vez toda la página: lo que ya se midió se recuerda. */
   function altoBloqueEtiqueta(texto, ancho, glosa) {
+    var clave = (glosa ? 'glosa' : 'etiqueta') + '\0' + Math.ceil(ancho) + '\0' + (texto || ' ');
+    var hecho = cacheAltoCampo.get(clave);
+    if (hecho != null) return hecho;
     var el = asegurarMedidorEtiqueta();
     el.style.font = glosa ? ('400 10px ' + lay().PILA) : fuenteEtiqueta();
     el.style.lineHeight = glosa ? '13px' : '15px';
     el.style.padding = glosa ? '0 4px 2px' : '1px 4px';
     el.style.width = Math.max(20, Math.ceil(ancho)) + 'px';
     el.textContent = texto || ' ';
-    return Math.max(glosa ? 13 : 17, el.scrollHeight);
+    var alto = Math.max(glosa ? 13 : 17, el.scrollHeight);
+    if (cacheAltoCampo.size > 4000) cacheAltoCampo.clear();
+    cacheAltoCampo.set(clave, alto);
+    return alto;
   }
 
   /* Respuestas muy cercanas se tapan la etiqueta entre sí: la que está bajo el
@@ -1461,10 +1478,24 @@
 
     if (foExistente && sigueEditando) {
       var vivo = valoresVivosArista(foExistente, arista);
+      foExistente.__sitio = { caja: caja, mx: mx, my: my };
       tam = medidasEtiquetaArista(vivo.label, vivo.gloss,
         !vivo.label.trim() && !vivo.gloss.trim(), true);
       colocarEtiquetaArista(foExistente, caja, mx, my, tam);
       corregirAnchoVivo(foExistente, caja, mx, my, tam);
+      foExistente.classList.toggle('atenuada', atenuada);
+      return;
+    }
+    // Si la respuesta cambió, su campo lleva el borde de lo que cambia.
+    var cambio = /marcada (marca-\w+)/.exec(grupo.getAttribute('class') || '');
+    var fija = !!Arbol.Propuestas && Arbol.Propuestas.lineaFija(arista, Arbol.Estado.grafo);
+    var rotulos = [tUI('respuestaEnLinea', 'Respuesta'), tUI('aclaracionRespuesta', 'Aclaración')];
+    var firma = JSON.stringify([textoEtiqueta, textoGlosa, vacia, cambio && cambio[1], fija, rotulos, tam]);
+    // La etiqueta que dice lo mismo solo cambia de lugar: casi todas, en casi cada cambio.
+    if (foExistente && foExistente.__firma === firma) {
+      foExistente.__sitio = { caja: caja, mx: mx, my: my };
+      colocarEtiquetaArista(foExistente, caja, mx, my,
+        { ancho: tam.ancho, alto: tam.alto + (foExistente.__extra || 0) });
       foExistente.classList.toggle('atenuada', atenuada);
       return;
     }
@@ -1473,18 +1504,18 @@
 
     var capa = asegurarCapaEtiquetas();
     var fo = document.createElementNS(NS, 'foreignObject');
+    fo.__firma = firma;
+    fo.__sitio = { caja: caja, mx: mx, my: my };
     fo.setAttribute('class', 'edit-fo edit-arista-fo' + (atenuada ? ' atenuada' : ''));
     fo.setAttribute('data-arista-fo', arista.id);
     colocarEtiquetaArista(fo, caja, mx, my, tam);
     var wrap = document.createElement('div');
     wrap.setAttribute('xmlns', XHTML);
-    // Si la respuesta cambió, su campo lleva el borde de lo que cambia.
-    var cambio = /marcada (marca-\w+)/.exec(grupo.getAttribute('class') || '');
     wrap.className = 'edit-arista-wrap'
       + (cambio ? ' cambiado ' + cambio[1] : '')
       + (vacia ? ' vacia' : '')
       + (textoGlosa.trim() ? ' con-glosa' : '');
-    wrap.inert = !!Arbol.Propuestas && Arbol.Propuestas.lineaFija(arista, Arbol.Estado.grafo);
+    wrap.inert = fija;
     var input = document.createElement('textarea');
     input.rows = 1;
     input.className = 'edit-arista-input';
@@ -1518,12 +1549,14 @@
     asegurarSeguimientoEtiquetas();
     function redimensionarVivo() {
       var escrito = valoresVivosArista(fo, arista);
+      var sitio = fo.__sitio;
+      fo.__firma = null;
       wrap.classList.toggle('vacia', !escrito.label.trim() && !escrito.gloss.trim());
       wrap.classList.toggle('con-glosa', !!escrito.gloss.trim());
       var vivoTam = medidasEtiquetaArista(escrito.label, escrito.gloss,
         !escrito.label.trim() && !escrito.gloss.trim(), true);
-      colocarEtiquetaArista(fo, caja, mx, my, vivoTam);
-      corregirAnchoVivo(fo, caja, mx, my, vivoTam);
+      colocarEtiquetaArista(fo, sitio.caja, sitio.mx, sitio.my, vivoTam);
+      corregirAnchoVivo(fo, sitio.caja, sitio.mx, sitio.my, vivoTam);
     }
     input.addEventListener('input', redimensionarVivo);
     glosa.addEventListener('input', redimensionarVivo);
@@ -1550,9 +1583,11 @@
     // el textarea y no corta en los mismos puntos: aquí el DOM real manda y
     // corrige lo que la estimación dejó corto. Antes esto exigía que la caja
     // ya midiera más de 22px, así que las de uno o dos renglones —las que se
-    // comían palabras— nunca se corregían.
-    global.requestAnimationFrame(function () {
-      if (vacia || !fo.isConnected || fo.querySelector(':focus')) return;
+    // comían palabras— nunca se corregían. Lo que está lejos no se puede
+    // medir: se corrige cuando la vista lo muestra.
+    fo.__alMostrar = function () {
+      if (vacia || !fo.isConnected || fo.hasAttribute('data-lejos') || fo.querySelector(':focus')) return;
+      fo.__alMostrar = null;
       var extraInput = Math.max(0, input.scrollHeight - input.clientHeight);
       var extraGlosa = Math.max(0, glosa.scrollHeight - glosa.clientHeight);
       var extraH = extraInput + extraGlosa;
@@ -1560,11 +1595,13 @@
       var altoActual = parseFloat(fo.getAttribute('height')) || 0;
       if (extraInput > 0) input.style.height = (input.clientHeight + extraInput) + 'px';
       if (extraGlosa > 0) glosa.style.height = (glosa.clientHeight + extraGlosa) + 'px';
-      colocarEtiquetaArista(fo, caja, mx, my, {
+      fo.__extra = extraH;
+      colocarEtiquetaArista(fo, fo.__sitio.caja, fo.__sitio.mx, fo.__sitio.my, {
         ancho: parseFloat(fo.getAttribute('width')),
         alto: altoActual + extraH
       });
-    });
+    };
+    global.requestAnimationFrame(fo.__alMostrar);
   }
 
   /* ---------------------------------------------- asas de reenganche ---- */
@@ -1577,10 +1614,14 @@
     return capa;
   }
 
-  function dibujarAsas(vista) {
+  /* Con `soloDe`, nada más las de las líneas de esa tarjeta: es lo que cambia al arrastrarla. */
+  function dibujarAsas(vista, soloDe) {
     var capa = asegurarCapaAsas(vista);
     var prev = capa.querySelector('.arista-reenganche-preview');
-    while (capa.firstChild) capa.removeChild(capa.firstChild);
+    Array.from(capa.children).forEach(function (g) {
+      var suya = soloDe && vista.contexto.grafo.aristas.get(g.getAttribute('data-de-arista'));
+      if (!soloDe || (suya && (suya.desde === soloDe || suya.hasta === soloDe))) g.remove();
+    });
     if (!vista.contexto || vista.contexto.divulgacion !== 'edicion') {
       if (prev) capa.appendChild(prev);
       return;
@@ -1589,18 +1630,23 @@
     contexto.aristasIds.forEach(function (aristaId) {
       var arista = contexto.grafo.aristas.get(aristaId);
       if (!arista || arista.tipo === 'control') return;
+      if (soloDe && arista.desde !== soloDe && arista.hasta !== soloDe) return;
       var extremos = vista.anclas(arista.desde, arista.hasta, arista);
       if (!extremos) return;
       if (Arbol.Propuestas && Arbol.Propuestas.lineaFija(arista, contexto.grafo)) return;
-      capa.appendChild(asa(arista, 'desde', extremos.desde));
-      capa.appendChild(asa(arista, 'hasta', extremos.hasta));
+      function poner(control) {
+        control.setAttribute('data-de-arista', aristaId);
+        capa.appendChild(control);
+      }
+      poner(asa(arista, 'desde', extremos.desde));
+      poner(asa(arista, 'hasta', extremos.hasta));
       /* Una respuesta se oculta desde su línea: sirve cuando la postura a la
          que lleva también se alcanza por otra y debe seguir a la vista. */
       if (arista.tipo === 'respuesta' && Arbol.Propuestas && Arbol.Propuestas.puedeOcultar()) {
         var claveOculta = 'a:' + arista.preguntaId + '.' + arista.clave;
         var enSi = Arbol.Propuestas.ocultaEnSi(claveOculta, contexto.datos);
         if (enSi || !Arbol.Propuestas.lineaOculta(arista, contexto.datos, contexto.grafo)) {
-          capa.appendChild(botonOcultarRespuesta(claveOculta, enSi, extremos.hasta, 14));
+          poner(botonOcultarRespuesta(claveOculta, enSi, extremos.hasta, 14));
         }
       }
       /* Controles de la línea de eje, en el lienzo y no dentro de la tarjeta
@@ -1609,16 +1655,16 @@
          flecha entra a la pregunta, el «+» que suma otra liga hacia arriba.
          Ambos aparecen por cercanía del cursor, no de forma permanente. */
       if (arista.tipo === 'eje') {
-        capa.appendChild(botonQuitarEje(arista, extremos.desde, 14));
-        capa.appendChild(botonSumarOrigen(arista, extremos.hasta, 14));
+        poner(botonQuitarEje(arista, extremos.desde, 14));
+        poner(botonSumarOrigen(arista, extremos.hasta, 14));
         /* La misma «x» también abajo, junto al «+» y al otro lado de la
            línea: quitar la unión debe poder hacerse desde cualquiera de sus
            dos extremos (addendum de specs/convergencias.md). */
-        capa.appendChild(botonQuitarEje(arista, extremos.hasta, -14));
+        poner(botonQuitarEje(arista, extremos.hasta, -14));
       }
     });
     if (prev) capa.appendChild(prev);
-    if (ultimoPunteroLienzo) {
+    if (ultimoPunteroLienzo && !soloDe) {
       actualizarProximidadLienzo(ultimoPunteroLienzo.x, ultimoPunteroLienzo.y, vista);
     }
   }
@@ -1648,6 +1694,11 @@
     };
   }
 
+  /* Lo que responde alrededor de un control, para atinarle con el dedo. No llega al de al lado. */
+  function zonaDeControl() {
+    return crearSVG('circle', { r: 14 }, 'control-lienzo-zona');
+  }
+
   function botonQuitarEje(arista, punto, lado) {
     var sitio = puntoControlLienzo(punto, 20, lado);
     var g = crearSVG('g', {
@@ -1657,6 +1708,7 @@
       'data-edit-quitar-eje': arista.id,
       'data-edit-control': 'quitarEje'
     }, 'control-lienzo edit-quitar-eje');
+    g.appendChild(zonaDeControl());
     var visual = crearSVG('g', {}, 'control-lienzo-visual');
     visual.appendChild(crearSVG('circle', { r: 9 }, 'quitar-eje-caja'));
     visual.appendChild(crearSVG('path', {
@@ -1676,6 +1728,7 @@
       'data-edit-oculta': oculta ? '1' : '',
       'data-edit-control': 'ocultar'
     }, 'control-lienzo edit-ocultar-respuesta' + (oculta ? ' oculta' : ''));
+    g.appendChild(zonaDeControl());
     var visual = crearSVG('g', {}, 'control-lienzo-visual');
     visual.appendChild(crearSVG('circle', { r: 9.5 }, 'ocultar-caja'));
     visual.appendChild(glifoDeOjo(oculta, 0, 0));
@@ -1697,6 +1750,7 @@
       'data-edit-converger-tipo': 'pregunta',
       'data-edit-control': 'converger'
     }, 'control-lienzo edit-liga-mas');
+    g.appendChild(zonaDeControl());
     var visual = crearSVG('g', {}, 'control-lienzo-visual');
     visual.appendChild(crearSVG('circle', { r: 9 }, 'liga-mas-caja'));
     visual.appendChild(crearSVG('path', {
@@ -1913,7 +1967,8 @@
     document.addEventListener('pointerdown', function (evento) {
       var app = document.getElementById('aplicacion');
       if (!app || !app.classList.contains('modo-edicion-activo')) return;
-      if (evento.target && evento.target.closest && evento.target.closest('#dialogo')) return;
+      // La lista de documentos o de eventos es del campo: si se cierra antes del clic, lo recibe lo de atrás.
+      if (evento.target && evento.target.closest && evento.target.closest('#dialogo, #edit-lista-vinculos')) return;
       if (esClicEnCampo(evento)) return;
       if (!hayCampoEnFoco()) return;
       quitarFocoCampos();
@@ -2043,6 +2098,9 @@
       el = document.querySelector(sel);
     }
     if (el && el.focus) {
+      // Lo que no se muestra por estar lejos no puede recibir el foco.
+      var lejos = el.closest('[data-lejos]');
+      if (lejos) lejos.removeAttribute('data-lejos');
       el.focus();
       campoActivo = el;
       try {
@@ -2324,15 +2382,13 @@
     var etiquetas = document.getElementById('capa-etiquetas');
     var asas = document.getElementById('capa-asas');
     if (!nodos || !aristas) return;
-    if (encima) {
-      mundo.insertBefore(nodos, aristas);
-      if (etiquetas) mundo.appendChild(etiquetas);
-      if (asas) mundo.appendChild(asas);
-    } else {
-      mundo.insertBefore(aristas, nodos);
-      if (etiquetas) mundo.appendChild(etiquetas);
-      if (asas) mundo.appendChild(asas);
-    }
+    var orden = (encima ? [nodos, aristas] : [aristas, nodos]).concat([etiquetas, asas].filter(Boolean));
+    // Volver a poner una capa obliga a dibujar todo lo que tiene: solo si no está en su lugar.
+    var puestas = Array.from(mundo.children).filter(function (capa) { return orden.indexOf(capa) !== -1; });
+    if (puestas.every(function (capa, i) { return capa === orden[i]; })) return;
+    mundo.insertBefore(orden[0], orden[1]);
+    if (etiquetas) mundo.appendChild(etiquetas);
+    if (asas) mundo.appendChild(asas);
   }
 
   function quitarPreview(vista) {
@@ -2785,8 +2841,58 @@
     return true;
   }
 
-  function previsualizarResize() {
-    var r = resizeActivo;
+  /* El campo en que se escribe cambió de alto: lo que está debajo de él, el
+     borde de la tarjeta y sus líneas se recorren lo mismo, sin esperar a
+     salir del campo. */
+  function acomodarCampo(fo, alto) {
+    var vista = Arbol.Vista;
+    var grupo = fo.closest('.nodo');
+    var cuerpo = grupo && grupo.querySelector('.nodo-cuerpo');
+    var id = grupo && grupo.getAttribute('data-id');
+    var caja = id && vista.contexto.disposicion.get(id);
+    var dy = alto - parseFloat(fo.getAttribute('height'));
+    if (!cuerpo || !caja || !dy) return;
+    var y = parseFloat(fo.getAttribute('y'));
+    fo.setAttribute('height', alto);
+    Array.prototype.forEach.call(cuerpo.querySelectorAll('.edit-fo'), function (otro) {
+      var suya = parseFloat(otro.getAttribute('y'));
+      if (suya > y && !otro.classList.contains('edit-region-fo')) otro.setAttribute('y', suya + dy);
+    });
+    var region = cuerpo.querySelector('.edit-region');
+    if (region) {
+      var atributo = parseFloat(region.getAttribute('data-y')) > y ? 'data-y' : 'data-alto';
+      region.setAttribute(atributo, parseFloat(region.getAttribute(atributo)) + dy);
+    }
+    var esquina = cuerpo.querySelector('.edit-resize');
+    var minimo = parseFloat(esquina.getAttribute('data-h-min')) + dy;
+    esquina.setAttribute('data-h-min', minimo);
+    var tam = Arbol.Estado.editTamanos[id];
+    var antes = caja.alto;
+    var ahora = Math.max(minimo, (tam && tam.h) || 0);
+    previsualizarResize({
+      id: id, vista: vista, w: caja.ancho, h: antes, nw: caja.ancho, nh: ahora, soloAlto: true
+    });
+    Array.prototype.forEach.call(cuerpo.querySelectorAll('.edit-sigue-alto'), function (el) {
+      el.setAttribute('data-y', parseFloat(el.getAttribute('data-y')) + ahora - antes);
+    });
+    // Ya no es como se pintó: al salir del campo se pinta de nuevo.
+    grupo.removeAttribute('data-firma');
+    vista.dibujarAristas(id);
+  }
+
+  /* El alto que piden las etiquetas de un campo mientras se agregan o quitan. */
+  function acomodarChips(input) {
+    var wrap = input.closest('.edit-chips');
+    var fo = input.closest('foreignObject');
+    if (!wrap || !fo) return;
+    wrap.style.minHeight = '0';
+    var alto = Math.max(42, Math.ceil(wrap.offsetHeight) + 2);
+    wrap.style.minHeight = '';
+    acomodarCampo(fo, alto);
+  }
+
+  function previsualizarResize(cambio) {
+    var r = cambio || resizeActivo;
     if (!r || !r.vista) return;
     var g = r.vista.nodosDOM.get(r.id);
     if (!g) return;
@@ -2876,7 +2982,12 @@
         colocarRegion(region, 8, ry, w - 16, rh, region.getAttribute('data-etiqueta') || '');
       }
     }
-    Array.prototype.forEach.call(cuerpo.querySelectorAll('.edit-fo'), function (fo) {
+    var marco = cuerpo.querySelector('.nodo-marco');
+    if (marco) {
+      marco.setAttribute('width', w + 6);
+      marco.setAttribute('height', h + 6);
+    }
+    if (!r.soloAlto) Array.prototype.forEach.call(cuerpo.querySelectorAll('.edit-fo'), function (fo) {
       if (fo.classList && fo.classList.contains('edit-region-fo')) return;
       var x = parseFloat(fo.getAttribute('x'));
       if (isNaN(x)) x = PAD_X;
@@ -2897,8 +3008,8 @@
     resizeActivo.nh = Math.max(resizeActivo.hMin || 80, resizeActivo.h + dy);
     previsualizarResize();
     if (resizeActivo.vista) {
-      if (resizeActivo.vista.dibujarAristas) resizeActivo.vista.dibujarAristas();
-      dibujarAsas(resizeActivo.vista);
+      // Vuelve a dibujar también sus asas.
+      if (resizeActivo.vista.dibujarAristas) resizeActivo.vista.dibujarAristas(resizeActivo.id);
     }
     return true;
   }
@@ -2948,6 +3059,8 @@
     abrirPopupCampos: abrirPopupCampos,
     cerrarPopupCampos: cerrarPopupCampos,
     popupCamposAbierto: popupCamposAbierto,
+    acomodarCampo: acomodarCampo,
+    acomodarChips: acomodarChips,
     guardarFoco: guardarFoco,
     soltarFoco: soltarFoco,
     restaurarFoco: restaurarFoco,
@@ -2973,6 +3086,7 @@
     ordenarCapas: ordenarCapas,
     claveCampos: claveCampos,
     valorWidget: valorWidget,
+    hayCampoEnFoco: hayCampoEnFoco,
     quitarFocoCampos: quitarFocoCampos
   };
 

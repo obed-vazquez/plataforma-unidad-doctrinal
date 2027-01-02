@@ -15,6 +15,8 @@ self.addEventListener('fetch', (evento) => {
   if (direccion.origin !== location.origin && !LETRAS.includes(direccion.hostname)) return;
   // El audio pesa mucho, y el navegador lo pide por partes.
   if (direccion.pathname.endsWith('.mp3')) return;
+  // El permiso de la NVI no deja guardar su texto.
+  if (direccion.pathname.startsWith('/nvi/')) return;
   evento.respondWith(responder(evento));
 });
 

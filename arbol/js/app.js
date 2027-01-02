@@ -559,6 +559,7 @@
     pintarDefinicionesEn(dom.cuerpoDetalle);
     if (Arbol.Cuestionario) Arbol.Cuestionario.sincronizar(Estado);
     Router.escribir(Estado);
+    revisarAbierto();
   }
 
   /* Pestañas que piden más ancho: las dos que despliegan tablas y listas. */
@@ -2544,6 +2545,7 @@
   }
 
   function crecerCampoLocal(el) {
+    if (el && el.classList.contains('edit-chip-input')) Arbol.EditMode.acomodarChips(el);
     if (!el || el.tagName !== 'TEXTAREA') return;
     if (el.getAttribute('data-edit-arista')) return;
     var start = el.selectionStart;
@@ -2552,10 +2554,7 @@
     var h = Math.max(42, el.scrollHeight + 6);
     el.style.height = h + 'px';
     var fo = el.closest ? el.closest('foreignObject') : null;
-    if (fo) {
-      var prev = parseFloat(fo.getAttribute('height')) || 0;
-      if (h > prev) fo.setAttribute('height', h);
-    }
+    if (fo) Arbol.EditMode.acomodarCampo(fo, h);
     if (document.activeElement !== el && el.focus) {
       try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
       try {
@@ -3000,6 +2999,10 @@
       iniciarSumarOrigen(nodo.preguntaId);
     } else if (nodo.posturaId) {
       iniciarConvergerConPregunta(nodo.posturaId);
+    }
+    /* Con puntero, una línea lo sigue hasta el destino. Con el dedo no se ve nada hasta tocar. */
+    if (global.matchMedia('(hover: none)').matches) {
+      avisar(t(nodo.tipo === 'pregunta' ? 'tocaLaPostura' : 'tocaLaPregunta'), 4000);
     }
   }
 
@@ -3505,6 +3508,57 @@
     });
   }
 
+  /* ------------------------------------------- el botón de regresar ---- */
+
+  /* Lo que está abierto y cómo se cierra, de lo de abajo a lo de encima. El
+     botón de regresar cierra una cosa a la vez (compartido/atras.js). En el
+     Cuestionario, cada pregunta contestada cuenta: regresa a la anterior. */
+  function loAbierto() {
+    var abierto = [];
+    function si(esta, cerrar) { if (esta) abierto.push(cerrar); }
+    var Edicion = Arbol.EditMode;
+    var propuesta = document.querySelector('.udp-panel:not([hidden]) .udp-cerrar');
+    var ventana = document.querySelector('dialog[open]');
+    var herramientas = document.querySelector('ud-menu');
+
+    si(!dom.btnVolver.hidden, volverRecorrido);
+    if (Arbol.Cuestionario) abierto = abierto.concat(Arbol.Cuestionario.salidas(Estado));
+    si(Estado.panelAbierto, cerrarPanel);
+    si(propuesta, function () { propuesta.click(); });
+    // Lo escrito en una tarjeta se guarda al salir del campo.
+    si(Estado.divulgacion === 'edicion' && Edicion.hayCampoEnFoco(), function () { Edicion.quitarFocoCampos(); });
+    si(Edicion.hayEnlacePadre(), function () { Edicion.cancelarEnlacePadre(false); });
+    si(Edicion.popupCamposAbierto(), function () { Edicion.cerrarPopupCampos(); });
+    if (Arbol.Cuestionario) abierto = abierto.concat(Arbol.Cuestionario.encima());
+    si(hayMenuAbierto(), cerrarMenus);
+    si(ventana, function () { ventana.close(); });
+    si(!dom.dialogo.classList.contains('oculto'), function () { dom.dialogoCancelar.click(); });
+    si(herramientas && herramientas.abierta, function () { herramientas.abrir(false); });
+    return abierto;
+  }
+
+  var atiendeRegresar = false;
+  var revisionAbierto = null;
+
+  // También al final de cada refresco: la pregunta y el panel se pintan ahí.
+  function revisarAbierto() {
+    if (!atiendeRegresar || revisionAbierto) return;
+    revisionAbierto = global.setTimeout(function () {
+      revisionAbierto = null;
+      global.UnidadDoctrinal.atras.hay(loAbierto());
+    }, 0);
+  }
+
+  function atenderRegresar() {
+    atiendeRegresar = true;
+    global.UnidadDoctrinal.atras.usar();
+    global.UnidadDoctrinal.atras.limpiar();
+    ['click', 'pointerup', 'focusin', 'focusout', 'keyup', 'close', 'ud-lista'].forEach(function (tipo) {
+      global.addEventListener(tipo, revisarAbierto, true);
+    });
+    revisarAbierto();
+  }
+
   /* --------------------------------------------------------- arranque ---- */
 
   function recogerDOM() {
@@ -3732,6 +3786,7 @@
 
     sincronizarHojasRecorrido();
     refrescar();
+    atenderRegresar();
     arrancarMusica();
 
     // La URL manda sobre localStorage, y localStorage sobre el encuadre inicial.

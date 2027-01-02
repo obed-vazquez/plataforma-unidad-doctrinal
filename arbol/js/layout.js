@@ -637,24 +637,23 @@
     return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
   }
 
-  function aristasSeCruzan(aristaA, aristaB, tamanos, posiciones) {
+  function aristasSeCruzan(aristaA, aristaB) {
+    var sA = aristaA._sitio;
+    var sB = aristaB._sitio;
+    if (!sA.desde || !sA.hasta || !sB.desde || !sB.hasta) return false;
+    var ax = sA.desde.x + sA.medioDesde;
+    var bx = sA.hasta.x + sA.medioHasta;
+    var cx = sB.desde.x + sB.medioDesde;
+    var dx = sB.hasta.x + sB.medioHasta;
+    // Una queda entera a un lado de la otra: es lo más común y no hay cruce.
+    if (ax < bx ? (cx > bx && dx > bx) || (cx < ax && dx < ax)
+      : (cx > ax && dx > ax) || (cx < bx && dx < bx)) return false;
     if (aristaA.desde === aristaB.desde || aristaA.desde === aristaB.hasta
       || aristaA.hasta === aristaB.desde || aristaA.hasta === aristaB.hasta) return false;
-    var desdeA = posiciones.get(aristaA.desde);
-    var hastaA = posiciones.get(aristaA.hasta);
-    var desdeB = posiciones.get(aristaB.desde);
-    var hastaB = posiciones.get(aristaB.hasta);
-    if (!desdeA || !hastaA || !desdeB || !hastaB) return false;
-    var a = {
-      x: desdeA.x + tamanos.get(aristaA.desde).ancho / 2,
-      y: desdeA.y + tamanos.get(aristaA.desde).alto
-    };
-    var b = { x: hastaA.x + tamanos.get(aristaA.hasta).ancho / 2, y: hastaA.y };
-    var c = {
-      x: desdeB.x + tamanos.get(aristaB.desde).ancho / 2,
-      y: desdeB.y + tamanos.get(aristaB.desde).alto
-    };
-    var d = { x: hastaB.x + tamanos.get(aristaB.hasta).ancho / 2, y: hastaB.y };
+    var a = { x: ax, y: sA.desde.y + sA.alto };
+    var b = { x: bx, y: sA.hasta.y };
+    var c = { x: cx, y: sB.desde.y + sB.alto };
+    var d = { x: dx, y: sB.hasta.y };
     return orientacion(a, b, c) * orientacion(a, b, d) < 0
       && orientacion(c, d, a) * orientacion(c, d, b) < 0;
   }
@@ -663,9 +662,23 @@
      franja entre el nivel de su origen y el de su destino: si dos franjas no
      se traslapan no hay cruce posible, y compararlas era casi todo el tiempo
      del layout. Con nodos anclados (`rango` nulo) la altura ya no depende del
-     nivel, así que se comparan todos. */
-  function rivalesPorSegmento(segmentos, rango) {
-    if (!rango) return segmentos.map(function () { return segmentos; });
+     nivel: la franja es la que ocupa de verdad, y no cambia mientras las
+     cajas solo se mueven a los lados. */
+  function rivalesPorSegmento(segmentos, rango, tamanos, posiciones) {
+    if (!rango) {
+      var franjas = segmentos.map(function (seg) {
+        var desde = posiciones.get(seg.desde);
+        var hasta = posiciones.get(seg.hasta);
+        if (!desde || !hasta) return null;
+        var y = desde.y + tamanos.get(seg.desde).alto;
+        return { menor: Math.min(y, hasta.y), mayor: Math.max(y, hasta.y) };
+      });
+      return franjas.map(function (franja) {
+        return segmentos.filter(function (otro, i) {
+          return franja && franjas[i] && franjas[i].menor <= franja.mayor && franjas[i].mayor >= franja.menor;
+        });
+      });
+    }
     var porNivel = new Map();
     segmentos.forEach(function (seg) {
       for (var n = rango.get(seg.desde); n < rango.get(seg.hasta); n++) {
@@ -689,7 +702,7 @@
     var cruces = 0;
     segmentos.forEach(function (seg, i) {
       rivales[i].forEach(function (otro) {
-        if (otro._i > i && aristasSeCruzan(seg, otro, tamanos, posiciones)) cruces++;
+        if (otro._i > i && aristasSeCruzan(seg, otro)) cruces++;
       });
     });
     return cruces;
@@ -699,7 +712,7 @@
      recorrer todas las aristas cada vez que se evalúa un intercambio. Los
      segmentos no cambian de forma (solo su posición) mientras dura
      `reducirCruces`, así que el índice se construye una sola vez. */
-  function indiceSegmentosPorNodo(segmentos) {
+  function indiceSegmentosPorNodo(segmentos, tamanos, posiciones) {
     var indice = new Map();
     function agregar(id, seg) {
       var lista = indice.get(id);
@@ -708,6 +721,12 @@
     }
     segmentos.forEach(function (seg, i) {
       seg._i = i; // índice estable para no contar dos veces un mismo par
+      // Sus dos cajas a la mano: se consultan cientos de miles de veces.
+      seg._sitio = {
+        desde: posiciones.get(seg.desde), hasta: posiciones.get(seg.hasta),
+        medioDesde: tamanos.get(seg.desde).ancho / 2, medioHasta: tamanos.get(seg.hasta).ancho / 2,
+        alto: tamanos.get(seg.desde).alto
+      };
       agregar(seg.desde, seg);
       agregar(seg.hasta, seg);
     });
@@ -738,7 +757,7 @@
         var segB = segmentos[b];
         if (segB === segA) continue;
         if (relevanteIdx.has(segB._i) && segB._i < segA._i) continue; // ya contado desde el otro lado
-        if (aristasSeCruzan(segA, segB, tamanos, posiciones)) cruces++;
+        if (aristasSeCruzan(segA, segB)) cruces++;
       }
     }
     return cruces;
@@ -760,8 +779,8 @@
      que el usuario haya fijado. El intercambio respeta anchos: un swap de
      x crudo entre cajas distintas reintroducía solapes. */
   function reducirCruces(segmentos, porRango, tamanos, posiciones, fijados, rango) {
-    var indice = indiceSegmentosPorNodo(segmentos);
-    var rivales = rivalesPorSegmento(segmentos, rango);
+    var indice = indiceSegmentosPorNodo(segmentos, tamanos, posiciones);
+    var rivales = rivalesPorSegmento(segmentos, rango, tamanos, posiciones);
     var actual = contarCruces(segmentos, rivales, tamanos, posiciones);
     for (var pasada = 0; pasada < 12; pasada++) {
       var cambio = false;
@@ -809,8 +828,8 @@
      No cambia el orden ni solapa; solo se queda con un lugar que baje los
      cruces y, entre los que empatan, con el más cercano. */
   function deslizarParaDescruzar(segmentos, filas, tamanos, posiciones, fijados, rango) {
-    var indice = indiceSegmentosPorNodo(segmentos);
-    var rivales = rivalesPorSegmento(segmentos, rango);
+    var indice = indiceSegmentosPorNodo(segmentos, tamanos, posiciones);
+    var rivales = rivalesPorSegmento(segmentos, rango, tamanos, posiciones);
     function crucesDe(segs) {
       return contarCrucesLocal(segs, rivales, tamanos, posiciones);
     }
@@ -882,11 +901,13 @@
       filas.forEach(function (fila) {
         var previos = [];
         fila.forEach(function (id) {
-          var destinos = salidas.get(id).map(function (h) { return lugar.get(h); });
-          destinos.forEach(function (d) {
-            previos.forEach(function (p) { if (p > d) total++; });
-          });
-          previos = previos.concat(destinos);
+          var destinos = salidas.get(id);
+          var antes = previos.length;
+          for (var i = 0; i < destinos.length; i++) {
+            var d = lugar.get(destinos[i]);
+            for (var p = 0; p < antes; p++) { if (previos[p] > d) total++; }
+            previos.push(d);
+          }
         });
       });
       return total;
@@ -1027,6 +1048,8 @@
     return (orden[medio - 1] + orden[medio]) / 2;
   }
 
+  var ultimoOrden = null;
+
   function calcular(grafo, visibles, aristasIds, tamanos, fijados) {
     var salidas = new Map();
     var entradas = new Map();
@@ -1126,7 +1149,11 @@
       fila.forEach(function (id, indice) { mapa.set(id, indice); });
       return mapa;
     }
-    for (var paso = 0; paso < 32; paso++) {
+    /* El orden de cada fila depende solo de qué tarjetas hay y cómo se conectan,
+       no de su tamaño: agregar un campo o escribir en él no lo cambia. */
+    var conexiones = JSON.stringify([porRango, Array.from(salidas), Array.from(entradas)]);
+    var ordenSabido = ultimoOrden && ultimoOrden.conexiones === conexiones;
+    for (var paso = 0; paso < 32 && !ordenSabido; paso++) {
       var haciaAbajo = paso % 2 === 0;
       for (var nivel = 1; nivel <= maxRango; nivel++) {
         var r2 = haciaAbajo ? nivel : maxRango - nivel;
@@ -1149,8 +1176,16 @@
       }
     }
 
-    var filasPorRamas = ordenarPorRamas(porRango, salidas, entradas, rango);
-    if (filasPorRamas) porRango = filasPorRamas;
+    if (ordenSabido) {
+      porRango = ultimoOrden.filas.map(function (fila) { return fila.slice(); });
+    } else {
+      var filasPorRamas = ordenarPorRamas(porRango, salidas, entradas, rango);
+      if (filasPorRamas) porRango = filasPorRamas;
+      ultimoOrden = {
+        conexiones: conexiones,
+        filas: porRango.map(function (fila) { return fila.slice(); })
+      };
+    }
 
     var posiciones = new Map();
     visibles.forEach(function (id) { posiciones.set(id, { x: 0, y: 0 }); });

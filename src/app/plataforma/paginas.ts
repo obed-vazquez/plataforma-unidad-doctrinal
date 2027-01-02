@@ -30,12 +30,12 @@ export const PAGINAS: Record<string, Pagina> = {
     direccion: '/bible',
     imagen: 'biblia',
     es: {
-      titulo: 'Biblia | Unidad Doctrinal',
+      titulo: 'Truth and Bible | Unidad Doctrinal',
       descripcion:
         'Lee, busca, compara, resalta y anota la Biblia, con los estudios, la historia y las posturas que se conectan con cada versículo.',
     },
     en: {
-      titulo: 'Bible | Unidad Doctrinal',
+      titulo: 'Truth and Bible | Unidad Doctrinal',
       descripcion:
         'Read, search, compare, highlight and take notes on the Bible, with the studies, history and postures connected to each verse.',
     },

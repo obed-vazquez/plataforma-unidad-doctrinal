@@ -18,7 +18,8 @@ export function direccionWeb(texto: string): string | null {
 
 function enLinea(texto: string): string {
   const enlaces: string[] = [];
-  const conMarcas = texto.replace(/\[([^\]]+)\]\((\S+?)\)/g, (todo, nombre: string, direccion: string) => {
+  const conMarcas = texto.replace(/\[([^\]]+)\]\((\S+?)\)|<(https?:\/\/[^\s<>]+)>/g, (todo, nombre: string, direccion: string, sola?: string) => {
+    if (sola) [nombre, direccion] = [sola, sola];
     const web = direccionWeb(direccion);
     if (!web) return todo;
     enlaces.push(`<a href="${escapar(web)}" target="_blank" rel="noopener nofollow">${formato(nombre)}</a>`);
@@ -32,6 +33,9 @@ const formato = (texto: string) =>
     .replace(/\\([*_\\[\]#>-])/g, (_, c: string) => `&#${c.charCodeAt(0)};`)
     .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(\S(?:.*?\S)?)\*/g, '<em>$1</em>');
+
+/** Unos renglones para ponerlos en medio de lo que ya está escrito, sin abrir un párrafo. */
+export const aRenglones = (markdown: string): string => markdown.split(/\n+/).map(enLinea).join('<br>');
 
 export function aHtml(markdown: string): string {
   const salida: string[] = [];

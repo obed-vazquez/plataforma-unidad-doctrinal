@@ -13,8 +13,11 @@ const MARGEN = 12;
 const ARRIBA = 72;
 /** Entre la nota y los controles de lo elegido. */
 const SEPARACION = 8;
-/** Lo que mide la esquina de donde el navegador deja estirar la ventana. */
-const ESQUINA = 22;
+/** Lo más chica que puede quedar. */
+const MENOR = { ancho: 320, alto: 240 };
+/** De dónde se estira: las orillas y las esquinas, por su punto cardinal. */
+const LADOS = ['n', 's', 'e', 'o', 'ne', 'no', 'se', 'so'] as const;
+type Lado = (typeof LADOS)[number];
 
 /**
  * La nota que se escribe, en una ventana que se abre pegada a los controles de lo elegido, y que se
@@ -27,13 +30,17 @@ const ESQUINA = 22;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (nota(); as nota) {
-      <section #ventana class="ventana" role="dialog" [class.pegada]="!sitio()" [attr.aria-label]="titulo()" (pointerdown)="alEstirar($event)"
+      <section #ventana class="ventana" role="dialog" [class.pegada]="!sitio()" [class.estirada]="!!medida()" [attr.aria-label]="titulo()"
+               [style.width.px]="medida()?.ancho" [style.height.px]="medida()?.alto"
                [style.left.px]="sitio()?.x ?? pegada().x" [style.top.px]="sitio()?.y" [style.bottom.px]="sitio() ? null : pegada().abajo" [style.max-height.px]="sitio() ? null : pegada().alto">
+        @for (lado of LADOS; track lado) {
+          <i class="tirador" [attr.data-lado]="lado" (pointerdown)="estirar(lado, $event)" (dblclick)="estudio.cambiar({ ventana: null })"></i>
+        }
         <app-asa de="nota" />
         <header [title]="t().moverVentana" (pointerdown)="tomar($event)">
           <app-trazo [n]="nota.titulo ? 'topico' : 'nota'" />
           <h3>{{ titulo() }}</h3>
-          <button type="button" class="ud-boton" [title]="t().cancelar" [attr.aria-label]="t().cancelar" (click)="l.cancelarNota()"><app-trazo n="cerrar" /></button>
+          <button type="button" class="ud-boton" [title]="t().cerrar" [attr.aria-label]="t().cerrar" (click)="l.cerrarNota()"><app-trazo n="cerrar" /></button>
         </header>
         <app-editor [id]="nota.id" />
       </section>
@@ -44,7 +51,10 @@ const ESQUINA = 22;
 export class NotaAbierta {
   protected readonly l = inject(Lectura);
   protected readonly t = inject(Idioma).textos(TEXTOS);
-  private readonly estudio = inject(Estudio);
+  protected readonly estudio = inject(Estudio);
+  protected readonly LADOS = LADOS;
+  /** Lo que mide si se estiró; así se abre también la siguiente. */
+  protected readonly medida = computed(() => this.estudio.datos().ventana);
   private readonly idioma = inject(Idioma).actual;
   private readonly ventana = viewChild<ElementRef<HTMLElement>>('ventana');
 
@@ -101,30 +111,44 @@ export class NotaAbierta {
     });
   }
 
-  /** Deja de estar pegada, en el mismo lugar en que se ve. */
-  private despegar(): void {
-    const caja = this.ventana()!.nativeElement.getBoundingClientRect();
-    this.sitio.set({ x: caja.left / this.escala(), y: caja.top / this.escala() });
-  }
-
-  /** Al estirarla de la esquina, lo que no se mueve es lo de arriba. */
-  protected alEstirar({ clientX, clientY }: PointerEvent): void {
-    const { right, bottom } = this.ventana()!.nativeElement.getBoundingClientRect();
-    if (!this.l.telefono() && right - clientX < ESQUINA && bottom - clientY < ESQUINA) this.despegar();
-  }
-
   private escala(): number {
     return this.estudio.ajustes().pagina / 100;
   }
 
+  /** Dónde se ve ahora, en las medidas de la ventana. */
+  private caja(): { x: number; y: number; ancho: number; alto: number } {
+    const escala = this.escala();
+    const { left, top, width, height } = this.ventana()!.nativeElement.getBoundingClientRect();
+    return { x: left / escala, y: top / escala, ancho: width / escala, alto: height / escala };
+  }
+
   protected tomar(evento: PointerEvent): void {
     if (this.l.telefono() || (evento.target as Element).closest('button')) return;
+    const { x, y } = this.caja();
+    this.seguir(evento, (dx, dy) => this.poner(x + dx, y + dy));
+  }
+
+  /** Se estira de una orilla o de una esquina; lo del otro lado no se mueve. */
+  protected estirar(lado: Lado, evento: PointerEvent): void {
+    const { x, y, ancho, alto } = this.caja();
+    const escala = this.escala();
+    const [derecha, abajo] = [x + ancho, y + alto];
+    const entre = (menor: number, valor: number, mayor: number) => Math.max(menor, Math.min(valor, mayor));
+    this.seguir(evento, (dx, dy) => {
+      const izquierda = lado.endsWith('o') ? entre(MARGEN, x + dx, derecha - MENOR.ancho) : x;
+      const arriba = lado.startsWith('n') ? entre(MARGEN, y + dy, abajo - MENOR.alto) : y;
+      const hastaX = lado.endsWith('e') ? entre(x + MENOR.ancho, derecha + dx, innerWidth / escala - MARGEN) : derecha;
+      const hastaY = lado.startsWith('s') ? entre(y + MENOR.alto, abajo + dy, innerHeight / escala - MARGEN) : abajo;
+      this.sitio.set({ x: izquierda, y: arriba });
+      this.estudio.cambiar({ ventana: { ancho: Math.round(hastaX - izquierda), alto: Math.round(hastaY - arriba) } });
+    });
+  }
+
+  private seguir(evento: PointerEvent, alMover: (dx: number, dy: number) => void): void {
+    if (evento.button) return;
     evento.preventDefault();
     const escala = this.escala();
-    const caja = this.ventana()!.nativeElement.getBoundingClientRect();
-    const { x, y } = this.sitio() ?? { x: caja.left / escala, y: caja.top / escala };
-    const mover = ({ clientX, clientY }: PointerEvent) =>
-      this.poner(x + (clientX - evento.clientX) / escala, y + (clientY - evento.clientY) / escala);
+    const mover = ({ clientX, clientY }: PointerEvent) => alMover((clientX - evento.clientX) / escala, (clientY - evento.clientY) / escala);
     const soltar = () => {
       document.removeEventListener('pointermove', mover);
       document.removeEventListener('pointerup', soltar);
@@ -138,8 +162,7 @@ export class NotaAbierta {
   /** Nunca se sale de la pantalla. */
   private poner(x: number, y: number): void {
     const escala = this.escala();
-    const caja = this.ventana()!.nativeElement.getBoundingClientRect();
-    const [ancho, alto] = [caja.width / escala, caja.height / escala];
+    const { ancho, alto } = this.caja();
     this.sitio.set({
       x: Math.max(MARGEN, Math.min(x, innerWidth / escala - ancho - MARGEN)),
       y: Math.max(MARGEN, Math.min(y, innerHeight / escala - Math.min(alto, 120) - MARGEN)),

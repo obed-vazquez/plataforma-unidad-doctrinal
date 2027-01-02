@@ -709,6 +709,13 @@
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .control-lienzo.cerca .control-lienzo-visual { transform: scale(1); }
+.control-lienzo-zona { fill: transparent; }
+
+/* Con el dedo no hay un puntero que se acerque: están siempre a la vista, y un poco más grandes. */
+@media (hover: none) {
+  .control-lienzo, .control-lienzo.cerca { opacity: 1; pointer-events: all; }
+  .control-lienzo .control-lienzo-visual, .control-lienzo.cerca .control-lienzo-visual { transform: scale(1.25); }
+}
 
 .liga-mas-caja {
   fill: var(--superficie-solida, #131a25);

@@ -4,7 +4,7 @@ import { COMUNIDAD, PASAJES_DE } from '../datos/comunidad';
 import { Estudio } from '../estudio';
 import { citaDe } from '../modelo/libros';
 import { sinFormato } from '../modelo/markdown';
-import { VERSIONES, nombreDe } from '../modelo/versiones';
+import { Base, VERSIONES, Version, nombreDe } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
 
 /** Quién lee las notas nuevas, y las notas ajenas que se bloquearon al reportarlas. */
@@ -55,7 +55,7 @@ export class Configuracion {
 }
 
 /** Lo que acompaña al texto y tampoco es de la plataforma. */
-const DE_APOYO = [
+const DE_APOYO: { que: Record<IdiomaPlataforma, string>; licencia: Version['licencia']; base?: Base; creditos: NonNullable<Version['creditos']> }[] = [
   {
     que: { es: 'Referencias entre versículos', en: 'Cross-references' },
     licencia: { es: 'CC BY', en: 'CC BY' },
@@ -91,6 +91,7 @@ const DE_APOYO = [
             <li>
               <b>{{ fuente.que[idioma()] }}</b>
               <span>{{ fuente.licencia[idioma()] }}.</span>
+              @if (fuente.base; as base) { <span>{{ t().bases[base].seTradujo }}.</span> }
               @for (credito of fuente.creditos; track credito.direccion) { <a [href]="credito.direccion" target="_blank" rel="noopener">{{ credito.nombre }}</a> }
             </li>
           }
@@ -103,12 +104,13 @@ export class Fuentes {
   protected readonly t = inject(Idioma).textos(TEXTOS);
   protected readonly idioma = inject(Idioma).actual;
 
-  protected readonly grupos = computed(() => [
+  protected readonly grupos = computed((): { titulo: string; fuentes: typeof DE_APOYO }[] => [
     ...(['es', 'en', 'original'] as const).map((lengua) => ({
       titulo: this.t().idiomas[lengua],
       fuentes: VERSIONES.filter(({ idioma }) => idioma === lengua).map((version) => ({
         que: { es: nombreDe(version, 'es'), en: nombreDe(version, 'en') },
         licencia: version.licencia,
+        base: version.base,
         creditos: version.creditos ?? [],
       })),
     })),

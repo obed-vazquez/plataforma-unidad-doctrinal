@@ -150,7 +150,9 @@
     var consulta = construir(estado, false);
     var destino = global.location.pathname + (consulta ? '?' + consulta : '');
     try {
-      global.history.replaceState(null, '', destino);
+      // Sin perder lo que el paso sabe de lo que está abierto (compartido/atras.js).
+      if (global.UnidadDoctrinal && global.UnidadDoctrinal.atras) global.UnidadDoctrinal.atras.poner(destino);
+      else global.history.replaceState(null, '', destino);
     } catch (error) {
       /* file:// en algunos navegadores: se ignora sin romper la sesión. */
     }

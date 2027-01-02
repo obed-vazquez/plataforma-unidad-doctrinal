@@ -188,6 +188,17 @@ export class NavigationService {
     else this.home();
   }
 
+  /** For the back button: how to leave each level the visitor is in, from the outermost to the innermost. */
+  readonly exits = computed<(() => void)[]>(() => {
+    const path = this.path();
+    return path.map((_, i) => () => {
+      // after a link, the way back is to where it was followed
+      if (i === path.length - 1 && this.returnTo()?.arrived) this.goBack();
+      else if (i) this.goTo(path[i - 1].id);
+      else this.home();
+    });
+  });
+
   next(): void {
     this.step(1);
   }

@@ -7,7 +7,7 @@ import { Propuestas } from '../plataforma/propuestas';
 import { DatosDeRevision, momento, ultimaMadrugada } from './datos';
 import { TEXTOS } from './textos';
 
-/** Donde entra quien revisa: propuestas, documentos, traducciones y notas reportadas, cada uno en su dirección. */
+/** Donde entra quien revisa: propuestas, documentos, traducciones, notas reportadas y tópicos, cada uno en su dirección. */
 @Component({
   selector: 'app-revision',
   imports: [Barra, RouterLink, RouterLinkActive, RouterOutlet],
@@ -31,6 +31,7 @@ export class Revision {
     { ruta: '/review/documents', nombre: this.t().documentos, cuantas: this.datos.porDecidir() },
     { ruta: '/review/translations', nombre: this.t().traducciones, cuantas: 0 },
     { ruta: '/review/notes', nombre: this.t().notas, cuantas: this.reportes.porRevisar() },
+    { ruta: '/review/topics', nombre: this.t().topicos, cuantas: 0 },
   ]);
 
   protected ponRevision(si: boolean): void {

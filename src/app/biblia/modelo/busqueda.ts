@@ -41,7 +41,8 @@ export interface Modo {
 /** Lo que se busca, ya preparado: cada expresión tiene que estar para que haya un hallazgo. */
 export type Consulta = RegExp[];
 
-const literal = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Para buscar lo escrito tal cual, y no como expresión regular. */
+export const literal = (texto: string): string => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Separa por los espacios que no están dentro de un paréntesis o de unos corchetes. */
 function separar(busqueda: string): string[] {
@@ -101,6 +102,12 @@ function unir(partes: { desde: number; hasta: number }[]): { desde: number; hast
     else juntas.push({ ...parte });
   }
   return juntas;
+}
+
+/** Dónde está cada palabra de lo que se buscó, aunque no estén todas: para lo que encontró otro buscador. */
+export function palabrasEn(llano: string, busqueda: string): { desde: number; hasta: number }[] {
+  const palabras = palabrasDe(sinAcentos(busqueda)).filter(({ desde, hasta }) => hasta - desde > 2);
+  return unir(palabras.flatMap((palabra) => partesDe(llano, new RegExp(`(?<![\\p{L}\\p{N}])${literal(palabra.llana)}`, 'giu'))));
 }
 
 /**

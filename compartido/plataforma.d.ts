@@ -111,6 +111,14 @@ interface PropuestasPlataforma {
 interface Window {
   UnidadDoctrinal: {
     propuestas: PropuestasPlataforma;
+    /** El botón de regresar cierra primero lo que está abierto (atras.js). */
+    atras: {
+      usar(): () => void;
+      hay(abiertas: (() => void)[]): void;
+      poner(direccion: string): void;
+      alAbrir(abrir: () => Promise<unknown>): Promise<void>;
+      limpiar(): void;
+    };
     publicada: boolean;
     direcciones: Record<IdHerramienta, string>;
     /** Las del menú, en su orden. */

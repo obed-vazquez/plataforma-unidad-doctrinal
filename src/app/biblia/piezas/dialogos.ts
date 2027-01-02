@@ -191,7 +191,7 @@ export class CargarVersion {
   }
 }
 
-/** Desde qué edad se puede tener una cuenta sin la autorización de la madre, el padre o el tutor. */
+/** Desde qué edad se puede tener una cuenta. */
 const EDAD_MINIMA = 16;
 
 function edadDe(nacimiento: string): number {
@@ -201,7 +201,7 @@ function edadDe(nacimiento: string): number {
   return hoy.getFullYear() - anio - (yaCumplio ? 0 : 1);
 }
 
-/** Entrar, crear una cuenta y administrarla. Sin servidor, la contraseña no se comprueba, no se guarda ni se envía. */
+/** Entrar y crear una cuenta, solo con Google, y administrarla. */
 @Component({
   selector: 'app-cuenta',
   imports: [Trazo],
@@ -231,24 +231,12 @@ function edadDe(nacimiento: string): number {
           <input #nacio type="date" autocomplete="bday" min="1900-01-01" [max]="hoy" [value]="nacimiento()" (change)="nacimiento.set(nacio.value)"></label>
       }
       @if (creando() && esMenor()) {
-        <form class="formulario" (submit)="$event.preventDefault(); pedirAutorizacion()">
-          <p>{{ t().necesitaAutorizacion }}</p>
-          <label class="campo"><span>{{ t().correoDelTutor }}</span><input type="email" autocomplete="off" required></label>
-          <button type="submit" class="boton principal chico ancho-completo">{{ t().pedirAutorizacion }}</button>
-          <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'terminos' })">{{ t().cuentasDeMenores }}</button>
-        </form>
+        <p role="status">{{ t().menoresTodaviaNo }}</p>
       } @else {
         @if (creando()) {
           <label class="aceptar"><input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())"><span>{{ t().aceptoTerminos }} <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'terminos' })">{{ t().leerlos }}</button></span></label>
         }
         <button type="button" class="boton principal ancho-completo con-google" [disabled]="creando() && !puedeCrear()" (click)="entrar()"><app-trazo n="google" />{{ t().conGoogle }}</button>
-        <p class="o-bien"><span>{{ t().oConTuCorreo }}</span></p>
-        <form class="formulario" (submit)="$event.preventDefault(); entrar(correo.value)">
-          <label class="campo"><span>{{ t().correo }}</span><input #correo type="email" autocomplete="username" required></label>
-          <label class="campo"><span>{{ t().contrasena }}</span><input type="password" [autocomplete]="creando() ? 'new-password' : 'current-password'" required>
-            @if (!creando()) { <small>{{ t().olvideContrasena }}</small> }</label>
-          <button type="submit" class="boton borde chico ancho-completo" [disabled]="creando() && !puedeCrear()">{{ creando() ? t().crearCuenta : t().entrar }}</button>
-        </form>
       }
     }
   `,
@@ -261,7 +249,7 @@ export class Cuenta {
 
   protected readonly creando = signal(false);
   protected readonly acepta = signal(false);
-  /** Solo se usa aquí para saber si hace falta una autorización: no se guarda. */
+  /** Solo se usa aquí para comprobar la edad: no se guarda. */
   protected readonly nacimiento = signal('');
   protected readonly hoy = new Date().toISOString().slice(0, 10);
   protected readonly esMenor = computed(() => !!this.nacimiento() && edadDe(this.nacimiento()) < EDAD_MINIMA);
@@ -271,14 +259,9 @@ export class Cuenta {
     return dialogo?.tipo === 'cuenta' ? dialogo.motivo : undefined;
   });
 
-  protected entrar(correo = CUENTA_INICIAL.correo): void {
-    this.estudio.cambiar({ cuenta: { nombre: '', correo } });
+  protected entrar(): void {
+    this.estudio.cambiar({ cuenta: { nombre: '', correo: CUENTA_INICIAL.correo } });
     this.l.dialogo.set(null);
-  }
-
-  /** La cuenta de un menor no existe hasta que la autoriza su madre, su padre o su tutor. */
-  protected pedirAutorizacion(): void {
-    this.l.dialogo.set({ tipo: 'aviso', titulo: this.t().autorizacionPedida, texto: this.t().autorizacionPedidaTexto });
   }
 
   protected salir(): void {
@@ -384,7 +367,7 @@ export class Limpiar {
             @case ('copia') {
               <app-formato-copia />
               <footer>
-                @if (l.elegidos().length) { <button type="button" class="boton principal chico" (click)="copiar()"><app-trazo n="copiar" />{{ t().copiar }}</button> }
+                @if (l.elegidos().length && !l.editando()) { <button type="button" class="boton principal chico" (click)="copiar()"><app-trazo n="copiar" />{{ t().copiar }}</button> }
                 @else { <button type="button" class="boton principal chico" (click)="cerrar()">{{ t().listo }}</button> }
               </footer>
             }

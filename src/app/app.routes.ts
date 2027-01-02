@@ -53,6 +53,10 @@ export const rutas: Routes = [
         path: 'notes',
         loadComponent: () => import('./revision/notas/notas').then((m) => m.NotasReportadas),
       },
+      {
+        path: 'topics',
+        loadComponent: () => import('./revision/temas/temas').then((m) => m.TemasSugeridos),
+      },
     ],
   },
   {

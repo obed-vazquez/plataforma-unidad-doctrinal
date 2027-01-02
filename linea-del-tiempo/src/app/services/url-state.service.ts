@@ -88,7 +88,7 @@ export class UrlStateService {
           .join('&');
         if (query !== this.lastQuery) {
           this.lastQuery = query;
-          this.location.replaceState('/timeline', query);
+          window.UnidadDoctrinal.atras.poner(this.location.prepareExternalUrl(query ? `/timeline?${query}` : '/timeline'));
         }
       });
     }, { injector: this.injector });

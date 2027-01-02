@@ -25,11 +25,15 @@ export const enMegas = (bytes: number): string => `${(bytes / 1048576).toFixed(b
         @let legible = legibles.includes(version);
         @let abierta = l.versiones().includes(version.id);
         <li [class.elegida]="abierta" [class.pendiente]="!legible">
+          <button type="button" class="opcion" [disabled]="!legible" [attr.aria-pressed]="abierta" (click)="elegir(version)">
+            <b>{{ version.sigla }}</b><span>{{ nombreDe(version, idioma()) }}</span>
+            <small>@if (!legible) { {{ t().todaviaNo }} } @else { {{ version.resumen[idioma()] }}@if (version.base; as base) { · {{ t().bases[base].nombre }}} }</small>
+          </button>
+          @if (legible) {
+            <button type="button" class="siempre" [attr.aria-pressed]="l.preferida() === version.id" (click)="estudio.cambiar({ preferida: version.id })">{{ t().porDefecto }}</button>
+          }
           <div class="de-version">
-            <button type="button" class="opcion" [disabled]="!legible" [attr.aria-pressed]="abierta" (click)="elegir(version)">
-              <b>{{ version.sigla }}</b><span>{{ nombreDe(version, idioma()) }}</span>
-            </button>
-            @if (legible && version.strong) {
+            @if (legible && l.tieneStrong(version.id) && !l.enLinea()) {
               <button type="button" class="mas-strong" title="Strong" [attr.aria-pressed]="l.strongEn(version.id)" [attr.aria-label]="t().conStrong(l.strongEn(version.id))" (click)="conStrong(version)">+</button>
             }
             @if (legible) {
@@ -38,12 +42,6 @@ export const enMegas = (bytes: number): string => `${(bytes / 1048576).toFixed(b
                       [attr.aria-label]="abierta ? t().quitarDelParalelo(version.sigla) : t().agregarAlLado(version.sigla)" (click)="alternar(version)"><app-trazo [n]="abierta ? 'bien' : 'alLado'" /></button>
             }
           </div>
-          <p class="resumen">
-            <span>{{ legible ? version.resumen[idioma()] : t().todaviaNo }}</span>
-            @if (legible) {
-              <button type="button" class="siempre" [attr.aria-pressed]="l.preferida() === version.id" (click)="estudio.cambiar({ preferida: version.id })"><app-trazo n="bien" />{{ t().porDefecto }}</button>
-            }
-          </p>
         </li>
       }
     </ul>

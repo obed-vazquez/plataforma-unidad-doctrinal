@@ -3,41 +3,24 @@ import { Idioma } from '../../plataforma/idioma';
 import { Biblioteca } from '../biblioteca';
 import { Estudio } from '../estudio';
 import { Lectura } from '../lectura';
-import { Pasaje, citaDe, deClave } from '../modelo/libros';
+import { citaDe, deClave } from '../modelo/libros';
 import { TEXTOS } from '../textos';
-import { Asa } from './asa';
 import { colocarJunto } from './colocar';
-import { Trazo } from './trazo';
 
-interface Referencia {
-  pasaje: Pasaje;
-  cita: string;
-  texto: string;
-}
-
-/** Las referencias de un versículo, junto a la marca que se tocó. */
+/**
+ * Las citas de las referencias de un versículo, al señalar su marca con el puntero o al llegar a ella con
+ * el teclado. El puntero puede pasar al globo, que se cierra al alejarse o con Escape. Con un clic en la
+ * marca se abre el panel, donde se leen.
+ */
 @Component({
   selector: 'app-globo',
-  imports: [Asa, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (l.globo()) {
-      <div #caja class="globo" role="dialog" [attr.aria-label]="titulo()">
-        <app-asa de="menu" />
-        <header>
-          <h2>{{ titulo() }}</h2>
-          <button type="button" class="ud-boton" [title]="t().cerrar" [attr.aria-label]="t().cerrar" (click)="l.globo.set(null)"><app-trazo n="cerrar" /></button>
-        </header>
-        <ul>
-          @for (referencia of referencias.value(); track referencia.cita) {
-            <li>
-              <button type="button" (click)="l.seguir(referencia.pasaje, l.version())">
-                <b>{{ referencia.cita }}</b>
-                <span>{{ referencia.texto }}</span>
-              </button>
-            </li>
-          }
-        </ul>
+    @if (l.globo() && citas.value()?.length) {
+      <div #caja class="globo" role="group" [attr.aria-label]="t().referencias" (pointerenter)="l.seguirEnElGlobo()" (pointerleave)="l.pasarPorReferencias(null)">
+        @for (cita of citas.value(); track cita.cita) {
+          <button type="button" tabindex="-1" (click)="l.seguir(cita.pasaje, l.version(), l.globo()?.clave)">{{ cita.cita }}</button>
+        }
       </div>
     }
   `,
@@ -50,34 +33,22 @@ export class Globo {
   private readonly estudio = inject(Estudio);
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
 
-  protected readonly titulo = computed(() => {
-    const globo = this.l.globo();
-    return globo ? this.t().referenciasDe(citaDe(deClave(globo.clave), this.idioma())) : '';
-  });
+  private readonly clave = computed(() => this.l.globo()?.clave);
 
-  /** Cada referencia con su texto, en la versión que se lee. */
-  protected readonly referencias = resource({
+  protected readonly citas = resource({
     params: () => {
-      const globo = this.l.globo();
-      return globo ? { clave: globo.clave, version: this.l.version(), idioma: this.idioma() } : undefined;
+      const clave = this.clave();
+      return clave ? { clave, idioma: this.idioma() } : undefined;
     },
-    loader: async ({ params: { clave, version, idioma } }): Promise<Referencia[]> => {
-      const pasajes = await this.biblioteca.referencias(deClave(clave));
-      return Promise.all(
-        pasajes.map(async (pasaje) => {
-          const textos = await Promise.all(pasaje.versiculos.map((n) => this.biblioteca.texto(version, pasaje, n)));
-          return { pasaje, cita: citaDe(pasaje, idioma), texto: textos.join(' ') };
-        }),
-      );
-    },
+    loader: async ({ params: { clave, idioma } }) =>
+      (await this.biblioteca.referencias(deClave(clave))).map((pasaje) => ({ pasaje, cita: citaDe(pasaje, idioma, true) })),
   });
 
   constructor() {
-    // Cambia de tamaño cuando llegan los textos.
     afterRenderEffect(() => {
       const caja = this.caja()?.nativeElement;
       const globo = this.l.globo();
-      this.referencias.value();
+      this.citas.value();
       if (caja && globo) colocarJunto(caja, globo.ancla, this.estudio.ajustes().pagina);
     });
   }

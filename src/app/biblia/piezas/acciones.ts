@@ -4,6 +4,7 @@ import { Estudio } from '../estudio';
 import { Lectura, SE_COMPARTE } from '../lectura';
 import { versionDe } from '../modelo/versiones';
 import { TEXTOS } from '../textos';
+import { Voz } from '../voz';
 import { Topicos } from './topicos';
 import { Trazo } from './trazo';
 
@@ -15,7 +16,7 @@ const recortar = (texto: string, largo: number) => (texto.length > largo ? `${te
   imports: [Topicos, Trazo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (l.elegidos().length) {
+    @if (l.elegidos().length && !l.enLinea()) {
       <div class="acciones" role="toolbar" [attr.aria-label]="t().acciones" (mousedown)="alPresionar($event)">
         <div class="que">
           <b>{{ l.cita() }}</b>
@@ -62,16 +63,21 @@ const recortar = (texto: string, largo: number) => (texto.length > largo ? `${te
           }
         </div>
 
+        <!-- En el teléfono van sin su nombre, en el mismo renglón que los colores. -->
         <div class="hacer">
-          <!-- Con la nota abierta, el mismo botón la cancela. -->
-          <button type="button" class="ud-boton" [title]="l.editando() ? t().cancelarNota : ''" [attr.aria-pressed]="!!l.editando()" (click)="l.editando() ? l.cancelarNota() : l.anotar()"><app-trazo n="nota" /><span>{{ t().nota }}</span></button>
-          <button type="button" class="ud-boton" [attr.aria-expanded]="conTopicos()" (click)="alternarTopicos()"><app-trazo n="topico" /><span>{{ t().topico }}</span></button>
+          @if (voz.tiene(l.elegidos()[0])) {
+            <button type="button" class="ud-boton" [title]="t().leerEnVozAlta" [attr.aria-label]="t().leerEnVozAlta" (click)="voz.leerDesde(l.elegidos()[0])"><app-trazo n="voz" /></button>
+          }
+          <!-- Con la nota abierta, el mismo botón la cierra. -->
+          <button type="button" class="ud-boton" [title]="l.editando() ? t().cerrarNota : t().nota" [attr.aria-label]="l.editando() ? t().cerrarNota : t().nota" [attr.aria-pressed]="!!l.editando()" (click)="l.editando() ? l.cerrarNota() : l.anotar()"><app-trazo n="nota" /><span>{{ t().nota }}</span></button>
+          <button type="button" class="ud-boton" [title]="t().topico" [attr.aria-label]="t().topico" [attr.aria-expanded]="conTopicos()" (click)="alternarTopicos()"><app-trazo n="topico" /><span>{{ t().topico }}</span></button>
           <span class="doble">
-            <button type="button" class="ud-boton" (click)="l.copiar()"><app-trazo n="copiar" /><span>{{ t().copiar }}</span></button>
+            <button type="button" class="ud-boton" [title]="t().copiar" [attr.aria-label]="t().copiar" (click)="l.copiar()"><app-trazo n="copiar" /><span>{{ t().copiar }}</span></button>
             <button type="button" class="ud-boton" [title]="t().formatoParaCopiar" [attr.aria-label]="t().formatoParaCopiar" (click)="l.dialogo.set({ tipo: 'copia' })"><app-trazo n="abajo" /></button>
           </span>
-          <button type="button" class="ud-boton" (click)="l.compartirEnlace()"><app-trazo [n]="seComparte ? 'compartir' : 'enlace'" /><span>{{ seComparte ? t().compartir : t().copiarEnlace }}</span></button>
-          <button type="button" class="ud-boton" [attr.aria-pressed]="l.marcado()" (click)="l.marcar()"><app-trazo n="marcador" /><span>{{ t().marcador }}</span></button>
+          @let enlace = seComparte ? t().compartir : t().copiarEnlace;
+          <button type="button" class="ud-boton" [title]="enlace" [attr.aria-label]="enlace" (click)="l.compartirEnlace()"><app-trazo [n]="seComparte ? 'compartir' : 'enlace'" /><span>{{ enlace }}</span></button>
+          <button type="button" class="ud-boton" [title]="t().marcador" [attr.aria-label]="t().marcador" [attr.aria-pressed]="l.marcado()" (click)="l.marcar()"><app-trazo n="marcador" /><span>{{ t().marcador }}</span></button>
         </div>
       </div>
     }
@@ -81,11 +87,12 @@ export class Acciones {
   protected readonly l = inject(Lectura);
   protected readonly t = inject(Idioma).textos(TEXTOS);
   protected readonly estudio = inject(Estudio);
+  protected readonly voz = inject(Voz);
   protected readonly seComparte = SE_COMPARTE;
-  /** Sin números de Strong, lo resaltado no puede verse en las demás versiones. */
+  /** Sin números de Strong ni liga con el original, lo resaltado no puede verse en las demás. */
   protected readonly soloAhi = computed(() => {
     const version = versionDe(this.l.parte()?.fragmento.version ?? '');
-    return version && !version.strong ? version.sigla : '';
+    return version && !version.strong && !version.ligada ? version.sigla : '';
   });
 
   /** Se cierra al elegir otra cosa. */
@@ -106,10 +113,10 @@ export class Acciones {
       this.conTopicos.set(false);
       return;
     }
-    const { versiculos } = this.l.pasaje();
+    const elegidos = this.l.elegidos();
     this.citado = this.l.parte()?.texto;
     this.l.soltar();
-    this.l.enfocados.set(versiculos);
+    this.l.enfocados.set(elegidos);
     this.conTopicos.set(true);
     afterNextRender(() => this.elemento.nativeElement.querySelector<HTMLInputElement>('.topicos input')?.focus(), { injector: this.inyector });
   }

@@ -1,13 +1,43 @@
-<div #rollo class="rollo" [style.--ancho.px]="l.anchoTexto()" (scroll)="alRodar()" (pointerdown)="alTocar($event)" (mousedown)="alApretar($event)" (click)="alPulsar($event)" (contextmenu)="alPedirMenu($event)">
+@if (l.modo() !== 'leer') {
+  <!-- Una sola vez, encima del texto: no se mueve con él ni depende del capítulo que se lee. -->
+  <div class="de-versiones {{ l.modo() }}" [style.--columnas]="l.columnas().length" [style.--ancho.px]="l.anchoTexto()">
+    <div class="vistas">
+      <div class="segmentos" role="radiogroup" [attr.aria-label]="t().comoSeVen">
+        <label><input type="radio" name="vista" [checked]="l.modo() === 'paralelo'" (change)="l.cambiarVista('paralelo')"><span>{{ t().paralelo }}</span></label>
+        <label><input type="radio" name="vista" [checked]="l.modo() === 'comparar'" (change)="l.cambiarVista('comparar')"><span>{{ t().comparar }}</span></label>
+        <label [title]="t().alternarAyuda"><input type="radio" name="vista" [checked]="l.modo() === 'alternar'" (change)="l.cambiarVista('alternar')"><span>{{ t().alternar }}</span></label>
+      </div>
+      @if (l.modo() === 'comparar' && l.comparados()) {
+        <button type="button" class="enlace-chico" (click)="l.comparar(null)">{{ t().todoElCapitulo }}</button>
+      }
+      <button type="button" class="boton icono otra" data-menu="agregar" aria-haspopup="dialog" [attr.aria-expanded]="l.menu() === 'agregar'" [title]="t().agregarVersion" [attr.aria-label]="t().agregarVersion" (click)="l.alternarMenu('agregar')"><app-trazo n="mas" /></button>
+    </div>
+    <!-- Cada versión lleva su «+» de Strong y su «×». En paralelo, cada una va encima de su columna. -->
+    <div class="cabezas">
+      @for (version of l.columnas(); track version.id) {
+        <div class="cabeza">
+          <label>
+            <select [attr.aria-label]="t().versionDeColumna($index + 1)" (change)="cambiarColumna(version.id, $event)">
+              @for (opcion of legibles; track opcion.id) {
+                <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.ancha() && (l.modo() === 'alternar' || (l.modo() === 'paralelo' && l.columnas().length < 3)) ? nombreDe(opcion, idioma()) : opcion.sigla }}</option>
+              }
+            </select>
+            <app-trazo n="abajo" />
+          </label>
+          @if (l.tieneStrong(version.id) && !l.enLinea()) {
+            @let activo = l.strongEn(version.id);
+            <button type="button" class="mas-strong" title="Strong" [attr.aria-pressed]="activo" [attr.aria-label]="t().conStrong(activo)" (click)="l.alternarStrong(version.id)">+</button>
+          }
+          <button type="button" class="ud-boton" [title]="t().quitarDelParalelo(version.sigla)" [attr.aria-label]="t().quitarDelParalelo(version.sigla)" (click)="l.quitarVersion(version.id)"><app-trazo n="cerrar" /></button>
+        </div>
+      }
+    </div>
+  </div>
+}
+<div #rollo appPellizco appFreno appSeguidos appDobleToque appDeslices (deslizo)="alDeslizar($event)" class="rollo" [style.--ancho.px]="l.anchoTexto()" (scroll)="alRodar()" (pointerdown)="alTocar($event)" (mousedown)="alApretar($event)" (click)="alPulsar($event)"
+     (pointerover)="alSenalar($event)" (pointerleave)="alSalir()" (focusin)="alSenalar($event)" (focusout)="alSalir()" (keydown.enter)="alEntrar($event)" (contextmenu)="alPedirMenu($event)">
   <!-- Lo que hay a los lados del texto va del alto de la pantalla y no se mueve con él. -->
   <div class="a-los-lados">
-    <!-- Los controles de siempre de un carrusel: se ven al acercar el puntero. -->
-    @if (l.vecinos().anterior; as lugar) {
-      <button type="button" [title]="t().capituloAnterior(nombre(lugar))" [attr.aria-label]="t().capituloAnterior(nombre(lugar))" (click)="irA(lugar)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.35 1.65a.5.5 0 0 1 0 .7L5.71 8l5.64 5.65a.5.5 0 0 1-.7.7l-6-6a.5.5 0 0 1 0-.7l6-6a.5.5 0 0 1 .7 0z" /></svg></button>
-    }
-    @if (l.vecinos().siguiente; as lugar) {
-      <button type="button" class="siguiente" [title]="t().capituloSiguiente(nombre(lugar))" [attr.aria-label]="t().capituloSiguiente(nombre(lugar))" (click)="irA(lugar)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.65 1.65a.5.5 0 0 1 .7 0l6 6a.5.5 0 0 1 0 .7l-6 6a.5.5 0 0 1-.7-.7L10.29 8 4.65 2.35a.5.5 0 0 1 0-.7z" /></svg></button>
-    }
     @for (lado of lados; track lado) {
       <div appOrilla class="del-texto {{ lado }}" [title]="t().anchoDelTexto" [attr.aria-label]="t().anchoDelTexto" [attr.aria-valuenow]="l.anchoTexto() ?? l.pantalla()" [attr.aria-valuemax]="l.pantalla()"
            (lleva)="l.llevarTexto($event, hueco())" (deja)="l.dejarTexto()" (dblclick)="l.dejarTexto(null)"></div>
@@ -20,49 +50,20 @@
        [class.justificado]="estudio.ajustes().justificado"
        [class.sin-rojo]="!estudio.ajustes().rojo"
        [class.atenuado]="enfocados().size">
-    <div class="titulo">
-      <h1>{{ l.titulo() }}</h1>
-      @if (l.modo() !== 'leer') {
-        <div class="segmentos" role="radiogroup" [attr.aria-label]="t().comoSeVen">
-          <label><input type="radio" name="vista" [checked]="l.modo() === 'paralelo'" (change)="l.cambiarVista('paralelo')"><span>{{ t().paralelo }}</span></label>
-          <label><input type="radio" name="vista" [checked]="l.modo() === 'comparar'" (change)="l.cambiarVista('comparar')"><span>{{ t().comparar }}</span></label>
-          <label [title]="t().alternarAyuda"><input type="radio" name="vista" [checked]="l.modo() === 'alternar'" (change)="l.cambiarVista('alternar')"><span>{{ t().alternar }}</span></label>
-        </div>
-        @if (l.modo() === 'comparar' && l.comparados()) {
-          <button type="button" class="enlace-chico" (click)="l.comparados.set(null)">{{ t().todoElCapitulo }}</button>
-        }
-      }
-    </div>
-
-    <!-- En las dos vistas cada versión lleva su «+» de Strong y su «×», y al final está el «+» que agrega otra. -->
-    @if (l.modo() !== 'leer') {
-      <div class="cabezas">
-        @for (version of l.columnas(); track version.id) {
-          <div class="cabeza">
-            <label>
-              <select [attr.aria-label]="t().versionDeColumna($index + 1)" (change)="cambiarColumna(version.id, $event)">
-                @for (opcion of legibles; track opcion.id) {
-                  <option [value]="opcion.id" [selected]="opcion.id === version.id">{{ l.modo() === 'alternar' || (l.ancha() && l.modo() === 'paralelo' && l.columnas().length < 3) ?nombreDe(opcion, idioma()) : opcion.sigla }}</option>
-                }
-              </select>
-              <app-trazo n="abajo" />
-            </label>
-            @if (version.strong) {
-              @let activo = l.strongEn(version.id);
-              <button type="button" class="mas-strong" title="Strong" [attr.aria-pressed]="activo" [attr.aria-label]="t().conStrong(activo)" (click)="l.alternarStrong(version.id)">+</button>
-            }
-            <button type="button" class="ud-boton" [title]="t().quitarDelParalelo(version.sigla)" [attr.aria-label]="t().quitarDelParalelo(version.sigla)" (click)="l.quitarVersion(version.id)"><app-trazo n="cerrar" /></button>
-          </div>
-        }
-        <button type="button" class="boton icono otra" data-menu="agregar" aria-haspopup="dialog" [attr.aria-expanded]="l.menu() === 'agregar'" [title]="t().agregarVersion" [attr.aria-label]="t().agregarVersion" (click)="l.alternarMenu('agregar')"><app-trazo n="mas" /></button>
-      </div>
+    <!-- El que se lee, con el anterior arriba y el siguiente abajo. -->
+    @for (hoja of hojas(); track hoja.clave) {
+    <section [attr.data-capitulo]="hoja.clave" [class.actual]="hoja.clave === actual()" [attr.aria-label]="hoja.titulo">
+    <h1>{{ hoja.titulo }}</h1>
+    @for (version of ajenas(hoja); track version.id) {
+      <!-- Los derechos acompañan siempre a su texto: no se apagan con los títulos. -->
+      <p class="derechos" lang="en">{{ version.licencia.en }}. @for (credito of version.creditos; track credito.direccion) { <a [href]="credito.direccion" target="_blank" rel="noopener">{{ credito.nombre }}</a> }</p>
     }
 
-    @if (distintos(); as cuentas) {
+    @if (hoja.distintos; as cuentas) {
       <p class="apunte">{{ t().numeranDistinto }} @for (cuenta of cuentas; track cuenta.sigla) {{{ cuenta.sigla }}: {{ cuenta.cuantos }}{{ $last ? '.' : ', ' }}}</p>
     }
 
-    @switch (l.estado()) {
+    @switch (hoja.estado) {
       @case ('cargando') {
         <div class="esperando" role="status" [attr.aria-label]="t().cargando">
           @for (ancho of renglones; track $index) { <i [style.width.%]="ancho"></i> }
@@ -71,20 +72,31 @@
       @case ('falla') {
         <div class="vacio" role="alert">
           <h2>{{ t().noCargo }}</h2>
-          <p>{{ t().revisaConexion }}</p>
+          <p>{{ ajenas(hoja).length ? t().puedeSerElLimite : t().revisaConexion }}</p>
           <button type="button" class="boton borde chico" (click)="reintentar()">{{ t().reintentar }}</button>
         </div>
       }
       @default {
         <div class="capitulo">
-          @for (fila of visibles(); track fila.numero) {
-            <div class="verso" [attr.data-v]="fila.numero" [class.enfocado]="enfocados().has(fila.numero)" [class.leyendose]="voz.activa() && voz.versiculo() === fila.numero" [class.parrafo]="fila.parrafo"
+          @for (fila of visibles(hoja); track fila.numero) {
+            <!-- Los títulos van antes del versículo y nunca son parte de él: no se eligen ni se resaltan con él. -->
+            @if (encabezadosDe(fila); as encabezados) {
+              <div class="encabezado">
+                @for (uno of encabezados; track uno.version.id) {
+                  <div [style.grid-column]="l.modo() === 'paralelo' ? uno.columna : null" [lang]="uno.lengua" [attr.dir]="uno.lengua === 'hbo' ? 'rtl' : null">
+                    @if (l.modo() === 'comparar') { <span class="sigla">{{ uno.version.sigla }}</span> }
+                    @if (uno.seccion) { <span class="titulo-del-texto" role="heading" aria-level="2">{{ uno.seccion }}</span> }
+                    @if (uno.titulo) { <span class="titulo-del-texto">{{ uno.titulo }}</span> }
+                  </div>
+                }
+              </div>
+            }
+            <div class="verso" [attr.data-v]="fila.clave" [class.enfocado]="enfocados().has(fila.clave)" [class.leyendose]="voz.activa() && voz.clave() === fila.clave" [class.parrafo]="fila.parrafo"
                  [style.--entero]="fila.entero ? 'var(--' + fila.entero + ')' : null">
-              <button type="button" class="numero" [attr.aria-label]="etiqueta(fila)" [attr.aria-pressed]="enfocados().has(fila.numero)">{{ fila.numero }}</button>
+              <button type="button" class="numero" [attr.aria-label]="etiqueta(fila)" [attr.aria-pressed]="enfocados().has(fila.clave)">{{ fila.numero }}</button>
               @for (celda of fila.celdas; track $index) {
                 <div class="celda" [attr.data-version]="celda.version.id" [lang]="celda.lengua" [attr.dir]="celda.lengua === 'hbo' ? 'rtl' : null">
                   @if (l.modo() === 'comparar') { <span class="sigla">{{ celda.version.sigla }}</span> }
-                  @if (celda.titulo) { <span class="titulo-del-texto">{{ celda.titulo }}</span> }
                   @if ($first) {
                     <span class="senales">
                       @if (fila.enlaces) {
@@ -108,12 +120,14 @@
                     </span>
                   }
                   @if (celda.trozos; as trozos) {
-                    <span class="palabras">@for (trozo of trozos; track trozo.desde) {<span [class.junto]="celda.strong && trozo.strong.length && trozo.texto.length < (l.ancha() ? 24 : 14)" [class.pintado]="capaDe(trozo)" [class.elegido]="capaDe(trozo) && capaDe(trozo) === l.objetivo()" [attr.data-capa]="capaDe(trozo)" [style]="pintura(trozo)"><span class="t" [attr.data-i]="trozo.desde" [class.anadida]="trozo.anadida" [class.cristo]="trozo.cristo" [class.hallada]="esHallada(trozo)">{{ trozo.texto }}</span>@if (celda.strong && trozo.strong.length) {<button type="button" class="strong" data-abre="strong" [attr.data-strong]="numerosDe(trozo).join(' ')" [attr.data-palabra]="trozo.texto" [attr.aria-label]="t().verOriginal(trozo.texto)">{{ trozo.strong.join(' ') }}</button>}</span>}</span>
+                    <span class="palabras">@for (trozo of trozos; track trozo.desde) {<span [class.junto]="celda.strong && trozo.strong.length" [class.pintado]="capaDe(trozo)" [class.debil]="esDebil(trozo)" [attr.title]="esDebil(trozo) ? (trozo.anadida ? t().agregadaPorLaVersion : t().resaltadoDebil) : null" [class.elegido]="capaDe(trozo) && capaDe(trozo) === l.objetivo()" [attr.data-capa]="capaDe(trozo)" [style]="pintura(trozo)"><span class="t" [attr.data-i]="trozo.desde" [class.anadida]="trozo.anadida" [class.cristo]="trozo.cristo" [class.hallada]="esHallada(trozo)" [class.mismo-strong]="esDelMismoStrong(trozo)"
+                          [attr.data-abre]="tocable(celda, trozo) ? 'strong' : null" [attr.data-strong]="tocable(celda, trozo) ? numerosDe(trozo.tramo, hoja.lugar).join(' ') : null" [attr.data-palabra]="tocable(celda, trozo) ? trozo.tramo.texto : null" [attr.data-calculado]="tocable(celda, trozo) && celda.calculado ? celda.version.sigla : null"
+                          [attr.role]="tocable(celda, trozo) ? 'button' : null" [attr.tabindex]="tocable(celda, trozo) ? 0 : null">{{ trozo.texto }}</span>@if (celda.strong && trozo.strong.length) {<button type="button" class="strong" [class.calculado]="celda.calculado" data-abre="strong" [attr.data-strong]="numerosDe(trozo, hoja.lugar).join(' ')" [attr.data-palabra]="trozo.texto" [attr.data-calculado]="celda.calculado ? celda.version.sigla : null" [attr.title]="celda.calculado ? t().numeroCalculado : null" [attr.aria-label]="t().verOriginal(trozo.texto)">{{ trozo.strong.join(' ') }}</button>}</span>}</span>
                   } @else if (celda.version) {
                     <span class="sin-versiculo">{{ t().sinVersiculo(celda.version.sigla) }}</span>
                   }
                   @if ($first) {
-                    @if (fila.referencias && estudio.ajustes().verReferencias) {<button type="button" class="referencia" data-abre="referencias" [title]="t().referencias" [attr.aria-label]="t().referenciasDe(fila.numero)">{{ fila.referencias }}</button>}
+                    @if (fila.referencias && estudio.ajustes().verReferencias) {<button type="button" class="referencia" data-abre="referencias" [attr.aria-label]="t().referenciasDe(fila.numero)">{{ fila.referencias }}</button>}
                     <button type="button" class="poner-marcador" data-abre="marcador" [attr.aria-pressed]="fila.marcador"
                             [title]="fila.marcador ? t().quitarMarcador : t().ponerMarcador" [attr.aria-label]="fila.marcador ? t().quitarMarcador : t().ponerMarcador"><app-trazo n="marcador" /></button>
                   }
@@ -122,20 +136,19 @@
             </div>
           }
         </div>
-
-        <nav class="vecinos" [attr.aria-label]="t().capitulos">
-          @if (l.vecinos().anterior; as lugar) {
-            <button type="button" class="boton borde chico" (click)="irA(lugar)"><app-trazo n="izquierda" />{{ nombre(lugar) }}</button>
+        @for (version of ajenas(hoja); track version.id) {
+          @if (notasDe(version, hoja); as suyas) {
+            @if (suyas.length) {
+              <section class="notas-del-texto" [attr.aria-label]="t().notasDe(version.sigla)">
+                <h2>{{ t().notasDe(version.sigla) }}</h2>
+                @for (una of suyas; track una.numero) { @for (nota of una.notas; track $index) { <p><b>{{ una.numero }}</b> {{ nota }}</p> } }
+              </section>
+            }
           }
-          @if (l.vecinos().siguiente; as lugar) {
-            <button type="button" class="boton borde chico siguiente" (click)="irA(lugar)">{{ nombre(lugar) }}<app-trazo n="derecha" /></button>
-          }
-        </nav>
-        <p class="licencias">
-          @for (version of l.columnas(); track version.id) { <span>{{ nombreDe(version, idioma()) }}</span> }
-          <button type="button" class="enlace-chico" (click)="l.dialogo.set({ tipo: 'fuentes' })">{{ t().fuentes }}</button>
-        </p>
+        }
       }
+    }
+    </section>
     }
   </div>
 </div>
